@@ -1,0 +1,27 @@
+{
+  // The liquid glass kit is copied byte for byte from Samuel's local kit and is never edited.
+  // It is written for the kit's own compiler options, which lack this app's
+  // noUncheckedIndexedAccess and erasableSyntaxOnly, so it is checked here with the kit's
+  // options (from the kit's tsconfig.json) instead of the app's.
+  "compilerOptions": {
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
+  },
+  "include": ["src/components/liquid-glass"]
+}

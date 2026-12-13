@@ -17,6 +17,34 @@
 
   --shadow-card: 0 1px 2px rgb(24 52 110 / 0.05), 0 12px 32px -16px rgb(24 52 110 / 0.18);
   --shadow-lift: 0 2px 4px rgb(24 52 110 / 0.06), 0 22px 44px -18px rgb(24 52 110 / 0.28);
+
+  /* Liquid glass atelier (see LIQUID_GLASS.md). Canvas, ink and sans above stay the app's own. */
+  --color-lapis: var(--lapis);
+  --color-lapis-pale: var(--lapis-pale);
+  --color-sepia: var(--sepia);
+  --font-note: 'IM Fell English', Georgia, serif; /* italic notes and captions only */
+}
+
+/* Liquid glass atelier tokens. Canvas and ink follow the app's existing theme values
+   (light and dark) rather than replacing them; the rest are the atelier's. */
+:root {
+  --canvas: var(--color-canvas);
+  --ink: var(--color-ink);
+  --lapis: #1f4fb8; /* the one accent; full strength only on the main action */
+  --lapis-pale: #e6ecf8;
+  --sepia: #8b6b4a; /* Da Vinci sketch ink */
+  --font-atelier-sans: 'Inter', system-ui, sans-serif; /* loaded; --font-sans stays DM Sans */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* cinematic scene */
+  --light-warm: rgb(255 236 204 / 0.55); /* one warm light, upper left */
+  --scene-scrim: rgb(251 248 241 / 0.35); /* softens the scene behind long text */
+  --grain-opacity: 0.05;
+  --scene-drift: 40s; /* slow background drift */
+  --dur-control: 200ms;
+  --dur-panel: 220ms;
+  --dur-page-out: 420ms;
+  --dur-page-in: 600ms;
+  --dur-screen: 500ms;
 }
 
 html {

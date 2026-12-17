@@ -30,42 +30,7 @@
   }
 }
 
-.reel-filters {
-  display: flex;
-  gap: 4px;
-  max-width: 100%;
-  padding: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.22);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
-}
-
-.reel-filter {
-  flex-shrink: 0;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: white;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-
-.reel-filter:hover {
-  background: rgb(255 255 255 / 0.2);
-}
-
-.reel-filter[aria-pressed='true'] {
-  background: white;
-  color: var(--color-ink);
-  box-shadow: 0 2px 8px rgb(20 44 96 / 0.2);
-}
+/* For you / Feed is a GlassTabs control in the header. No second glass behind it. */
 
 .reel-scroller {
   height: 100%;
@@ -132,9 +97,7 @@
   overflow: hidden;
   border-radius: 22px;
   background: var(--color-ink);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.45),
-    0 14px 30px -16px rgb(20 44 96 / 0.6);
+  box-shadow: var(--shadow-card);
   transition:
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.25s;
@@ -158,15 +121,13 @@
 .feed-tile:hover,
 .feed-tile[data-lit='true'] {
   transform: translateY(-3px);
-  box-shadow:
-    0 0 0 2px white,
-    0 22px 40px -16px rgb(20 44 96 / 0.75);
+  box-shadow: var(--shadow-lift);
 }
 
 .feed-tile[data-lit='true'] {
   box-shadow:
-    0 0 0 3px var(--color-brand),
-    0 22px 40px -16px rgb(20 44 96 / 0.75);
+    0 0 0 2px var(--color-brand),
+    var(--shadow-lift);
 }
 
 .feed-tile:hover .cover-whole {
@@ -176,7 +137,7 @@
 .feed-tile-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgb(8 16 32 / 0.92) 0%, rgb(8 16 32 / 0.55) 38%, transparent 68%);
+  background: linear-gradient(0deg, var(--photo-shade) 0%, var(--photo-scrim) 38%, transparent 68%);
 }
 
 .feed-tile-actions {
@@ -189,22 +150,21 @@
 .feed-tile-actions button {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.18);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  color: var(--on-photo);
+  background: var(--photo-scrim);
   transition: background 0.15s;
 }
 
 .feed-tile-actions button:hover {
-  background: rgb(255 255 255 / 0.35);
+  background: var(--scrim);
 }
 
 .feed-tile-actions button[aria-pressed='true'] {
-  background: white;
-  color: #e11d48;
+  background: var(--surface);
+  color: var(--sepia);
 }
 
 .feed-roadmap {
@@ -222,15 +182,15 @@
 .feed-roadmap-next {
   padding: 14px;
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
 .feed-coach {
   padding: 12px 14px;
   border-radius: 16px;
-  background: linear-gradient(140deg, rgb(255 255 255 / 0.85), rgb(227 237 255 / 0.9));
-  box-shadow: inset 0 0 0 1px rgb(36 91 216 / 0.14);
+  background: var(--color-brand-soft);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .feed-coach-chips {
@@ -242,19 +202,19 @@
 }
 
 .feed-coach-chips button {
-  height: 28px;
+  height: 40px;
   flex-shrink: 0;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-brand);
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
 .feed-coach-chips button:hover {
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
 }
 
@@ -277,7 +237,7 @@
 }
 
 .feed-roadmap-matches li:hover {
-  background: rgb(255 255 255 / 0.75);
+  background: var(--surface-2);
 }
 
 .feed-match {
@@ -298,7 +258,7 @@
   overflow: hidden;
   border-radius: 12px;
   color: var(--color-brand);
-  background: white;
+  background: var(--surface);
 }
 
 .feed-match-thumb img {
@@ -318,8 +278,8 @@
 .feed-match-save {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   margin-right: 6px;
   border-radius: 999px;
@@ -329,7 +289,7 @@
 .feed-match-save:hover,
 .feed-match-save[aria-pressed='true'] {
   color: var(--color-brand);
-  background: white;
+  background: var(--color-brand-soft);
 }
 
 .feed-roadmap-link {
@@ -338,7 +298,7 @@
   justify-content: space-between;
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1px solid rgb(21 43 67 / 0.1);
+  border-top: 1px solid var(--color-line);
   font-size: 14px;
   font-weight: 600;
   color: var(--color-brand);

@@ -18,6 +18,7 @@ import {
 import { LayoutList, PanelLeft, Search, SlidersHorizontal, Undo2, X as XSmall } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { BrandMark } from '../components/Brand.tsx';
 import { toggleDock } from '../components/Dock.tsx';
 import { formatLabel, typeMeta } from '../components/meta.ts';
@@ -262,7 +263,7 @@ export function EmptyKind({ type, searching, onSearch, saved = false }: { type: 
       <span className={`mx-auto grid size-12 place-items-center rounded-2xl ${meta.tint}`} aria-hidden="true">
         <meta.icon className="size-6" />
       </span>
-      <h2 className="mt-4 font-display text-3xl leading-tight">{saved ? `No ${meta.plural.toLowerCase()} saved yet` : `No ${meta.plural.toLowerCase()} yet`}</h2>
+      <h2 className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-tight">{saved ? `No ${meta.plural.toLowerCase()} saved yet` : `No ${meta.plural.toLowerCase()} yet`}</h2>
       <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-ink-2">
         {asked && searching
           ? `Your agents are searching for ${meta.plural.toLowerCase()} now. New ones appear in the feed as they are checked.`
@@ -461,40 +462,39 @@ export function Feed() {
   };
 
   return (
-    <div className="page-outer reel sky">
+    <div className="page-outer reel">
       <header className="reel-header">
         <div className="flex items-center gap-3">
-          <button
-            type="button"
+          <GlassButton
+            size="md"
             onClick={toggleDock}
-            className="hidden size-9 place-items-center rounded-xl bg-white/15 text-white transition hover:bg-white/25 sm:grid"
+            className="max-sm:hidden !size-10 !px-0"
             aria-label="Pin or unpin the navigation dock"
             title="Pin the dock open, or move your pointer to the left edge"
+            icon={<PanelLeft aria-hidden="true" />}
+            iconPosition="start"
           >
-            <PanelLeft className="size-[18px]" aria-hidden="true" />
-          </button>
-          <Link to="/" className="flex items-center gap-2.5 text-white">
+            <span className="sr-only">Navigation</span>
+          </GlassButton>
+          <Link to="/" className="flex items-center gap-2.5 rounded-full bg-surface py-1 pr-3 pl-1.5 text-ink shadow-card">
             <BrandMark />
             <span className="hidden text-[19px] font-bold tracking-tight sm:block">BearRok</span>
           </Link>
         </div>
 
-        <div className="reel-filters" role="group" aria-label="Choose a view">
-          {(['foryou', 'feed'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={tab === value}
-              onClick={() => {
-                setTab(value);
-                toTop();
-              }}
-              className="reel-filter"
-            >
-              {value === 'foryou' ? 'For you' : 'Feed'}
-            </button>
-          ))}
-        </div>
+        <GlassTabs
+          aria-label="Choose a view"
+          size="lg"
+          value={tab}
+          onValueChange={(value) => {
+            setTab(value);
+            toTop();
+          }}
+          options={[
+            { value: 'foryou', label: 'For you' },
+            { value: 'feed', label: 'Feed' },
+          ]}
+        />
 
         <div className="flex items-center gap-3">
           <DataBadge />
@@ -522,15 +522,15 @@ export function Feed() {
               <section className="reel-slide" aria-label="Loading">
                 <div className="reel-end">
                   <span className="live-dot mx-auto block size-2.5 rounded-full bg-brand" aria-hidden="true" />
-                  <h2 className="mt-5 font-display text-4xl leading-tight">Loading your feed…</h2>
+                  <h2 className="mt-5 text-[1.75rem] font-semibold leading-tight tracking-tight">Loading your feed…</h2>
                   <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-ink-2">Getting what your agents have found.</p>
                 </div>
               </section>
             ) : (
             <section className="reel-slide" aria-label="End of feed">
               <div className="reel-end">
-                <span className="live-dot mx-auto block size-2.5 rounded-full bg-[#34c759]" aria-hidden="true" />
-                <h2 className="mt-5 font-display text-4xl leading-tight">
+                <span className="live-dot mx-auto block size-2.5 rounded-full bg-sepia" aria-hidden="true" />
+                <h2 className="mt-5 text-[1.75rem] font-semibold leading-tight tracking-tight">
                   {slides.length > 0 ? 'You are all caught up' : agentsLive.searching ? 'Your agents are searching' : 'Nothing here yet'}
                 </h2>
                 <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-ink-2">
@@ -548,7 +548,7 @@ export function Feed() {
                   </button>
                   <Link
                     to="/roadmap"
-                    className="flex h-11 items-center rounded-[9px] border border-line bg-white px-5 text-sm font-semibold text-ink"
+                    className="flex h-11 items-center rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink"
                   >
                     Open roadmap
                   </Link>
@@ -573,8 +573,8 @@ export function Feed() {
         <div ref={scroller} className="feed-scroller">
           <div className="feed-board feed-board-list">
             <div className="flex flex-wrap items-baseline gap-x-4">
-              <h1 className="font-display text-4xl leading-tight text-white">Feed</h1>
-              <p className="text-[15px] font-medium text-white/90">
+              <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2rem]">Feed</h1>
+              <p className="text-[15px] font-medium text-ink-2">
                 Everything your agents found. {results.length} of {slides.length} shown.
               </p>
             </div>
@@ -768,10 +768,10 @@ export function Feed() {
                         </div>
 
                         <div className="filter-footer">
-                          <button type="button" onClick={clearFilters} disabled={!filtersOn} className="h-9 text-sm font-semibold text-ink-2 disabled:opacity-40">
+                          <button type="button" onClick={clearFilters} disabled={!filtersOn} className="h-10 text-sm font-semibold text-ink-2 disabled:opacity-40">
                             Clear all
                           </button>
-                          <button type="button" onClick={() => setFiltersOpen(false)} className="btn-primary h-9 px-4 text-sm text-white">
+                          <button type="button" onClick={() => setFiltersOpen(false)} className="btn-primary h-10 px-4 text-sm text-white">
                             Show {results.length} {results.length === 1 ? 'result' : 'results'}
                           </button>
                         </div>
@@ -801,7 +801,7 @@ export function Feed() {
                     </button>
                   ))}
                   {panelCount > 0 && (
-                    <button type="button" onClick={() => setFilters((current) => ({ ...emptyFilters, types: current.types }))} className="h-9 px-2 text-sm font-semibold text-white">
+                    <button type="button" onClick={() => setFilters((current) => ({ ...emptyFilters, types: current.types }))} className="h-10 px-2 text-sm font-semibold text-ink-2">
                       Clear filters
                     </button>
                   )}
@@ -811,7 +811,7 @@ export function Feed() {
                   agentsLive.dislikedCards.length === 0 ? (
                     <div className="feed-list-empty">
                       <div className="reel-end">
-                        <h2 className="font-display text-3xl leading-tight">Nothing disliked</h2>
+                        <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight">Nothing disliked</h2>
                         <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-ink-2">Cards you dislike are listed here, so you can bring one back.</p>
                       </div>
                     </div>
@@ -831,14 +831,14 @@ export function Feed() {
                 ) : results.length === 0 && loading ? (
                   <div className="feed-list-empty">
                     <div className="reel-end">
-                      <h2 className="font-display text-3xl leading-tight">Loading your feed…</h2>
+                      <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight">Loading your feed…</h2>
                       <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-ink-2">Getting what your agents have found.</p>
                     </div>
                   </div>
                 ) : results.length === 0 ? (
                   <div className="feed-list-empty">
                     <div className="reel-end">
-                      <h2 className="font-display text-3xl leading-tight">{filtersOn ? 'Nothing matches those filters' : 'Nothing here right now'}</h2>
+                      <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight">{filtersOn ? 'Nothing matches those filters' : 'Nothing here right now'}</h2>
                       <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-ink-2">
                         {filtersOn ? 'Try fewer words, another category, or clear the filters.' : 'Your agents are still searching. New cards appear here as they are verified.'}
                       </p>
@@ -873,7 +873,7 @@ export function Feed() {
               dispatch({ type: 'restore', id: lastDismissed.id });
               setLastDismissed(null);
             }}
-            className="flex shrink-0 items-center gap-1.5 font-semibold"
+            className="flex h-10 shrink-0 items-center gap-1.5 font-semibold"
           >
             <Undo2 className="size-4" aria-hidden="true" /> Undo
           </button>

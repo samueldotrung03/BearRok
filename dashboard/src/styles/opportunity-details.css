@@ -12,16 +12,14 @@
   padding: 0;
   overflow: hidden;
   border-radius: 28px;
-  background: white;
+  background: var(--surface);
   color: var(--color-ink);
   box-shadow: var(--shadow-lift);
   animation: detail-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .detail-dialog::backdrop {
-  background: rgb(21 43 67 / 0.5);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: var(--scrim);
 }
 
 @keyframes detail-in {
@@ -38,11 +36,11 @@
   z-index: 5;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   color: var(--color-ink-2);
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -77,7 +75,7 @@
 .detail-photo-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgb(8 16 32 / 0.94) 0%, rgb(8 16 32 / 0.7) 36%, rgb(8 16 32 / 0.1) 68%, transparent 100%);
+  background: linear-gradient(0deg, var(--photo-shade) 0%, var(--photo-scrim) 36%, transparent 68%);
 }
 
 .detail-col {
@@ -109,21 +107,21 @@
 .detail-roadmap {
   padding: 16px;
   border-radius: 18px;
-  background: linear-gradient(160deg, #e3edff 0%, #f1f6ff 100%);
-  box-shadow: inset 0 0 0 1px rgb(36 91 216 / 0.12);
+  background: var(--color-brand-soft);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .detail-roadmap-add {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
+  height: 40px;
   flex-shrink: 0;
   padding: 0 12px;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
 }
 
@@ -147,7 +145,7 @@
 }
 
 .detail-steps li[data-current='true'] {
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -160,7 +158,7 @@
   width: 2px;
   height: 14px;
   border-radius: 2px;
-  background: rgb(36 91 216 / 0.25);
+  background: var(--color-brand-soft);
 }
 
 @media (max-width: 1023px) {
@@ -204,7 +202,7 @@
   min-height: 200px;
   padding: 16px;
   border-radius: 18px;
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -242,7 +240,7 @@
   padding: 8px 12px;
   border-radius: 14px 14px 4px 14px;
   font-size: 14px;
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
 }
 
@@ -257,14 +255,14 @@
 }
 
 .ask-chip {
-  height: 30px;
+  height: 40px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--color-line);
   font-size: 13px;
   font-weight: 500;
   color: var(--color-ink-2);
-  background: white;
+  background: var(--surface);
   transition: border-color 0.15s;
 }
 
@@ -281,7 +279,7 @@
   padding: 0 6px 0 16px;
   border-radius: 999px;
   border: 1px solid var(--color-line);
-  background: white;
+  background: var(--surface);
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
@@ -289,7 +287,7 @@
 
 .ask-form:focus-within {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgb(36 91 216 / 0.15);
+  box-shadow: 0 0 0 3px var(--color-brand-soft);
 }
 
 .ask-form input {
@@ -304,11 +302,11 @@
 .ask-form button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border-radius: 999px;
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
   transition: opacity 0.15s;
 }

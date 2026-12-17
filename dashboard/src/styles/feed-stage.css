@@ -30,7 +30,14 @@
   }
 }
 
-/* For you / Feed is a GlassTabs control in the header. No second glass behind it. */
+/* For you / Feed is a GlassTabs control in the header. No second glass behind it.
+   The kit's large tab is 40 px; on a phone the row grows to 48 px. */
+@media (max-width: 639px) {
+  .reel-header [data-glass-host] button,
+  .reel-header [role='radiogroup'] [role='radio'] {
+    min-height: 48px;
+  }
+}
 
 .reel-scroller {
   height: 100%;

@@ -228,8 +228,8 @@
 .assistant-form button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border-radius: 999px;
   color: var(--on-brand);
@@ -262,7 +262,15 @@
 
   .assistant-launch {
     bottom: 96px;
-    padding: 0 14px;
+    padding: 0;
+  }
+
+  .assistant-close,
+  .assistant-actions button,
+  .assistant-chips button,
+  .assistant-form button {
+    min-width: 48px;
+    min-height: 48px;
   }
 }
 

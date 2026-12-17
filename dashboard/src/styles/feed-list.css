@@ -313,8 +313,31 @@
 
   .feed-cat {
     flex: 0 0 auto;
-    height: 40px;
+    height: 44px;
     font-size: 14px;
+  }
+}
+
+/* At 390 px every control is at least 44 px. 48 px matches the kit's large row. */
+@media (max-width: 639px) {
+  .filter-pill,
+  .filter-list button,
+  .filter-segment button,
+  .filter-footer button,
+  .feed-chip,
+  .feed-option,
+  .feed-filter-button,
+  .feed-active > button,
+  .feed-search,
+  .feed-select select,
+  .reel-toast button {
+    min-height: 48px;
+  }
+
+  .reel-action-icon,
+  .feed-tile-actions button {
+    width: 48px;
+    height: 48px;
   }
 }
 
@@ -907,8 +930,8 @@
   }
 
   .reel-action-icon {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
     color: var(--on-photo);
     background: var(--photo-scrim);
     box-shadow: none;

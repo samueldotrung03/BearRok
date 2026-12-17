@@ -204,6 +204,13 @@
   gap: 4px;
 }
 
+@media (max-width: 639px) {
+  .spotlight-row {
+    height: auto;
+    min-height: 48px;
+  }
+}
+
 @media (max-width: 720px) {
   .spotlight-preview {
     display: none;

@@ -315,3 +315,21 @@
   opacity: 0.35;
 }
 
+@media (max-width: 639px) {
+  .detail-close,
+  .ask-form button {
+    width: 48px;
+    height: 48px;
+  }
+
+  .detail-roadmap-add,
+  .ask-chip {
+    min-height: 48px;
+  }
+
+  .ask-form {
+    height: auto;
+    min-height: 56px;
+  }
+}
+

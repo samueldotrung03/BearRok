@@ -654,7 +654,7 @@ export function DataBadge() {
         <button
           type="button"
           onClick={() => void live.stopRun()}
-          className="flex h-[26px] items-center gap-1 rounded-full bg-white/90 px-2.5 text-xs font-semibold text-ink shadow-card"
+          className="flex h-12 items-center gap-1 rounded-full bg-surface px-4 text-xs font-semibold text-ink shadow-card"
           title="Stop this search. What it already checked stays in your feed."
         >
           <span className="size-2 rounded-[2px] bg-current" aria-hidden="true" />

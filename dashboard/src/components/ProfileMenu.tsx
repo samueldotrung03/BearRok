@@ -47,13 +47,13 @@ export function ProfileMenu() {
     <div ref={root} className="relative">
       <GlassButton
         type="button"
-        size="md"
+        size="lg"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
         aria-label="Account menu"
-        className="!size-10 !px-0 text-sm"
+        className="!size-12 !px-0 text-sm"
       >
         {guest ? 'G' : state.profile.name.charAt(0).toUpperCase() || 'B'}
       </GlassButton>
@@ -75,7 +75,7 @@ export function ProfileMenu() {
               to={to}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className={`mt-1 flex h-10 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition hover:bg-brand-soft ${pathname === to ? 'text-brand' : 'text-ink'}`}
+              className={`mt-1 flex h-12 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition hover:bg-brand-soft ${pathname === to ? 'text-brand' : 'text-ink'}`}
             >
               <Icon className="size-[18px]" weight={pathname === to ? 'fill' : 'regular'} aria-hidden="true" />
               {label}

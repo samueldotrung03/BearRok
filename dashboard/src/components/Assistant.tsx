@@ -104,8 +104,8 @@ export function Assistant() {
       {!open && (
         <GlassButton
           type="button"
-          size="md"
-          className="assistant-launch"
+          size="lg"
+          className="assistant-launch max-sm:!size-12 max-sm:!px-0"
           onClick={() => setOpen(true)}
           aria-label="Ask BearRok"
           icon={<Sparkles aria-hidden="true" />}

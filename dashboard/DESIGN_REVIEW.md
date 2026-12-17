@@ -241,3 +241,23 @@ The manager retested `dd37139`. verify passed, and the browser gate was clean on
 - `npm run build` exits 0. The Vite chunk-size warning is the existing one.
 
 This worker did not run design-check, verify.mjs, the dev server, or a browser. The manager runs those. The 390 px light and dark check, and a resize across 640 px, are for that retest.
+
+## Follow-up on 47d8c79
+
+The manager retested `47d8c79`. verify passed, and the browser gate was clean on `/`, `/today`, `/agents`, and `/settings` at 390, 1440, and 200%, in light, dark, and reduced transparency. Nothing is drawn behind the phone mark. One Ask BearRok launcher exists at 390, 600, 1200, and 1440, and it swaps across 640 px. The panel opens with focus in its input. One item remained: focus after close. This worker did not start the app, a browser, or design-check.
+
+### Ask BearRok did not return focus (G8)
+
+**What.** After opening Ask BearRok and pressing Escape or Close, focus landed on `body` at 390 and at 1440, not on the launcher that opened it.
+
+**Why.** Closing unmounted the panel and did not move focus. The launcher itself is unmounted while the panel is open, and a width change mounts a different one, so the original node is often gone.
+
+**Fix.** The opener is remembered. On close, focus returns to that node if it is still connected, otherwise to the launcher that is mounted. The panel is `role="dialog"` and `aria-modal="true"`, named by `aria-labelledby="assistant-title"` on the Ask BearRok heading. Tab and Shift+Tab wrap inside the panel while it is open.
+
+### Checks run here
+
+- `npm run typecheck` exits 0 (`tsc -b tsconfig.kit.json` and `tsc --noEmit`).
+- `npm test`: 76 files, 607 tests passed.
+- `npm run build` exits 0. The Vite chunk-size warning is the existing one.
+
+This worker did not run design-check, verify.mjs, the dev server, or a browser. The manager runs those. Focus after Escape and Close, at 390 and 1440, is for that retest.

@@ -16,7 +16,7 @@ export function AuthShell({ below, children }: { /** Shown under the card. */ be
       <div className="signin-theme absolute top-5 right-5 z-10 sm:top-7 sm:right-8">
         <ThemePicker compact />
       </div>
-      <section className="sky signin-hero flex flex-col px-6 pt-6 pb-20 text-white sm:px-10 sm:pt-8 lg:p-12">
+      <section className="sky signin-hero flex flex-col px-6 pt-6 pb-20 text-ink sm:px-10 sm:pt-8 lg:p-12">
         <div className="flex items-center gap-2.5">
           <BrandMark />
           <span className="text-[19px] font-bold tracking-tight">BearRok</span>
@@ -26,7 +26,7 @@ export function AuthShell({ below, children }: { /** Shown under the card. */ be
           <h1 className="font-display text-[44px] leading-[1.04] sm:text-6xl xl:text-7xl">
             Find your people. Find your <em>next thing.</em>
           </h1>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed font-medium text-white/95">
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed font-medium text-ink-2">
             Your agents keep looking while you are in class. Sign in to see what they found.
           </p>
         </div>

@@ -1,86 +1,115 @@
-/* Theme tokens. The light values are the app's original look; the dark values follow the
-   "Glow" design: a near-black canvas, quiet raised surfaces, hairline borders, and soft color
-   only where something is alive. Page stylesheets read these instead of fixed colors. */
+/* Atelier tokens. Light values are the daylight paper; dark values are the warm night
+   from the atelier skill. Page styles read these names. One muted red is reserved for
+   destructive actions and error text. Success and warning use ink or sepia. */
 
 :root {
-  --surface: #ffffff; /* cards and panels */
-  --surface-2: #f6f9fd; /* insets, wells, table heads */
-  --surface-3: #eef3fa; /* hover and pressed fills */
-  --surface-glass: rgb(255 255 255 / 0.9);
-  --line-strong: #cfd9e6;
-  --brand-text: #245bd8; /* brand color when it is text or an icon */
-  --on-brand: #ffffff;
-  --ok: #047857;
-  --ok-soft: #ecfdf5;
-  --warn: #b45309;
-  --warn-soft: #fffbeb;
-  --danger: #b91c1c;
-  --danger-soft: #fef2f2;
-  --glow: linear-gradient(90deg, #7c6cff, #4aa8ff, #37d6a0, #f5c04a, #ff7a59);
-  --scrim: rgb(15 23 42 / 0.45);
+  --canvas: #fbf8f1;
+  --ink: #1b1a17;
+  --ink-2: #55524b;
+  --ink-3: #5e5952;
+  --line: #e4ddd0;
+  --lapis: #1f4fb8;
+  --lapis-pale: #e6ecf8;
+  --sepia: #8b6b4a;
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-canvas: var(--canvas);
+  --color-line: var(--line);
+  --color-brand: var(--lapis);
+  --color-brand-soft: var(--lapis-pale);
+
+  --surface: #fffdf8;
+  --surface-2: #f4efe4;
+  --surface-3: #ebe4d4;
+  --surface-glass: #fffdf8;
+  --line-strong: #7c776e;
+  --brand-text: #1f4fb8;
+  --on-brand: #fbf8f1;
+  --ok: var(--ink);
+  --ok-soft: #f4efe4;
+  --warn: var(--sepia);
+  --warn-soft: #f3ebdd;
+  --danger: #8c3a32;
+  --danger-soft: #f6e6e1;
+  --glow: linear-gradient(90deg, var(--lapis), var(--sepia));
+  --scrim: rgb(27 26 23 / 0.4);
+  --light-warm: rgb(255 236 204 / 0.55);
+  --scene-scrim: rgb(251 248 241 / 0.35);
+
+  --shadow-card: 0 1px 2px rgb(27 26 23 / 0.04), 0 8px 24px -18px rgb(27 26 23 / 0.12);
+  --shadow-lift: 0 1px 2px rgb(27 26 23 / 0.05), 0 16px 36px -20px rgb(27 26 23 / 0.16);
 }
 
 :root[data-theme='dark'] {
-  --color-ink: #f2f4f8;
-  --color-ink-2: #b4bbc9;
-  --color-ink-3: #848d9e;
-  --color-canvas: #0a0b0f;
-  --color-line: rgb(255 255 255 / 0.09);
-  --color-brand: #3d76f2;
-  --color-brand-soft: rgb(110 155 255 / 0.13);
-  --color-sky-1: #0d1326;
-  --color-sky-2: #0c0f1c;
-  --color-sky-3: #0a0c14;
+  --canvas: #16140f;
+  --ink: #efe9dc;
+  --ink-2: #b8b0a0;
+  --ink-3: #9a9284;
+  --line: rgb(239 233 220 / 0.14);
+  --lapis: #93adf0;
+  --lapis-pale: #243049;
+  --sepia: #c7a67f;
 
-  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.03), 0 18px 40px -22px rgb(0 0 0 / 0.9);
-  --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.05), 0 28px 56px -22px rgb(0 0 0 / 0.95);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-canvas: var(--canvas);
+  --color-line: var(--line);
+  --color-brand: var(--lapis);
+  --color-brand-soft: var(--lapis-pale);
 
-  --surface: #13151b;
-  --surface-2: #191c24;
-  --surface-3: #22262f;
-  --surface-glass: rgb(19 21 27 / 0.82);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --brand-text: #93b6ff;
-  --on-brand: #ffffff;
-  --ok: #6ee7b7;
-  --ok-soft: rgb(52 211 153 / 0.13);
-  --warn: #fcd34d;
-  --warn-soft: rgb(251 191 36 / 0.13);
-  --danger: #fca5a5;
-  --danger-soft: rgb(248 113 113 / 0.13);
+  --surface: #1e1b16;
+  --surface-2: #262219;
+  --surface-3: #312c22;
+  --surface-glass: #1e1b16;
+  --line-strong: #b8b0a0;
+  --brand-text: #93adf0;
+  --on-brand: #16140f;
+  --ok: var(--ink);
+  --ok-soft: #2a261c;
+  --warn: var(--sepia);
+  --warn-soft: #2a261c;
+  --danger: #e7b4aa;
+  --danger-soft: #3a2824;
   --scrim: rgb(0 0 0 / 0.62);
+  --light-warm: rgb(255 214 170 / 0.18);
+  --scene-scrim: rgb(22 20 15 / 0.45);
 
-  /* Tailwind's own grays and tints, so utility classes follow the theme. */
-  --color-slate-50: #171a21;
-  --color-slate-100: #1e222b;
-  --color-slate-200: #282d38;
-  --color-slate-300: #363c49;
-  --color-slate-400: #596273;
-  --color-emerald-50: rgb(52 211 153 / 0.13);
-  --color-emerald-100: rgb(52 211 153 / 0.2);
-  --color-amber-50: rgb(251 191 36 / 0.13);
-  --color-red-50: rgb(248 113 113 / 0.13);
-  /* Type and match chips: colored text on a faint tint of the same hue. */
-  --color-slate-600: #b4bbc9;
-  --color-blue-50: rgb(96 165 250 / 0.14);
-  --color-blue-700: #93c5fd;
-  --color-violet-50: rgb(167 139 250 / 0.14);
-  --color-violet-700: #c4b5fd;
-  --color-teal-50: rgb(45 212 191 / 0.13);
-  --color-teal-700: #5eead4;
-  --color-indigo-50: rgb(129 140 248 / 0.15);
-  --color-indigo-700: #a5b4fc;
-  --color-rose-50: rgb(251 113 133 / 0.13);
-  --color-rose-700: #fda4af;
+  --shadow-card: 0 0 0 1px rgb(239 233 220 / 0.06), 0 12px 28px -18px rgb(0 0 0 / 0.55);
+  --shadow-lift: 0 0 0 1px rgb(239 233 220 / 0.08), 0 18px 40px -18px rgb(0 0 0 / 0.6);
+
+  /* Tailwind palette utilities on pages not converted yet, pulled into the same family. */
+  --color-slate-50: #1e1b16;
+  --color-slate-100: #262219;
+  --color-slate-200: #312c22;
+  --color-slate-300: #3d3830;
+  --color-slate-400: #6f6a62;
+  --color-slate-600: #b8b0a0;
+  --color-emerald-50: #2a261c;
+  --color-emerald-100: #332e22;
+  --color-amber-50: #2a261c;
+  --color-red-50: #3a2824;
+  --color-blue-50: #243049;
+  --color-blue-700: #93adf0;
+  --color-violet-50: #243049;
+  --color-violet-700: #93adf0;
+  --color-teal-50: #2a261c;
+  --color-teal-700: #c7a67f;
+  --color-indigo-50: #243049;
+  --color-indigo-700: #93adf0;
+  --color-rose-50: #3a2824;
+  --color-rose-700: #e7b4aa;
 }
 
 /* ---------- Dark: utility classes that name a fixed color ---------- */
 
 :root[data-theme='dark'] :is(.bg-white, .bg-white\/90, .bg-white\/85, .bg-white\/80) {
-  background-color: var(--surface-glass);
+  background-color: var(--surface);
 }
 :root[data-theme='dark'] :is(.bg-white\/70, .bg-white\/40) {
-  background-color: rgb(255 255 255 / 0.05);
+  background-color: var(--surface-3);
 }
 :root[data-theme='dark'] .hover\:bg-white:hover {
   background-color: var(--surface-3);
@@ -100,28 +129,27 @@
 :root[data-theme='dark'] :is(.text-red-700, .text-rose-500, .text-rose-600) {
   color: var(--danger);
 }
-/* The strongest button becomes a white pill, as in the Glow design. */
 :root[data-theme='dark'] .bg-ink.text-white {
-  color: #0a0b0f;
+  color: var(--color-canvas);
 }
 
 /* ---------- Dark: page shell ---------- */
 
-:root[data-theme='dark'] .sky {
-  background:
-    radial-gradient(620px 300px at 82% 0%, rgb(255 96 96 / 0.16), transparent 70%),
-    radial-gradient(760px 340px at 46% -6%, rgb(132 96 255 / 0.2), transparent 70%),
-    radial-gradient(820px 360px at 8% 0%, rgb(46 120 255 / 0.24), transparent 70%),
-    linear-gradient(180deg, var(--color-sky-1) 0%, var(--color-sky-2) 46%, var(--color-canvas) 100%);
-}
 :root[data-theme='dark'] .btn-primary {
-  box-shadow: 0 6px 18px rgb(61 118 242 / 0.3);
+  box-shadow: var(--shadow-lift);
 }
 :root[data-theme='dark'] .btn-primary:hover {
-  background: #5387f6;
+  background: var(--color-brand);
+}
+
+/* Pages still mark the solid action with text-white. The label follows --on-brand:
+   cream on dark lapis, ink on pale lapis. */
+.btn-primary.text-white,
+.bg-brand.text-white {
+  color: var(--on-brand);
 }
 :root[data-theme='dark'] ::selection {
-  background: rgb(110 155 255 / 0.35);
+  background: var(--color-brand-soft);
 }
 
 /* ---------- The appearance picker ---------- */
@@ -130,7 +158,7 @@
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--surface-3);
   border: 1px solid var(--color-line);
 }
@@ -140,7 +168,7 @@
   gap: 7px;
   min-height: 34px;
   padding: 0 12px;
-  border-radius: 9px;
+  border-radius: 10px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--color-ink-2);
@@ -158,7 +186,7 @@
 .theme-picker button[aria-checked='true'] {
   background: var(--surface);
   color: var(--color-ink);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-line);
+  box-shadow: var(--shadow-card);
 }
 .theme-picker-compact button {
   padding: 0 9px;
@@ -183,13 +211,12 @@
   background: var(--surface-2);
   border-color: var(--line-strong);
 }
-/* Over the sky panel on a phone the picker sits on a photo-like gradient; keep it legible. */
 .signin-theme .theme-picker {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 
-/* The Feed tab's list: its category menu and rows are white cards in light mode. */
+/* The Feed tab's list: its category menu and rows are paper cards. */
 :root[data-theme='dark'] :is(.feed-cats, .feed-row) {
   background: var(--surface);
   box-shadow:
@@ -200,5 +227,57 @@
   background: var(--surface-3);
 }
 :root[data-theme='dark'] .feed-cat-count {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--surface-3);
+}
+
+/* G4, G5. The kit freezes its own springs. These rules cover the scene, our motion,
+   and every glass surface, including the kit's, when the OS asks for less glass. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .theme-picker,
+  .signin-theme .theme-picker,
+  [data-glass-host] {
+    background: var(--color-canvas) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid var(--line-strong) !important;
+    box-shadow: none !important;
+  }
+  .glass::before,
+  [data-glass-host] canvas {
+    display: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass,
+  .theme-picker,
+  .signin-theme .theme-picker,
+  [data-glass-host] {
+    background: var(--color-canvas) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid var(--color-ink) !important;
+    box-shadow: none !important;
+  }
+  .glass::before,
+  [data-glass-host] canvas {
+    display: none !important;
+  }
 }

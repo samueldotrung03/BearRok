@@ -8,7 +8,7 @@ import { ProfileMenu } from './ProfileMenu.tsx';
 
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 text-white focus-visible:outline-white">
+    <Link to="/" className="flex items-center gap-2.5 text-ink">
       <BrandMark />
       <span className="text-[19px] font-bold tracking-tight">BearRok</span>
     </Link>
@@ -36,7 +36,7 @@ export function Page({
             <button
               type="button"
               onClick={toggleDock}
-              className="hidden size-9 place-items-center rounded-xl bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-white sm:grid"
+              className="hidden size-9 place-items-center rounded-xl bg-surface text-ink shadow-card transition hover:bg-surface-3 sm:grid"
               aria-label="Pin or unpin the navigation dock"
               title="Pin the dock open, or move your pointer to the left edge"
             >
@@ -51,9 +51,9 @@ export function Page({
         </header>
 
         <div className="flex flex-col gap-5 pt-8 pb-9 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl text-white">
+          <div className="max-w-2xl text-ink">
             <h1 className="font-display text-5xl leading-[1.05] font-medium tracking-[-0.01em] sm:text-6xl">{title}</h1>
-            <p className="mt-3 text-[17px] leading-relaxed font-medium text-white/90">{subtitle}</p>
+            <p className="mt-3 text-[17px] leading-relaxed font-medium text-ink-2">{subtitle}</p>
           </div>
           {aside}
         </div>
@@ -71,7 +71,7 @@ export function Card({ className = '', children }: { className?: string; childre
 export function StatusPill({ children }: { children: ReactNode }) {
   return (
     <div className="flex w-fit items-center gap-2.5 rounded-full bg-white/85 px-4 py-2 text-sm font-medium text-ink shadow-card backdrop-blur">
-      <span className="live-dot size-2 rounded-full bg-[#34c759]" aria-hidden="true" />
+      <span className="live-dot size-2 rounded-full bg-sepia" aria-hidden="true" />
       {children}
     </div>
   );

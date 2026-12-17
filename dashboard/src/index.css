@@ -1,50 +1,42 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'DM Sans Variable', Arial, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  /* Poster serif, and headlines on pages that are not converted yet. */
   --font-display: 'Instrument Serif', Georgia, serif;
+  --font-note: 'IM Fell English', Georgia, serif; /* italic notes and captions only */
 
-  --color-ink: #152b43;
-  --color-ink-2: #46617d;
-  --color-ink-3: #71849a;
-  --color-canvas: #f3f7fc;
-  --color-line: #e2e9f3;
-  --color-brand: #245bd8;
-  --color-brand-soft: #eef3fa;
-  --color-sky-1: #2f86e0;
-  --color-sky-2: #6fb1f0;
-  --color-sky-3: #b9dbf8;
-
-  --shadow-card: 0 1px 2px rgb(24 52 110 / 0.05), 0 12px 32px -16px rgb(24 52 110 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(24 52 110 / 0.06), 0 22px 44px -18px rgb(24 52 110 / 0.28);
-
-  /* Liquid glass atelier (see LIQUID_GLASS.md). Canvas, ink and sans above stay the app's own. */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-canvas: var(--canvas);
+  --color-line: var(--line);
+  --color-brand: var(--lapis);
+  --color-brand-soft: var(--lapis-pale);
   --color-lapis: var(--lapis);
   --color-lapis-pale: var(--lapis-pale);
   --color-sepia: var(--sepia);
-  --font-note: 'IM Fell English', Georgia, serif; /* italic notes and captions only */
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+
+  --shadow-card: 0 1px 2px rgb(27 26 23 / 0.04), 0 8px 24px -18px rgb(27 26 23 / 0.12);
+  --shadow-lift: 0 1px 2px rgb(27 26 23 / 0.05), 0 16px 36px -20px rgb(27 26 23 / 0.16);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Liquid glass atelier tokens. Canvas and ink follow the app's existing theme values
-   (light and dark) rather than replacing them; the rest are the atelier's. */
+/* Motion and scene timing. Colours, type and shadows live in styles/theme.css. */
 :root {
-  --canvas: var(--color-canvas);
-  --ink: var(--color-ink);
-  --lapis: #1f4fb8; /* the one accent; full strength only on the main action */
-  --lapis-pale: #e6ecf8;
-  --sepia: #8b6b4a; /* Da Vinci sketch ink */
-  --font-atelier-sans: 'Inter', system-ui, sans-serif; /* loaded; --font-sans stays DM Sans */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  /* cinematic scene */
-  --light-warm: rgb(255 236 204 / 0.55); /* one warm light, upper left */
-  --scene-scrim: rgb(251 248 241 / 0.35); /* softens the scene behind long text */
   --grain-opacity: 0.05;
-  --scene-drift: 40s; /* slow background drift */
+  --scene-drift: 40s;
   --dur-control: 200ms;
   --dur-panel: 220ms;
   --dur-page-out: 420ms;
   --dur-page-in: 600ms;
   --dur-screen: 500ms;
+  --radius-control: 12px;
+  --radius-panel: 16px;
 }
 
 html {
@@ -65,27 +57,21 @@ body {
   border-radius: 8px;
 }
 
-/* The sky behind every page header: deep blue at the top, washing out to the canvas. */
+/* Pages that still use this class sit on the canvas. The blue sky is gone. */
 .sky {
-  background:
-    radial-gradient(520px 260px at 84% 62%, rgb(255 255 255 / 0.55), transparent 70%),
-    radial-gradient(900px 380px at 12% 8%, rgb(28 92 214 / 0.55), transparent 70%),
-    linear-gradient(180deg, var(--color-sky-1) 0%, var(--color-sky-2) 42%, var(--color-sky-3) 74%, var(--color-canvas) 100%);
+  background: var(--color-canvas);
 }
 
 .btn-primary {
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--color-brand);
+  color: var(--on-brand);
   font-weight: 600;
-  box-shadow: 0 5px 12px rgb(36 91 216 / 0.18);
-  transition:
-    background 0.2s,
-    transform 0.2s;
+  box-shadow: var(--shadow-card);
 }
 
 .btn-primary:hover {
-  background: #1d4fc4;
-  transform: translateY(-1px);
+  background: var(--color-brand);
 }
 
 /* Instrument Serif has one weight; keep the browser from faking a bolder one. */

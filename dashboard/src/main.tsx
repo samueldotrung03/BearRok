@@ -1,4 +1,3 @@
-import '@fontsource-variable/dm-sans';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 // Liquid glass atelier fonts: Inter for text, IM Fell English italic for notes and captions.

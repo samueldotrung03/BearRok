@@ -645,8 +645,8 @@ export function DataBadge() {
   });
   return (
     <span className="flex items-center gap-1.5">
-      <span className="flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur" title={live.status === 'offline' ? 'The agent backend is not reachable.' : isOutOfCredit(live.runError) ? `${live.runError}. Searches fail until the Grok usage balance is topped up.` : undefined}>
-        {live.searching && <span className="live-dot size-1.5 rounded-full bg-white" aria-hidden="true" />}
+      <span className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-medium text-ink shadow-card" title={live.status === 'offline' ? 'The agent backend is not reachable.' : isOutOfCredit(live.runError) ? `${live.runError}. Searches fail until the Grok usage balance is topped up.` : undefined}>
+        {live.searching && <span className="live-dot size-1.5 rounded-full bg-sepia" aria-hidden="true" />}
         <span className="sm:hidden">{short}</span>
         <span className="hidden sm:inline">{long}</span>
       </span>

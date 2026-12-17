@@ -21,14 +21,17 @@ Set up on 2026-12-13 with `design-liquid-glass-setup` (repo version from
   lives in `src/lib/liquidGlassKit.test.ts`. Do not edit anything under
   `src/components/liquid-glass/`.
 - **`@/` alias:** `@/*` → `src/*` in `tsconfig.json` and `vite.config.ts`.
-- **Tokens:** `src/index.css`. The atelier tokens sit in a `:root` block after `@theme`;
-  `@theme` maps `--color-lapis`, `--color-lapis-pale`, `--color-sepia` and `--font-note`.
-  The app's own `--color-canvas`, `--color-ink` and `--font-sans` (DM Sans) are kept;
-  `--canvas` and `--ink` follow them, so they also follow the dark theme. Inter is
-  available as `--font-atelier-sans`. `--ease-out` is the atelier curve (it replaces
-  Tailwind's default, which the app did not use).
-- **Fonts:** Inter (400, 500, 600) and IM Fell English italic via `@fontsource`, imported in
-  `src/main.tsx`.
+- **Tokens:** colours live in `src/styles/theme.css` (`:root` for light, `:root[data-theme='dark']`
+  for dark). `src/index.css` `@theme` maps `--color-*`, `--font-sans` and the calm shadows onto
+  those names, so Tailwind utilities follow the active theme. `--font-sans` is Inter.
+  `--font-display` stays Instrument Serif for posters and for headlines on pages that are not
+  converted yet. Sky gradients are gone; `.sky` is a canvas fill so existing class names still
+  resolve. `--ease-out` is the atelier curve (it replaces Tailwind's default, which the app did
+  not use). One muted `--danger` is reserved for destructive actions and error text. `--ok` is
+  ink and `--warn` is sepia.
+- **Fonts:** Inter (400, 500, 600), Instrument Serif and IM Fell English italic via `@fontsource`,
+  imported in `src/main.tsx`. DM Sans is not loaded. Poster faces stay: Geist, Geist Mono, Oswald,
+  Playfair Display and Space Grotesk.
 - **Scene:** `src/components/scene/Scene.tsx` (+ `scene.css`). Not mounted on any page yet;
   which scene to show is the atelier skill's choice.
 - **Design rules:** `DESIGN_RULES.md`, next to this file.

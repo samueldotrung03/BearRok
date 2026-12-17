@@ -12,9 +12,9 @@ import { snapshotFrom, type ReviewApply, type Snapshot } from '../lib/resume/rev
 import type { ResumeProfile } from '../lib/resume/types.ts';
 import type { Profile } from '../types.ts';
 
-const inputClass = 'block w-full rounded-xl border border-line bg-white px-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-3 focus:border-brand focus:ring-3 focus:ring-brand/15';
+const inputClass = 'block w-full rounded-xl border border-line bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-3';
 const labelClass = 'block text-sm font-semibold text-ink';
-const quietButton = 'flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink transition hover:bg-slate-50 disabled:opacity-50';
+const quietButton = 'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink transition hover:bg-surface-2 disabled:opacity-50 sm:min-h-7';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -100,7 +100,7 @@ function StringList({ label, values, onChange, placeholder, addLabel, max = 12 }
               className={`${inputClass} h-11`}
             />
             {i > 0 && (
-              <button type="button" aria-label={`Remove ${value.trim() || 'entry'}`} onClick={() => commit(rows.filter((_, j) => j !== i), i - 1)} className="grid size-10 shrink-0 place-items-center rounded-lg text-ink-3 hover:bg-slate-100 hover:text-ink">
+              <button type="button" aria-label={`Remove ${value.trim() || 'entry'}`} onClick={() => commit(rows.filter((_, j) => j !== i), i - 1)} className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-3 hover:bg-surface-3 hover:text-ink sm:size-8">
                 <X className="size-4" weight="bold" aria-hidden="true" />
               </button>
             )}
@@ -277,7 +277,7 @@ function Resume({ profile, prefs, onApply }: { profile: Profile; prefs: Preferen
 
       {!student ? (
         auth.signInEnabled === null ? null : (
-          <p className="mt-4 rounded-2xl border border-dashed border-slate-300 px-5 py-6 text-sm text-ink-2">Sign in to upload a résumé. It is kept with your account and only your agents read it.</p>
+          <p className="mt-4 rounded-2xl border border-dashed border-line px-5 py-6 text-sm text-ink-2">Sign in to upload a résumé. It is kept with your account and only your agents read it.</p>
         )
       ) : phase === 'reading' ? (
         <div className="rr-status" role="status">
@@ -292,7 +292,7 @@ function Resume({ profile, prefs, onApply }: { profile: Profile; prefs: Preferen
           </button>
         </div>
       ) : info ? (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line bg-white/70 p-4">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line bg-surface p-4">
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand" aria-hidden="true">
             {info.type === 'application/pdf' ? <FilePdf className="size-[22px]" /> : info.type === DOCX ? <FileDoc className="size-[22px]" /> : <FileText className="size-[22px]" />}
           </span>
@@ -301,7 +301,7 @@ function Resume({ profile, prefs, onApply }: { profile: Profile; prefs: Preferen
             <p className="text-sm text-ink-2">
               {fileSize(info.size)}, added {new Date(info.uploadedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
             </p>
-            <p className={`mt-0.5 text-sm ${info.readable ? 'text-emerald-700' : 'text-amber-700'}`}>
+            <p className={`mt-0.5 text-sm ${info.readable ? 'text-ink' : 'text-sepia'}`}>
               {info.readable ? 'Your agents can read it.' : 'No text could be read from this file. If it is a scan, upload a PDF or Word document with selectable text.'}
             </p>
           </div>
@@ -331,7 +331,7 @@ function Resume({ profile, prefs, onApply }: { profile: Profile; prefs: Preferen
             setOver(false);
             void upload(e.dataTransfer.files[0]);
           }}
-          className={`relative mt-4 flex w-full cursor-pointer flex-col items-center rounded-2xl border border-dashed px-5 py-8 text-center transition ${over ? 'border-brand bg-brand-soft' : 'border-slate-300 hover:border-brand hover:bg-brand-soft/60'} ${busy ? 'pointer-events-none opacity-60' : ''}`}
+          className={`relative mt-4 flex min-h-11 w-full cursor-pointer flex-col items-center rounded-2xl border border-dashed px-5 py-8 text-center transition ${over ? 'border-brand bg-brand-soft' : 'border-line hover:border-brand hover:bg-brand-soft'} ${busy ? 'pointer-events-none opacity-60' : ''}`}
         >
           <input ref={picker} type="file" accept=".pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled={busy} aria-label="Upload your résumé" className="absolute inset-0 z-10 cursor-pointer opacity-0" onChange={(e) => void upload(e.target.files?.[0])} />
           <FileArrowUp className="size-8 text-brand" aria-hidden="true" />
@@ -341,7 +341,7 @@ function Resume({ profile, prefs, onApply }: { profile: Profile; prefs: Preferen
       )}
       {phase === 'idle' && error && (
         <div className="mt-3" aria-live="polite">
-          <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">{error}</p>
+          <p className="rounded-xl bg-[var(--danger-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--danger)]">{error}</p>
         </div>
       )}
       {phase === 'review' && session && (
@@ -364,7 +364,7 @@ function EntryEditor({ entry, onChange, onDone, onDelete }: { entry: ExperienceE
   const id = useId();
   const set = (patch: Partial<ExperienceEntry>) => onChange({ ...entry, ...patch });
   return (
-    <div className="rounded-2xl border border-brand/40 bg-white p-5 shadow-card">
+    <div className="rounded-2xl border border-line bg-surface p-5 shadow-card">
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <label htmlFor={`${id}-kind`} className={labelClass}>
@@ -408,8 +408,8 @@ function EntryEditor({ entry, onChange, onDone, onDelete }: { entry: ExperienceE
           <label htmlFor={`${id}-end`} className={labelClass}>
             Ended
           </label>
-          <input id={`${id}-end`} type="month" value={entry.current ? '' : entry.end} disabled={entry.current} min={entry.start || undefined} onChange={(e) => set({ end: e.target.value })} className={`${inputClass} mt-1.5 h-11 disabled:bg-slate-50 disabled:text-ink-3`} />
-          <label htmlFor={`${id}-current`} className="mt-1 flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-ink-2">
+          <input id={`${id}-end`} type="month" value={entry.current ? '' : entry.end} disabled={entry.current} min={entry.start || undefined} onChange={(e) => set({ end: e.target.value })} className={`${inputClass} mt-1.5 h-11 disabled:bg-surface-2 disabled:text-ink-3`} />
+          <label htmlFor={`${id}-current`} className="mt-1 flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-ink-2 sm:min-h-7">
             <input id={`${id}-current`} type="checkbox" checked={entry.current} onChange={(e) => set({ current: e.target.checked, end: e.target.checked ? '' : entry.end })} className="size-[18px] accent-[var(--color-brand)]" />
             I am still doing this
           </label>
@@ -433,11 +433,11 @@ function EntryEditor({ entry, onChange, onDone, onDelete }: { entry: ExperienceE
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <p className="text-[13px] text-ink-3">Every field is optional. Fill in only what applies.</p>
         <div className="flex gap-2">
-          <button type="button" onClick={onDelete} className={quietButton}>
+          <button type="button" onClick={onDelete} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-[var(--danger)] transition hover:bg-[var(--danger-soft)] sm:min-h-7">
             <Trash className="size-4" aria-hidden="true" />
             Delete
           </button>
-          <button type="button" onClick={onDone} className="btn-primary h-10 px-5 text-sm text-white">
+          <button type="button" onClick={onDone} className="btn-primary min-h-11 px-5 text-sm sm:min-h-7">
             Done
           </button>
         </div>
@@ -451,11 +451,11 @@ function EntryCard({ entry, onEdit }: { entry: ExperienceEntry; onEdit: () => vo
   const sub = [entry.role ? entry.organization : '', entry.location].filter(Boolean).join(' · ');
   const dates = dateRange(entry);
   return (
-    <div className="flex items-start gap-4 rounded-2xl border border-line bg-white/70 p-4">
+    <div className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <h4 className="font-semibold tracking-tight text-ink">{title}</h4>
-          {entry.kind && entry.kind !== title && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-ink-2">{entry.kind}</span>}
+          {entry.kind && entry.kind !== title && <span className="rounded-full bg-surface-3 px-2.5 py-0.5 text-xs font-medium text-ink-2">{entry.kind}</span>}
         </div>
         {(sub || dates) && <p className="mt-0.5 text-sm text-ink-2">{[sub, dates].filter(Boolean).join(' · ')}</p>}
         {entry.summary.trim() && <p className="mt-2 line-clamp-3 text-sm leading-relaxed whitespace-pre-line text-ink-2">{entry.summary.trim()}</p>}
@@ -469,7 +469,7 @@ function EntryCard({ entry, onEdit }: { entry: ExperienceEntry; onEdit: () => vo
           </ul>
         )}
         {entry.link && (
-          <a href={withScheme(entry.link)} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-8 items-center gap-1 text-sm font-semibold break-all text-brand">
+          <a href={withScheme(entry.link)} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold break-all text-brand sm:min-h-7">
             {entry.link.replace(/^https?:\/\//i, '')}
             <ArrowSquareOut className="size-3.5 shrink-0" aria-hidden="true" />
           </a>
@@ -538,7 +538,7 @@ export function Experience({ prefs, profile, change, onApplyResume }: { prefs: P
               />
             </div>
             {linkedinOdd && (
-              <p id={`${linkedinId}-note`} className="mt-1.5 text-[13px] text-amber-700">
+              <p id={`${linkedinId}-note`} className="mt-1.5 text-[13px] text-sepia">
                 This does not look like a LinkedIn address. It is saved as typed.
               </p>
             )}
@@ -562,10 +562,10 @@ export function Experience({ prefs, profile, change, onApplyResume }: { prefs: P
         </div>
 
         {exp.entries.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 px-6 py-10 text-center">
+          <div className="mt-4 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
             <p className="text-[15px] font-semibold text-ink">Nothing added yet</p>
             <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-ink-2">Add one at a time. Each has a role, an organization, dates, what you did and the skills you used, and you can leave any of them blank.</p>
-            <button type="button" onClick={add} className="btn-primary mt-5 inline-flex h-11 items-center gap-2 px-5 text-[15px] text-white">
+            <button type="button" onClick={add} className="btn-primary mt-5 inline-flex h-11 items-center gap-2 px-5 text-[15px]">
               <Plus className="size-[18px]" weight="bold" aria-hidden="true" />
               Add an experience
             </button>

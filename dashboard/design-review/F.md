@@ -16,6 +16,8 @@ Screen: `/calendar`. `DeadlineNotifier` is mounted on every page and still rende
 - Have-to and the student's own items are a solid sepia wash. BearRok items (deadline, reminder, starts, roadmap step) are a lapis diagonal stripe. Google events are a dashed ink border. Each row also says the kind (`Deadline`, `Reminder`, `Starts`, `Roadmap step`, `Your own`, `Google Calendar`, or `Suggested`). Done is a line through plus the word "Done". Today is an ink ring plus the word "Today". A clash keeps the warning icon and the count, in `--danger` on `--danger-soft`.
 - The month, week, and day grids keep their keyboard behaviour (`moveByKey`). Agenda arrows stay in the DOM and stay visually hidden.
 - On a phone, week and day use a stacked day list (44 px rows, a clock on each timed event, the words "All day"). The desktop time grid is unchanged for the server render and the page test, because `usePhoneWidth` starts false when `matchMedia` is absent. A 30-minute desktop event is at least 28 px tall, so it can overlap the next slot by a few pixels. `eventLines` is still called with the unclamped height.
+- Phone month (390 px): the card padding drops to 8 px and the grid gap to 1 px, so each day button is at least 44 px wide. Event titles are not drawn in the cell. Up to four items show as lapis dots, and a busier day shows a count. The button name still says how many items it has. The selected day's items are listed in full under the grid, with the kind word and the same stripe, sepia, or dashed pattern. That list is hidden from 640 px up, where the cells keep their titles.
+- Phone view switch: Month, Week, Day, and Agenda sit on their own row, icons hidden, each label in full, each control at least 44 px tall. The accessible name is still the full label.
 - Side cards (schedule recommendation, Google Calendar, deadlines) are paper. "Plan my week" / "Hide the week plan" stays a paper toggle. Due within seven days is a sepia inset bar and still says the date. Empty deadlines still say they go on your Google Calendar.
 - The chat stays a paper field. The send control is a paper circle. Busy is the line "Adding it…". The pulse on the icon is gone.
 - Empty, loading bars, clash, plan-not-connected ("Grok will plan once the agents are connected"), and the undo toast are still there. The undo toast sits above the phone dock.
@@ -46,8 +48,8 @@ The add and edit event dialog is still a native `<dialog class="cx-event-dialog"
 | Gate | Judgement |
 |---|---|
 | G1 | Token pairs are the ones task A already checked (`--ink` on `--surface`, `--on-brand` on `--lapis`, `--danger` on `--danger-soft`, `--sepia` on `--warn-soft`). Not measured here. The toast's glass fallback colours live in the kit. |
-| G2 | Phone rules at 639 px set min-height 44 px on the view switch, period controls, Add event, agenda and week rows, plan steppers, side controls, dialog actions, and the undo button. Desktop controls are at least 28 px. Glass tab items are 8 px apart inside the kit group. Not measured in a browser. |
-| G3 | Owned styles and the kind and Today words are at least 11 px. 200% zoom was not checked. |
+| G2 | Phone rules at 639 px set min-height 44 px on the view switch, period controls, Add event, agenda and week rows, plan steppers, side controls, dialog actions, and the undo button. Month day buttons get their width from an 8 px card pad and a 1 px grid gap, which is at least 44 px at a 390 px viewport. Desktop controls are at least 28 px. Not measured in a browser. |
+| G3 | Owned styles and the kind and Today words are at least 11 px. On a phone the month cell no longer wraps a title into single letters: it shows lapis dots or a count, and the selected day is written out under the grid. 200% zoom was not checked here. |
 | G4 | Owned CSS has no keyframes and no new backdrop filter. The chat icon no longer pulses. Kit glass motion is the kit's, plus task A's global rule. Not emulated here. |
 | G5 | The grids, side cards, chat, and dialog body are opaque paper. Glass is the view switch and the undo toast. Task A's reduced-transparency and more-contrast rules cover kit hosts. Not emulated here. |
 | G6 | Owned stylesheets have no colour literals for the checker, aside from `white-space`. Organisation and poster colours are not on this page. |
@@ -55,7 +57,7 @@ The add and edit event dialog is still a native `<dialog class="cx-event-dialog"
 | G8 | The native dialog still traps focus and closes on Escape and on a backdrop click. The grid still uses `moveByKey`. Focus return and a full keyboard pass were not run. |
 | G9 | Decorative icons are `aria-hidden`. The view switch, Add event, period arrows, Today, and Cancel keep accessible names. The "Now" marker has the word Now for assistive technology. The scene is task A's. |
 | G10 | Cancel is now a verb and comes first. The submit is last. Labels are not Yes, No, or OK. Delete stays undo. |
-| G11 | Glass is on the view switch and the toast. The calendar, side column, and chat are paper. Widths 390, 768, 1024, and 1440 were not screenshotted. The fixed frame is still 618 px from 1024 px up. |
+| G11 | Glass is on the view switch and the toast. The calendar, side column, and chat are paper. At 390 px the four view labels sit on one full row, icons hidden, words intact. The fixed frame is still 618 px from 1024 px up. Widths were not screenshotted here. |
 | G12 | Empty days, hidden-by-filters, nothing due, Google not connected, plan not connected, chat error, and the undo toast are still in the markup. One solid action on the page, as listed above. States were not triggered in a browser. |
 
 ## States not checked

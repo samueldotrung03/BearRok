@@ -464,6 +464,40 @@
   font-size: 6cqw;
 }
 
+/* Reduced transparency and more contrast flatten a translucent chip onto the canvas.
+   The accent date then matches that chip and only the text-coloured label remains.
+   The date takes the poster text colour, on a solid chip, in light and dark. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .poster {
+    forced-color-adjust: none;
+  }
+
+  .poster-stats div:first-child dd,
+  .poster-stats dd {
+    color: var(--p-text);
+    opacity: 1;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .poster[data-overlay='true'] .poster-stats div,
+  .poster[data-overlay='true'] .poster-headline,
+  .poster[data-overlay='true'] .poster-pitch,
+  .poster[data-overlay='true'] .poster-chips li {
+    background-color: rgb(8 10 16);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The phone action column covers the right end of the title. Inset the words by the
+   column (58 px) plus its 8 px inset and a small gap. */
+@media (max-width: 639px) {
+  .reel-card .poster-top,
+  .reel-card .poster-body {
+    right: 74px;
+  }
+}
+
 .poster[data-overlay='true'] .poster-chips li {
   border: none;
   background: rgb(8 10 16 / 0.6);

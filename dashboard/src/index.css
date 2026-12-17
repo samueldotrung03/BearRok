@@ -504,6 +504,17 @@ body {
   .dock-heading {
     display: none;
   }
+
+  /* The rail already shows the mark. A second brand pill in the header is the same mark again. */
+  html[data-dock-pinned='true'] .reel-header-lead a {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 959px) and (hover: none) {
+  .reel-header-lead a {
+    display: none;
+  }
 }
 
 /* Short windows: drop the live panel before the navigation gets squeezed. */

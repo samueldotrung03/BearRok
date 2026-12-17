@@ -36,7 +36,7 @@ export function Page({
             <GlassButton
               size="md"
               onClick={toggleDock}
-              className="max-sm:hidden !size-10 !px-0"
+              className="max-sm:!hidden !size-10 !px-0"
               aria-label="Pin or unpin the navigation dock"
               title="Pin the dock open, or move your pointer to the left edge"
               icon={<PanelLeft aria-hidden="true" />}

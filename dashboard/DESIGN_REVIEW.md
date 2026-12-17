@@ -68,7 +68,7 @@ Phone control heights were already fixed at `fba6d61` (finding 4). Those 48 px r
 
 **Why.** The push was a fixed 246 px, and the card's `100vw` width was centered back under that fixed bar. The action rail was taller than the short viewport, so the snap slide grew and Open scrolled out (G3, G11).
 
-**Fix.** `--dock-offset` is 0 by default, 84 px when the dock is pinned (or the device cannot hover) from 640 to 959, and 246 px from 960 up. The page, the reel header, and the list scroller all use it. From 640 to 959 the sidebar is a 64 px icon rail. The card cannot grow wider than the space beside that offset. When the window is also shorter than 760 px, the rail overlays the poster with 40 px icons so Open stays at the bottom of the slide.
+**Fix.** `--dock-offset` is 0 by default, 84 px when the dock is pinned (or the device cannot hover) from 640 to 959, and 246 px from 960 up. The page, the reel header, and the list scroller all use it. From 640 to 959 the sidebar is a 64 px icon rail. The card cannot grow wider than the space beside that offset. A first pass laid the short-window rail over the poster; that covered the caption, so the follow-up below puts the column back beside the card.
 
 ### 9. Reel scroller focus had no ring
 
@@ -86,18 +86,66 @@ Phone control heights were already fixed at `fba6d61` (finding 4). Those 48 px r
 
 **Fix.** None. The kicker, headline, organisation, pitch, chips, and big stats still scale. Recorded so a later gate does not treat that as a shell regression.
 
+## Follow-up on 23955a5
+
+The manager ran verify (typecheck, 607 tests, build, design-check) and the browser gate on `23955a5`. Findings 1 and 3 to 9 were fixed. Four screenshot problems remained. This worker did not start the app or a browser.
+
+### A. Deadline date missing under reduced transparency and more contrast
+
+**What.** At 390 px in dark, with both preferences on, the poster showed the "DEADLINE" label and not the date under it ("Jan 24"). Plain dark at the same size showed the date. Light needed the same check.
+
+**Why.** The date is the first stat's `dd`, coloured with the poster accent, on a translucent chip (`rgb(8 10 16 / 0.72)`). The label is the poster text colour. Those preference blocks (the opaque canvas fill from finding 7) flatten that chip onto the canvas, and the accent matches it. The label stays. G4, G5.
+
+**Fix.** When either preference matches, the date uses the poster text colour (the colour still visible on the label) at full opacity, and the overlay chips, headline, and pitch use a solid `rgb(8 10 16)` with no blur. `forced-color-adjust: none` keeps the poster's own colours. Light formal posters use their dark text on cream; photos use white on the solid chip.
+
+### B. Disc over the phone mark
+
+**What.** At 390 px, light and dark, a disc covered half of the BearRok mark at the top left. White in light, black in dark.
+
+**Why.** On a phone the wordmark is hidden, so the header link's round surface pill is only a disc behind the transparent mark. A glass pin button can also leave a lens there if `hidden` loses to an unlayered display rule. G9, G11.
+
+**Fix.** At 639 px or narrower the header link has no fill, shadow, or radius, so the mark sits on the canvas. The pin button uses `max-sm:!hidden` and is not painted.
+
+### C. Actions cover the caption at 200% zoom
+
+**What.** At 720 CSS pixels and 2×, Save, Like, Dislike, Details, and Open sat on the caption. The organisation and description were covered, the caption title went white over a light part of the poster, and the poster deadline was cropped.
+
+**Why.** Below 760 px tall, the rail was `position: absolute` over the card and the stage was `overflow: hidden`. That cut off the bottom of the poster and lifted the caption off its scrim. The caption type is `--on-photo` (cream), which fails on a light poster without the scrim. G1, G11.
+
+**Fix.** At that size the rail stays beside the card, in flow, with 40 px icons and a 6 px gap so Open still fits in the short slide. The stage is not clipped. The caption box uses `--photo-shade`, so the title, organisation, and description stay on the dark scrim.
+
+### D. Save covers the end of the title at 390 px
+
+**What.** The Save button covered the end of the poster title ("2027").
+
+**Why.** The phone rail is 58 px wide and 8 px from the right. The caption is already inset 86 px; the poster words were not. G11.
+
+**Fix.** At 639 px or narrower the reel poster's top row and text column are inset 74 px on the right, the column plus its inset and a small gap.
+
+### E. Second brand next to the rail (not blocking)
+
+**What.** At 200% zoom the desktop rail's mark and a floating "BearRok" pill both showed.
+
+**Why.** The feed header pill stays at the left of the reel, and from 640 to 959 a pinned (or no-hover) dock is already the 64 px rail with its own mark.
+
+**Fix.** While that rail is showing, the feed header pill is hidden. The rail keeps the one mark. On a hover-capable desktop with the dock unpinned, the rail is hidden and the header pill stays. Poster type under 11 px at 200% zoom (finding 10, D5) is unchanged.
+
+### F. Poster type under 11 px at 200% zoom
+
+Recorded in finding 10. Posters are content (D5). No further change.
+
 ### Checks run here
 
 - `npm run typecheck` exits 0 (`tsc -b tsconfig.kit.json` and `tsc --noEmit`).
 - `npm test`: 76 files, 607 tests passed.
 - `npm run build` exits 0.
 
-This worker did not run `design-check`, `verify.mjs`, the dev server, or a browser.
+This worker did not run `design-check`, `verify.mjs`, the dev server, or a browser. The manager runs those.
 
 ### Still unverified until the manager retests
 
-Light and dark screenshots, 390, 720 at 2×, and 1440, keyboard only, reduced motion, reduced transparency, more contrast, the Electron window, and routes other than the shell and Feed. Pending stylesheets (saved board, calendar, roadmap evidence, applications, and the rest of `design-pending.json`) belong to later page tasks.
+The four fixes above, in light and dark, at 390 and at 720 CSS pixels with 2×, including reduced transparency and more contrast together. The Electron window and routes other than the shell and Feed. Pending stylesheets (saved board, calendar, roadmap evidence, applications, and the rest of `design-pending.json`) belong to later page tasks.
 
 ### Files
 
-`src/components/Assistant.tsx`, `src/components/Dock.tsx`, `src/components/Page.tsx`, `src/pages/Feed.tsx`, `src/index.css`, `src/styles/assistant.css`, `src/styles/feed-list.css`, `src/styles/feed-stage.css`, `src/styles/poster.css`, `src/styles/theme.css`, `scripts/design-check.mjs`. The liquid-glass kit was not edited.
+`src/components/Page.tsx`, `src/pages/Feed.tsx`, `src/index.css`, `src/styles/feed-list.css`, `src/styles/poster.css`. The liquid-glass kit was not edited.

@@ -9,6 +9,7 @@ Screen: `/discover`. Compare, path detail, and the career chat are restyled in t
 ### Choose a career
 
 - The search panel is paper (`--surface`, `--line`). The field, chips, and "Not sure? Find my path" stay the same controls. Pressing `/` still focuses the field, and it now also does nothing while a dialog is open (`dialog[open]` or `[role="dialog"]`).
+- The career input fills the field. The field is 40 px on desktop and 44 px below 640 px. Keyboard focus draws the shell ring: 2 px `--color-brand`, 2 px outside the field, in light, dark, and more contrast. The `/` hint is hidden below 640 px and on touch (`hover: none`).
 - Learn is the one solid lapis action while the finder is closed. While the finder is open, Learn is paper, and the quiz owns the solid.
 - Quick picks and career interests stay chips. A chosen chip is a lapis border and pale fill, with the label in the brand colour, not a second solid.
 - Empty ("Type a career above…"), loading ("Asking your agents about …"), and the error line with Try again stay paper. The error is `role="alert"`.
@@ -61,13 +62,13 @@ No other dialog, and no other copy, changed.
 | Gate | Judgement |
 |---|---|
 | G1 | Text uses the token pairs task A checked (`--ink` on `--surface`, `--brand-text` on paper, `--on-brand` on `--lapis`, `--danger` on `--danger-soft`, `--sepia` on `--warn-soft`). Not measured here. The dialog's dim and glass fallback colours live in the kit. |
-| G2 | Phone rules at 639 px set min-height 44 px on chips, paper buttons, the search field, Learn, the solid, runners, and the ask close. Compare, dismiss, and progress dots are 44 px squares on a phone. Tabs are 44 px. Desktop controls are at least 28 px. The level pill (22 px) and the `/` key hint (22 px) are labels, not controls. Not measured in a browser. |
+| G2 | Phone rules below 640 px set the search field to 44 px and the input to the full height of that field. The same rules set min-height 44 px on chips, paper buttons, Learn, the solid, runners, and the ask close. Compare, dismiss, and progress dots are 44 px squares on a phone. Tabs are 44 px. Desktop controls are at least 28 px; the search field stays 40 px. The level pill (22 px) is a label. The `/` hint is hidden on a phone and on touch. |
 | G3 | Owned styles and `text-[…]` sizes are at least 11 px. 200% zoom was not checked. |
 | G4 | `motion.ts` already skips the count-up, the streamed text, the smooth scroll, and the quiz timers. CSS now also stops the working-icon blink, the ask and road motion, bar and hover transitions, and the thinking-line stagger. Kit dialog motion is the kit's, plus task A's global rule. Not emulated here. |
 | G5 | Guide, quiz, matches, and chat are opaque paper. Glass is the Add more pane only. Task A's reduced-transparency and more-contrast rules cover the kit. Owned panels also drop any leftover blur and use `--canvas` under reduced transparency, and stronger borders under more contrast. Not emulated here. |
 | G6 | Owned files have no colour literals for the checker, aside from `white-space`. Path hues are no longer painted. `typeMeta.tint` on path-detail leads still comes from shared meta. |
 | G7 | Level, goal, moved up, for, against, have, liked, failed, offline, and out of balance each keep a word or an icon. Sepia is not used as a success green. |
-| G8 | The dialog is the kit's: title, Escape, and a focus trap are the kit's. Focus is aimed at the text box on open and back at Add more on close. `/` and keys 1 to 4 ignore an open dialog. A full keyboard pass was not run. Search and ask fields use a lapis border and a pale ring, with the browser outline suppressed on those two. |
+| G8 | The dialog is the kit's: title, Escape, and a focus trap are the kit's. Focus is aimed at the text box on open and back at Add more on close. `/` and keys 1 to 4 ignore an open dialog. The career field uses the shell ring (`outline: 2px solid var(--color-brand); outline-offset: 2px`) on `:focus-within`, including more contrast. The ask field still uses a lapis border and a pale ring. A full keyboard pass was not run here. |
 | G9 | Decorative marks, icons, the live dot, and the toast check are hidden from assistive technology. Tabs, Add more, Learn, Cancel, and Send keep their names. The scene is task A's. |
 | G10 | Add more has a title. Cancel is first, Send to the agents is last, and neither label is Yes, No, or OK. |
 | G11 | Glass is the dialog only. Content is paper. The compare table scrolls inside its wrap from 640 px. Widths 390, 768, 1024, and 1440 were not screenshotted. The guide tabs wrap instead of requiring a sideways scroll. |

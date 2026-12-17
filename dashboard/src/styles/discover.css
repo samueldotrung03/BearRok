@@ -1163,11 +1163,17 @@
 
 .dc-learn-field:focus-within {
   border-color: var(--color-brand);
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .dc-learn-field input {
   flex: 1;
+  align-self: stretch;
+  height: auto;
   min-width: 0;
+  margin: 0;
+  padding: 0;
   font-size: 14px;
   color: var(--color-ink);
   background: transparent;
@@ -2117,7 +2123,6 @@
   color: var(--brand-text);
 }
 
-.dc-learn-field:focus-within,
 .dc-ask-field:focus-visible {
   border-color: var(--lapis);
   box-shadow: 0 0 0 3px var(--lapis-pale);
@@ -2175,6 +2180,20 @@
   .dc-chips .ask-chip {
     min-height: 44px;
   }
+
+  .dc-learn-field {
+    height: 44px;
+  }
+
+  .dc-learn-field .dc-kbd {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .dc-learn-field .dc-kbd {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -2202,6 +2221,7 @@
   .dc-chip,
   .dc-soft,
   .dc-learn-field,
+  .dc-learn-field:focus-within,
   .dc-ask,
   .dc-ask-field,
   .dc-toast,

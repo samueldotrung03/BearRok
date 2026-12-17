@@ -11,23 +11,6 @@
   box-shadow: var(--shadow-card);
 }
 
-/* A sepia construction line along the right edge. It takes no clicks. */
-.ag-hero::before {
-  content: '';
-  position: absolute;
-  top: 16px;
-  right: 14px;
-  bottom: 16px;
-  width: 1px;
-  background: var(--sepia);
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.ag-hero > * {
-  position: relative;
-}
-
 .ag-honest {
   color: var(--ink-2);
   font-size: 13px;
@@ -135,7 +118,13 @@ button.ag-chip-dark:hover {
 
 .ag-command:focus-within {
   border-color: var(--lapis);
-  box-shadow: var(--shadow-card);
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+.ag-command input:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
 }
 
 .ag-send {
@@ -2289,7 +2278,6 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   .ags-dialog::backdrop { background: var(--canvas); }
   .ag-live-list[data-more='true'],
   .ag-map-box-scroll[data-more='true'] { mask-image: none; }
-  .ag-hero::before { opacity: 1; }
 }
 
 @media (prefers-contrast: more) {
@@ -2307,5 +2295,4 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   .ags-min,
   .ag-team,
   .ag-team-card { border-color: var(--line-strong); }
-  .ag-hero::before { opacity: 1; }
 }

@@ -1,6 +1,6 @@
 # Task G — Agents (`/agents`)
 
-Judged from the code on `ao/dev/you-are-the-4/agents-atelier`. This worker did not run a browser, `design-check`, `verify.mjs`, or the dev server. Light and dark screenshots, 390 / 768 / 1024 / 1440, 200% text, reduced motion, reduced transparency, more contrast, a keyboard round trip, focus return, and the Electron window are unchecked.
+Judged from the code on `ao/dev/you-are-the-4/agents-atelier`. The manager’s browser gate on `9627632` (light and dark, 390 and 1440, 200% text, reduced motion, reduced transparency, more contrast) found no overflow, no undersized control, and no type under 11px. Two failures from that pass are fixed below. This worker still did not run a browser, `design-check`, or `verify.mjs`. 768 and 1024, a full keyboard round trip, focus return, and the Electron window stay unchecked.
 
 Dialog button lines changed: none. Labels stay Close, Save, Stop the search, Save and run a search, Run now, Stop search, Retry, Send to master agent, Run with this brief.
 
@@ -32,7 +32,7 @@ Canvas and paper. Goal, layer bands, group boxes, bots, assignment and result ar
 
 ### Tell your agents
 
-Paper field. Send is a paper button, not a second lapis. Quiet and warn status text stays, warn in sepia with the existing words. Suggestion chips are paper and at least 28px, 44px on a phone.
+Paper field. Send is a paper button, not a second lapis. Quiet and warn status text stays, warn in sepia with the existing words. Suggestion chips are paper and at least 28px, 44px on a phone. Keyboard focus draws a 2px lapis outline on the field (`:focus-within`) and on the input (`:focus-visible`). The input’s resting `outline: none` had been hiding the app ring.
 
 ### Run history
 
@@ -54,11 +54,11 @@ Funnel, usage and memory, the old run graph, the team picture, node detail, and 
 | G2 | Named controls are at least 28px tall, and at least 44px under 640px, including the match thumb. Map nodes are taller than 44px because of the 52px ring. | Measured in a browser. |
 | G3 | No `font-size` or `text-[Npx]` under 11px in these files. | 200% zoom. |
 | G4 | Existing reduced-motion rules stop pulses, bot motion, and arrow dash. An active arrow becomes a solid stroke. Dialog backdrop has no blur. | Emulated in a browser. |
-| G5 | Surfaces are opaque paper. Reduced transparency turns the dialog scrim into canvas and drops the scroll fades. More contrast uses `--line-strong` on the hero, map, dialog, buttons, and history rows. | Emulated in a browser. |
+| G5 | Surfaces are opaque paper. Reduced transparency turns the dialog scrim into canvas and drops the scroll fades. More contrast uses `--line-strong` on the hero, map, dialog, buttons, and history rows. The sepia stripe inside the hero is gone; it read as a stray edge in the browser gate. | Re-check after this fix. The manager had already emulated both preferences on `9627632`. |
 | G6 | Owned CSS and TSX have no hex, `rgb()`, or `hsl()`. `white-space` remains. Bot fills and UI colours are tokens. | Dark theme screenshot. |
 | G7 | Rings, arrow dash, pills, banners, and verdict marks each have a shape, a word, or an icon as well as a colour. Running and timed out share sepia and differ by solid versus dotted. | Read on screen. |
-| G8 | Dialog is native (`Escape`, focus return is the platform’s). Popover keeps Enter and Escape. Buttons are in source order. Global focus ring is the app’s. | Keyboard-only pass. |
-| G9 | Connect icon, bot eyes, and the sepia edge are decorative (`aria-hidden` or empty `::before` with `pointer-events: none`). Nodes, settings, and history controls keep their names. | Accessibility tree. |
+| G8 | Dialog is native (`Escape`, focus return is the platform’s). Popover keeps Enter and Escape. Buttons are in source order. The tell field uses a 2px lapis outline on `:focus-within` and on the input’s `:focus-visible`, the same weight as the app ring. | Re-check the tell field by keyboard. The rest of a keyboard-only pass is still open. |
+| G9 | Connect icon and bot eyes are decorative (`aria-hidden`). Nodes, settings, and history controls keep their names. The hero has no decorative edge. | Accessibility tree. |
 | G10 | Title is “Agent settings”. Buttons are verbs. Close is first, Save is last. Stop the search is not the footer default. No Yes, No, or OK. | Opened in a browser. |
 | G11 | Map columns: one per manager from 1024, two from 768 down, one column under 768 with a single arrow between bands. Page frame is `Page`. | Screenshots and the Electron window. |
 | G12 | Empty, loading, error, and done exist for the live map, history, tell status, and settings, with the note beside the control. One lapis action per screen as above. | Triggered in a browser. |

@@ -1,0 +1,52 @@
+/* ---------- Roadmap evidence ---------- */
+
+.path-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--color-ink-2);
+  background: #f1f5f9;
+}
+
+.path-chip[data-strong='true'] {
+  color: #047857;
+  background: #ecfdf5;
+}
+
+/* One person's history as a short vertical line of stops. */
+.path-line {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-ink-2);
+}
+
+.path-line li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.path-line li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-brand);
+}
+
+.path-line li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 15px;
+  width: 1px;
+  height: calc(100% + 1px);
+  background: rgb(36 91 216 / 0.3);
+}
+

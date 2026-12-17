@@ -1,0 +1,942 @@
+/* The feed list: categories on the left, then the search bar and one column of wide rows. */
+.feed-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 14px;
+}
+
+.feed-cats {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.feed-cat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink-2);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.feed-cat:hover {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.feed-cat[aria-pressed='true'] {
+  background: var(--color-brand);
+  color: white;
+}
+
+.feed-cat-count {
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  text-align: center;
+  background: rgb(21 43 67 / 0.07);
+}
+
+.feed-cat[aria-pressed='true'] .feed-cat-count {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.feed-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.feed-list-empty {
+  display: grid;
+  place-items: center;
+  margin-top: 14px;
+}
+
+.feed-row {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+/* The row's own width, not the window. A pinned sidebar narrows this box while the viewport
+   is still wide, and the query below reads it. */
+.feed-row-layout {
+  container-type: inline-size;
+  container-name: feed-row;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 18px;
+  min-width: 0;
+  min-height: 156px;
+}
+
+.feed-list > li,
+.saved-item {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.feed-row:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 2px white,
+    0 22px 40px -18px rgb(20 44 96 / 0.55);
+}
+
+.feed-row-media {
+  position: relative;
+  flex: 0 0 260px;
+  width: 260px;
+  max-width: 100%;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 156px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+/* Above the title's stretched hit target, so a click lands on the photo. */
+.feed-row-photo {
+  z-index: 2;
+  cursor: pointer;
+}
+
+.photo-like-target,
+.photo-like-target img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.photo-like-target {
+  touch-action: manipulation;
+}
+
+.feed-row-body {
+  display: flex;
+  min-width: min(100%, 280px);
+  max-width: 100%;
+  flex: 1 1 280px;
+  flex-direction: column;
+  padding: 4px 6px 0 0;
+  overflow-wrap: break-word;
+}
+
+.feed-row-body > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Side by side needs the 260px photo, the 18px gap and about 280px for the badge, the title
+   and Save, Like and Dislike. Narrower than that, both take the full card, text under the photo. */
+@container feed-row (max-width: 560px) {
+  .feed-row-media {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .feed-row-body {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    padding-right: 0;
+  }
+}
+
+.photo-like-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.photo-like-burst::before {
+  content: '';
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  animation: photo-like-ring 700ms ease-out forwards;
+}
+
+.photo-like-heart {
+  width: 72px;
+  height: 72px;
+  color: #e11d48;
+  filter:
+    drop-shadow(0 0 1px #fff)
+    drop-shadow(0 0 8px rgb(255 255 255 / 0.95))
+    drop-shadow(0 10px 16px rgb(136 19 55 / 0.35));
+  animation: photo-like-pop 700ms cubic-bezier(0.2, 0.85, 0.2, 1) forwards;
+}
+
+@keyframes photo-like-pop {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  32% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.96);
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes photo-like-ring {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes photo-like-fade {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-like-heart {
+    animation: photo-like-fade 480ms ease-out forwards;
+  }
+
+  .photo-like-burst::before {
+    content: none;
+  }
+}
+
+/* On a laptop or larger the page itself stays put and only the list scrolls, beside the categories. */
+@media (min-width: 1024px) and (min-height: 620px) {
+  .feed-board-list .feed-layout {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .feed-board-list .feed-cats {
+    align-self: start;
+  }
+
+  .feed-board-list .feed-column {
+    min-height: 0;
+  }
+
+  .feed-board-list .feed-list,
+  .feed-board-list .feed-list-empty {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 4px 6px 24px 4px;
+    margin: 10px -6px 0 -4px;
+  }
+}
+
+/* A narrow window: categories become one row that scrolls sideways, above the list. */
+@media (max-width: 860px) {
+  .feed-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .feed-cats {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  .feed-cat {
+    flex: 0 0 auto;
+    height: 38px;
+    font-size: 14px;
+  }
+}
+
+.feed-toolbar {
+  /* Raised above the cards: its blur makes it a layer of its own, and without this the cards
+     that come after it are drawn over the Filters panel that drops down from it. */
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.feed-search {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--color-canvas);
+  border: 1px solid transparent;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.feed-search:focus-within {
+  background: white;
+  border-color: var(--color-brand);
+}
+
+.feed-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 15px;
+  color: var(--color-ink);
+  background: none;
+  outline: none;
+}
+
+.feed-search input::placeholder {
+  color: var(--color-ink-3);
+}
+
+.feed-select select {
+  height: 44px;
+  padding: 0 36px 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+  appearance: none;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%2346617d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+  cursor: pointer;
+}
+
+.feed-filter-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: white;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.feed-filter-button:hover,
+.feed-filter-button[aria-expanded='true'] {
+  border-color: var(--color-brand);
+}
+
+.feed-filter-button[data-active='true'] {
+  background: var(--color-brand-soft);
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.feed-filter-count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: white;
+  background: var(--color-brand);
+}
+
+.feed-filter-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 30;
+  display: grid;
+  gap: 14px;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 170px);
+  overflow-y: auto;
+  padding: 20px 20px 0;
+  border-radius: 18px;
+  background: white;
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    var(--shadow-lift);
+  animation: panel-in 0.18s ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.feed-filter-panel legend {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+/* Stays in view while a short window makes the choices above it scroll. */
+.filter-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--color-line);
+  background: white;
+}
+
+/* A choice you can switch on, with the number of cards it would leave. */
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  background: white;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.filter-pill:hover:not(:disabled) {
+  border-color: var(--color-brand);
+}
+
+.filter-pill[aria-pressed='true'] {
+  border-color: var(--color-brand);
+  color: white;
+  background: var(--color-brand);
+}
+
+.filter-pill-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-ink-3);
+  background: #f1f5f9;
+}
+
+.filter-pill[aria-pressed='true'] .filter-pill-count {
+  color: white;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.filter-pill:disabled,
+.filter-list button:disabled,
+.filter-segment button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* One choice out of a short list, each with its count on the right. */
+.filter-list {
+  display: grid;
+  gap: 2px;
+}
+
+.filter-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--color-ink-2);
+  text-align: left;
+}
+
+.filter-list button span {
+  font-size: 12px;
+  color: var(--color-ink-3);
+}
+
+.filter-list button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.filter-list button[aria-checked='true'] {
+  font-weight: 600;
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.filter-segment {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: 12px;
+  background: #f1f5f9;
+}
+
+.filter-segment button {
+  height: 32px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+
+.filter-segment button[aria-checked='true'] {
+  color: var(--color-ink);
+  background: white;
+  box-shadow: var(--shadow-card);
+}
+
+.feed-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  font-size: 14px;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.feed-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-brand);
+}
+
+/* An active filter, shown under the toolbar; clicking it removes the filter. */
+.feed-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  background: var(--color-ink);
+  box-shadow: var(--shadow-card);
+  transition: background 0.15s;
+}
+
+.feed-chip:hover {
+  background: #21405f;
+}
+
+@media (min-width: 640px) {
+  html[data-dock-pinned='true'] .feed-scroller {
+    left: 246px;
+  }
+}
+
+@media (max-width: 639px) {
+  .feed-scroller {
+    inset: 62px 0 0 0;
+    padding: 12px 14px 110px;
+  }
+}
+
+.reel-scroller::-webkit-scrollbar,
+.reel-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.reel-slide {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 76px 16px 20px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.reel-stage {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  height: 100%;
+  max-height: 860px;
+}
+
+.reel-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.reel-card {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 10 / 16;
+  max-width: calc(100vw - 130px);
+  overflow: hidden;
+  border-radius: 28px;
+  color: white;
+  background: var(--color-ink);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.5),
+    0 30px 60px -20px rgb(20 44 96 / 0.55);
+}
+
+/* The whole picture is the play and pause control; the card's own buttons sit above it. */
+.reel-video-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.reel-video-play {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  color: white;
+  background: rgb(8 16 32 / 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.reel-video-progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 3;
+  height: 3px;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.reel-video-progress div {
+  width: 0;
+  height: 100%;
+  background: white;
+}
+
+.reel-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Only under the caption: the poster above it has its own colours. */
+  background: linear-gradient(0deg, rgb(8 16 32 / 0.94) 0%, rgb(8 16 32 / 0.75) 22%, transparent 40%);
+}
+
+.reel-body {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  padding: 22px;
+}
+
+.reel-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.45);
+}
+
+.reel-chip-solid {
+  background: white;
+  color: var(--color-ink);
+}
+
+.reel-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+
+.reel-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 64px;
+  color: var(--color-ink);
+}
+
+.reel-action-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 999px;
+  background: white;
+  box-shadow:
+    0 1px 2px rgb(24 52 110 / 0.08),
+    0 10px 22px -10px rgb(24 52 110 / 0.4);
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.2s,
+    color 0.2s;
+}
+
+.reel-action-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.reel-action:hover .reel-action-icon {
+  transform: scale(1.1);
+}
+
+.reel-action:active .reel-action-icon {
+  transform: scale(0.94);
+}
+
+.reel-action[data-active='true'] .reel-action-icon,
+.reel-action[data-primary='true'] .reel-action-icon {
+  background: var(--color-brand);
+  color: white;
+}
+
+.reel-action-label {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reel-end {
+  width: min(420px, 100%);
+  padding: 44px 32px;
+  border-radius: 28px;
+  text-align: center;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: var(--shadow-lift);
+}
+
+.reel-pager {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.reel-pager button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: var(--shadow-card);
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+}
+
+.reel-pager button:hover {
+  background: white;
+}
+
+.reel-pager button:disabled {
+  opacity: 0.4;
+}
+
+.reel-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  color: white;
+  background: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+  transform: translateX(-50%);
+}
+
+/* Phones: the photo fills the screen and the actions sit on top of it, as in TikTok. */
+@media (max-width: 639px) {
+  .reel-header {
+    padding: 12px;
+  }
+
+  .reel-slide {
+    padding: 0;
+  }
+
+  .reel-stage {
+    position: relative;
+    width: 100%;
+    max-height: none;
+  }
+
+  .reel-card {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .reel-shade {
+    background:
+      linear-gradient(180deg, rgb(8 16 32 / 0.55) 0%, transparent 24%),
+      linear-gradient(0deg, rgb(8 16 32 / 0.94) 0%, rgb(8 16 32 / 0.6) 40%, transparent 68%);
+  }
+
+  .reel-body {
+    padding: 18px 86px 96px 18px;
+  }
+
+  .reel-rail {
+    position: absolute;
+    right: 8px;
+    bottom: 96px;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .reel-action {
+    width: 58px;
+    color: white;
+  }
+
+  .reel-action-icon {
+    width: 46px;
+    height: 46px;
+    color: white;
+    background: rgb(255 255 255 / 0.22);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.5);
+  }
+
+  .reel-action-label {
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  }
+
+  .reel-end {
+    width: calc(100% - 32px);
+  }
+
+  .reel-pager {
+    display: none;
+  }
+
+  .reel-toast {
+    bottom: 92px;
+  }
+}
+

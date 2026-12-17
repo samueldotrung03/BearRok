@@ -1,6 +1,7 @@
 /* Dark theme for the feed shell: liquid glass, the For you reel, the Feed grid with its toolbar
    and filters, the roadmap side panel, roadmap evidence and the opportunity details window.
-   Only colors change here; the light theme lives in index.css and is untouched. Anything that
+   Only colors change here. The light rules live in index.css (glass and dock), feed-stage.css,
+   feed-list.css, roadmap-evidence.css and opportunity-details.css. Anything that
    sits on a photo or video (white text, dark scrims) already reads in both themes. */
 
 /* ---------- Liquid glass ---------- */

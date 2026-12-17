@@ -1,4 +1,4 @@
-/* Calendar page additions. The base calendar styles (cal-*) live in src/index.css; everything
+/* Calendar page additions. The base calendar styles (cal-*) live in calendar-base.css; everything
    here is new and prefixed cx-. Orange is "have to do", blue is "should do", as on the rest of
    the page. Motion is short and stops entirely when the system asks for reduced motion. */
 
@@ -1899,7 +1899,7 @@
 
 /* Items keep their hue but become colored text on a faint tint of the same hue: blue for ordinary
    items (the brand tokens), orange for must-do items (the --cx-must tokens). The tokens are also
-   defined in dark-apps-cal.css for the base cal-* classes. */
+   defined in dark-calendar.css for the base cal-* classes. */
 :root[data-theme='dark'] {
   --cx-must: #fb923c;
   --cx-must-text: #fdba74;

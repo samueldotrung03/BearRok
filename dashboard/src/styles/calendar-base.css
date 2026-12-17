@@ -1,0 +1,244 @@
+/* ---------- Calendar ---------- */
+
+.cal-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.cal-tile-count {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.cal-tile-count[data-tone='must'],
+.cal-tile-count[data-tone='late'] {
+  color: #c2410c;
+}
+
+.cal-tile-count[data-tone='should'] {
+  color: var(--color-brand);
+}
+
+.cal-nav {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  color: var(--color-ink-2);
+  background: white;
+}
+
+.cal-nav:hover {
+  background: #f1f5f9;
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cal-legend::before,
+.cal-dot {
+  content: '';
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-brand);
+}
+
+.cal-legend[data-priority='must']::before,
+.cal-item[data-priority='must'] .cal-dot {
+  background: #ea580c;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cal-weekday {
+  padding-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-ink-3);
+}
+
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  /* Grows when a title needs its second line; every cell in a week row grows with it. */
+  min-height: 92px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  text-align: left;
+  background: white;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.cal-cell:hover {
+  border-color: var(--color-brand);
+}
+
+.cal-cell[data-outside='true'] {
+  background: rgb(248 250 252 / 0.7);
+}
+
+.cal-cell[data-outside='true'] > * {
+  opacity: 0.45;
+}
+
+.cal-cell[aria-selected='true'] {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 2px var(--color-brand);
+}
+
+.cal-day {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.cal-cell[data-today='true'] .cal-day {
+  color: white;
+  background: var(--color-brand);
+}
+
+.cal-pill {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  overflow: hidden;
+  border-left: 3px solid var(--color-brand);
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  /* Up to three lines, so a name is readable before it is cut short. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+  color: #1e3a8a;
+  background: var(--color-brand-soft);
+}
+
+.cal-pill[data-priority='must'] {
+  border-left-color: #ea580c;
+  color: #9a3412;
+  background: #ffedd5;
+}
+
+.cal-pill[data-done='true'] {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.cal-more {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-ink-3);
+}
+
+.cal-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-brand);
+}
+
+.cal-group[data-priority='must'] {
+  color: #c2410c;
+}
+
+.cal-group span {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: white;
+  background: currentColor;
+}
+
+.cal-group span {
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.cal-group[data-priority='must'] span {
+  color: #9a3412;
+  background: #ffedd5;
+}
+
+.cal-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-left: 3px solid var(--color-brand);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.cal-item[data-priority='must'] {
+  border-left-color: #ea580c;
+  background: #fff7ed;
+}
+
+.cal-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 10px;
+  border-left: 3px solid var(--color-brand);
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.cal-next[data-priority='must'] {
+  border-left-color: #ea580c;
+}
+
+.cal-next:hover {
+  background: #f1f5f9;
+}
+
+.cal-next span:last-child {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--color-ink-3);
+}
+
+@media (max-width: 640px) {
+  .cal-cell {
+    min-height: 0;
+    height: 64px;
+  }
+
+  .cal-pill {
+    height: 6px;
+    padding: 0;
+    font-size: 0;
+  }
+}
+

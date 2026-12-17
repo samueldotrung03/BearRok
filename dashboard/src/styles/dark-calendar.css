@@ -1,0 +1,77 @@
+/* Dark theme for the base calendar (cal-*) classes in calendar-base.css. Ordinary items are
+   brand-blue text on a brand tint; must-do items are orange text on an orange tint.
+   --cx-must is also read by dark-applications.css. */
+
+:root[data-theme='dark'] {
+  --cx-must: #fb923c;
+  --cx-must-text: #fdba74;
+  --cx-must-soft: rgb(251 146 60 / 0.13);
+  --cx-must-strong: rgb(251 146 60 / 0.22);
+  --cx-must-line: rgb(251 146 60 / 0.4);
+}
+
+/* ---------- Calendar ---------- */
+
+:root[data-theme='dark'] .cal-tile-count:is([data-tone='must'], [data-tone='late']) {
+  color: var(--cx-must-text);
+}
+:root[data-theme='dark'] .cal-tile-count[data-tone='should'] {
+  color: var(--brand-text);
+}
+:root[data-theme='dark'] .cal-nav {
+  background: var(--surface-2);
+}
+:root[data-theme='dark'] .cal-nav:hover {
+  background: var(--surface-3);
+}
+:root[data-theme='dark'] .cal-item[data-priority='must'] .cal-dot {
+  background: var(--cx-must);
+}
+:root[data-theme='dark'] .cal-cell {
+  background: var(--surface);
+}
+:root[data-theme='dark'] .cal-cell:hover {
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .cal-cell[data-outside='true'] {
+  background: rgb(255 255 255 / 0.015);
+}
+:root[data-theme='dark'] .cal-cell[aria-selected='true'] {
+  border-color: var(--color-brand);
+}
+:root[data-theme='dark'] .cal-pill {
+  color: var(--brand-text);
+}
+:root[data-theme='dark'] .cal-pill[data-priority='must'] {
+  border-left-color: var(--cx-must);
+  color: var(--cx-must-text);
+  background: var(--cx-must-soft);
+}
+:root[data-theme='dark'] .cal-group {
+  color: var(--brand-text);
+}
+:root[data-theme='dark'] .cal-group[data-priority='must'] {
+  color: var(--cx-must-text);
+}
+:root[data-theme='dark'] .cal-group span {
+  color: var(--brand-text);
+  background: var(--color-brand-soft);
+}
+:root[data-theme='dark'] .cal-group[data-priority='must'] span {
+  color: var(--cx-must-text);
+  background: var(--cx-must-soft);
+}
+:root[data-theme='dark'] .cal-item {
+  background: var(--surface-2);
+}
+:root[data-theme='dark'] .cal-item[data-priority='must'] {
+  border-left-color: var(--cx-must);
+  background: var(--cx-must-soft);
+}
+:root[data-theme='dark'] .cal-next[data-priority='must'] {
+  border-left-color: var(--cx-must);
+}
+:root[data-theme='dark'] .cal-next:hover {
+  background: var(--surface-3);
+}
+

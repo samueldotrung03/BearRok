@@ -1,0 +1,319 @@
+/* ---------- Opportunity details ---------- */
+
+/* One window, three columns: the photo and facts, the details, and the roadmap with the
+   question box. It is sized to the screen so nothing has to scroll on a laptop. */
+.detail-dialog {
+  /* The For you card's height at this window size (the reel's slide keeps 96px for its bar and
+     margins), so the card in the left panel is the same size as on the For you page. */
+  --card-h: min(860px, calc(100dvh - 96px));
+  margin: auto;
+  width: min(calc(var(--card-h) * 0.625 + 760px), calc(100vw - 2rem));
+  height: var(--card-h);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: white;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+  animation: detail-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.detail-dialog::backdrop {
+  background: rgb(21 43 67 / 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+.detail-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  background: white;
+  box-shadow: var(--shadow-card);
+}
+
+.detail-close:hover {
+  color: var(--color-ink);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: calc(var(--card-h) * 0.625) minmax(0, 1.1fr) minmax(0, 1fr);
+  height: 100%;
+}
+
+.detail-photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-ink);
+}
+
+/* The For you card inside the window: the panel is already its size and shape. */
+.detail-card-slot .reel-card {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.detail-photo-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(8 16 32 / 0.94) 0%, rgb(8 16 32 / 0.7) 36%, rgb(8 16 32 / 0.1) 68%, transparent 100%);
+}
+
+.detail-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 24px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.detail-side {
+  gap: 14px;
+  padding-top: 58px;
+  background: var(--color-canvas);
+}
+
+.detail-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line);
+}
+
+.detail-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.detail-roadmap {
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #e3edff 0%, #f1f6ff 100%);
+  box-shadow: inset 0 0 0 1px rgb(36 91 216 / 0.12);
+}
+
+.detail-roadmap-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  background: var(--color-brand);
+}
+
+.detail-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  max-height: min(340px, 42dvh);
+  margin-top: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.detail-steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 12px;
+}
+
+.detail-steps li[data-current='true'] {
+  background: white;
+  box-shadow: var(--shadow-card);
+}
+
+/* The line joining one step to the next. */
+.detail-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: calc(100% - 5px);
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: rgb(36 91 216 / 0.25);
+}
+
+@media (max-width: 1023px) {
+  .detail-dialog {
+    height: auto;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .detail-photo {
+    min-height: 380px;
+  }
+
+  /* Stacked, the card keeps its portrait shape instead of a wide strip. */
+  .detail-card-slot {
+    width: min(100%, 440px);
+    min-height: 0;
+    aspect-ratio: 10 / 16;
+    margin: 16px auto 0;
+    border-radius: 22px;
+  }
+
+  .detail-col {
+    overflow: visible;
+  }
+
+  .detail-side {
+    padding-top: 24px;
+  }
+}
+
+.ask {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 200px;
+  padding: 16px;
+  border-radius: 18px;
+  background: white;
+  box-shadow: var(--shadow-card);
+}
+
+/* The conversation takes the spare height and scrolls by itself; the box stays at the bottom. */
+.ask-thread {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* One row that slides sideways, so the suggestions never take height from the conversation. */
+.ask-chips {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ask-chips > * {
+  flex-shrink: 0;
+}
+
+.ask-question {
+  width: fit-content;
+  max-width: 90%;
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px 14px;
+  font-size: 14px;
+  color: white;
+  background: var(--color-brand);
+}
+
+.ask-answer {
+  max-width: 95%;
+  padding: 10px 12px;
+  border-radius: 14px 14px 14px 4px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-ink-2);
+  background: var(--color-canvas);
+}
+
+.ask-chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  background: white;
+  transition: border-color 0.15s;
+}
+
+.ask-chip:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.ask-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 6px 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: white;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.ask-form:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgb(36 91 216 / 0.15);
+}
+
+.ask-form input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 15px;
+  outline: none;
+  background: none;
+}
+
+.ask-form button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: white;
+  background: var(--color-brand);
+  transition: opacity 0.15s;
+}
+
+.ask-form button:disabled {
+  opacity: 0.35;
+}
+

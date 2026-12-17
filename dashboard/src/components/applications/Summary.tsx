@@ -30,7 +30,7 @@ export function Summary({ item, goTo, compact = false }: { item: Item; goTo: GoT
               {typeMeta[o.type].label} · {o.organizer} · {matchPercent(o)}% match
             </p>
             {!compact && <h2 className="mt-0.5 text-lg leading-snug font-semibold tracking-tight">{o.title}</h2>}
-            <p className={`mt-1 text-sm ${urgent ? 'font-semibold text-orange-700' : 'text-ink-2'}`}>
+            <p className={`mt-1 text-sm ${urgent ? 'ap-warn font-semibold' : 'text-ink-2'}`}>
               {o.deadline ? `${dueLabel(o.deadline)} · ${shortDate(o.deadline)}` : 'No deadline on the posting'}
             </p>
           </div>
@@ -59,7 +59,7 @@ export function Summary({ item, goTo, compact = false }: { item: Item; goTo: GoT
 
         {total > 0 && (
           <div className="mt-4 flex items-center gap-3">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
               <div className="ap-progress h-full rounded-full bg-brand" style={{ width: `${(done / total) * 100}%` }} />
             </div>
             <span className="text-sm text-ink-3 tabular-nums">
@@ -82,7 +82,7 @@ export function Summary({ item, goTo, compact = false }: { item: Item; goTo: GoT
             </span>
           )}
           {application.status === 'applied' && (
-            <span className="app-reminder text-emerald-700">
+            <span className="app-reminder text-ink">
               <Check className="size-3.5" aria-hidden="true" />
               Sent. Reminders are off.
             </span>

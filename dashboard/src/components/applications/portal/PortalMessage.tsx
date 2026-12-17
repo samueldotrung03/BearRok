@@ -15,7 +15,7 @@ export function PortalMessage({ state, onRetry }: { state: Exclude<PortalLoad['s
     <Card className="mx-auto max-w-2xl p-8">
       {state === 'loading' ? (
         <p className="flex items-center gap-2 text-[15px] text-ink-2" role="status">
-          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+          <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
           Opening your application…
         </p>
       ) : state === 'missing' ? (
@@ -24,7 +24,7 @@ export function PortalMessage({ state, onRetry }: { state: Exclude<PortalLoad['s
         <>
           <p className="text-[15px] leading-relaxed text-ink-2">The app cannot reach your applications right now. Nothing you wrote is lost: it is kept with your account and will be here when the connection is back.</p>
           {onRetry && (
-            <button type="button" className="btn-primary mt-4 px-4 py-2 text-sm text-white" onClick={onRetry}>
+            <button type="button" className="btn-primary mt-4 inline-flex h-11 items-center px-4 text-sm" onClick={onRetry}>
               Try again
             </button>
           )}

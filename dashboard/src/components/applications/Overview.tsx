@@ -32,7 +32,7 @@ export function Funnel({
         <div key={status} className="contents">
           {index > 0 && <ChevronRight className="ap-funnel-arrow size-4" aria-hidden="true" />}
           <button type="button" aria-pressed={filter === status} onClick={() => onFilter(filter === status ? 'all' : status)} className="ap-stage">
-            <span className="font-display text-[44px] leading-none text-ink">{counts[status]}</span>
+            <span className="text-[44px] leading-none font-semibold text-ink">{counts[status]}</span>
             <span className="mt-1.5 text-sm font-semibold">{statusLabel[status]}</span>
             <span className="text-xs text-ink-3">{stageNote[status]}</span>
             <span className="ap-stage-bar" aria-hidden="true">
@@ -65,7 +65,7 @@ export function NextUp({ items, goTo }: { items: Item[]; goTo: GoTo }) {
           <p className="text-sm text-ink-3">Ranked by how close each deadline is and how much is left.</p>
         </div>
         <p className="text-sm text-ink-3">
-          Average readiness <span className="font-display text-2xl text-ink">{average}</span>
+          Average readiness <span className="text-2xl font-semibold text-ink">{average}</span>
         </p>
       </div>
       <ol className="mt-4 grid gap-3 md:grid-cols-3">
@@ -75,7 +75,7 @@ export function NextUp({ items, goTo }: { items: Item[]; goTo: GoTo }) {
           return (
             <li key={entry.id} className="ap-next-tile" data-first={index === 0}>
               <div className="flex items-start justify-between gap-3">
-                <span className="font-display text-4xl leading-none text-brand/80" aria-hidden="true">
+                <span className="text-4xl leading-none font-semibold text-brand" aria-hidden="true">
                   {index + 1}
                 </span>
                 <span className={`ap-chip-quiet ${item.readiness.daysLeft !== null && item.readiness.daysLeft <= 7 ? 'ap-chip-hot' : ''}`}>

@@ -115,7 +115,7 @@ export function ReadinessRing({ score, size = 64, label = true }: { score: numbe
         />
       </svg>
       {label && (
-        <span className="ap-ring-number font-display" style={{ fontSize: size * 0.4 }} aria-hidden="true">
+        <span className="ap-ring-number font-semibold" style={{ fontSize: Math.max(11, size * 0.4) }} aria-hidden="true">
           {score}
         </span>
       )}

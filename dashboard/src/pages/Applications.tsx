@@ -3,9 +3,11 @@
 // start one from a saved posting or a blank one. Each row opens the application's portal. Sheet
 // view shows the Applications tab of the same Google Sheet the Saved page writes. An old
 // ?stage=saved link goes to /saved. The rules live in src/lib/portal/list.ts.
+import { GlassTabs } from '@/components/liquid-glass';
 import { X as XSmall } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { serviceState } from '../lib/google/connection.ts';
 import { ApplicationListRow } from '../components/applications/list/ApplicationListRow.tsx';
 import { ListToolbar } from '../components/applications/list/ListToolbar.tsx';
 import { NewApplicationButton } from '../components/applications/list/NewApplication.tsx';
@@ -109,6 +111,10 @@ export function Applications() {
     setQuery('');
     setPrefs({ status: 'all', kind: 'all', dueSoon: false });
   };
+  // Sheet view's "Create Google Sheet" is that screen's one solid action. The empty list puts
+  // its solid action in the card, so the header button stays quiet there.
+  const sheetCreateIsMain = view === 'sheet' && serviceState(live.google, 'sheets') === 'ready' && !live.sheet;
+  const headerIsSolid = !offline && !sheetCreateIsMain && !(view === 'list' && all.length === 0);
 
   // The Google Sheet is read again whenever what is saved, or where it stands, changes.
   const sheetKey = JSON.stringify([state.saved, Object.entries(live.applications).map(([id, a]) => [id, a.status, a.deadline, a.calendar.state])]);
@@ -118,15 +124,18 @@ export function Applications() {
       title="Applications"
       subtitle={subtitle}
       aside={
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="saved-tabs" role="tablist" aria-label="Applications views">
-            {(['list', 'sheet'] as View[]).map((value) => (
-              <button key={value} type="button" role="tab" aria-selected={view === value} onClick={() => setView(value)} className="saved-tab">
-                {value === 'list' ? 'List' : 'Sheet view'}
-              </button>
-            ))}
-          </div>
-          <NewApplicationButton disabled={offline} />
+        <div className="apl-views flex flex-wrap items-center gap-2">
+          <GlassTabs
+            aria-label="Applications views"
+            size="lg"
+            value={view}
+            onValueChange={setView}
+            options={[
+              { value: 'list', label: 'List' },
+              { value: 'sheet', label: 'Sheet view' },
+            ]}
+          />
+          <NewApplicationButton disabled={offline} variant={headerIsSolid ? 'solid' : 'header'} />
         </div>
       }
     >
@@ -147,10 +156,10 @@ export function Applications() {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
             <NewApplicationButton variant="solid" />
-            <Link to="/saved" className="inline-flex h-10 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink">
+            <Link to="/saved" className="apl-secondary inline-flex items-center px-4">
               Go to Saved
             </Link>
-            <Link to="/" className="inline-flex h-10 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink">
+            <Link to="/" className="apl-secondary inline-flex items-center px-4">
               Go to the feed
             </Link>
           </div>
@@ -159,7 +168,7 @@ export function Applications() {
         <>
           <ListToolbar prefs={prefs} onPrefs={setPrefs} query={query} onQuery={setQuery} counts={counts} dueSoonCount={dueSoonCount} />
           {loadFailed && (
-            <p className="mt-3 rounded-xl bg-white/85 px-4 py-2.5 text-sm text-orange-700 shadow-card">
+            <p className="apl-alert-banner" role="alert">
               Progress and the applications you made yourself could not be loaded just now. They show again when the app can reach your account.
             </p>
           )}
@@ -169,7 +178,7 @@ export function Applications() {
               <p className="mx-auto mt-1 max-w-sm text-sm text-ink-2">
                 Try fewer words, another kind or another stage. Anything you only saved is on Saved.
               </p>
-              <button type="button" onClick={clearFilters} className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-4 text-sm font-semibold">
+              <button type="button" onClick={clearFilters} className="apl-secondary mt-4 inline-flex items-center gap-1.5 px-4">
                 <XSmall className="size-4" aria-hidden="true" /> Show everything
               </button>
             </Card>

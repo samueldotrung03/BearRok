@@ -42,7 +42,7 @@ export function Funnel({ run, reduced }: { run: RunState; reduced: boolean }) {
               <span className="hidden truncate text-xs text-ink-3 sm:block" title={dropped.map((r) => `${r.items.length} ${r.label.toLowerCase()}`).join(', ')}>
                 {dropped.length > 0 ? (
                   <>
-                    <span className="font-semibold text-[#c2334d]">−{dropped.reduce((sum, r) => sum + r.items.length, 0)}</span>{' '}
+                    <span className="ag-dropped font-semibold">−{dropped.reduce((sum, r) => sum + r.items.length, 0)}</span>{' '}
                     {dropped.map((r) => r.label.toLowerCase()).join(', ')}
                   </>
                 ) : k === 0 && value ? (
@@ -69,7 +69,7 @@ export function Funnel({ run, reduced }: { run: RunState; reduced: boolean }) {
                     <summary className="flex items-center gap-2 px-3 py-2 text-sm">
                       <ChevronRight className="ag-caret size-4 text-ink-3" aria-hidden="true" />
                       <span className="flex-1 font-medium">{r.label}</span>
-                      <span className="grid min-w-6 place-items-center rounded-full bg-[#ffe1e6] px-1.5 text-xs font-semibold text-[#8a1c2f]">{r.items.length}</span>
+                      <span className="ag-drop-count grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-semibold">{r.items.length}</span>
                     </summary>
                     <ul className="space-y-2 border-t border-line px-3 py-2.5">
                       {r.items.map((c) => (
@@ -103,7 +103,7 @@ export function Funnel({ run, reduced }: { run: RunState; reduced: boolean }) {
             <ul className="mt-2 space-y-1.5">
               {shown.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-brand-soft" title={c.note}>
-                  <span className="w-11 shrink-0 font-display text-lg leading-none text-brand">{Math.round((c.fit ?? 0) * 100)}%</span>
+                  <span className="w-11 shrink-0 text-lg font-semibold leading-none text-brand tabular-nums">{Math.round((c.fit ?? 0) * 100)}%</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{c.title}</span>
                     <span className="block truncate text-xs text-ink-3">

@@ -191,10 +191,10 @@ function AgentSettingsDialog({ onClose }: { onClose: () => void }) {
       }}
     >
       <div className="ags-head">
-        <h2 id="ags-title" className="font-display text-3xl leading-tight">
+        <h2 id="ags-title" className="text-xl font-semibold leading-tight tracking-tight">
           Agent settings
         </h2>
-        <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-ink-3 hover:bg-slate-100">
+        <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="ags-close">
           <X className="size-5" aria-hidden="true" />
         </button>
       </div>
@@ -276,7 +276,7 @@ function AgentSettingsDialog({ onClose }: { onClose: () => void }) {
           )}
         </section>
 
-        {state === 'error' && <p className="mt-4 text-sm text-orange-700">The settings could not be loaded or saved. Check that the agents are reachable and try again.</p>}
+        {state === 'error' && <p className="ags-error">The settings could not be loaded or saved. Check that the agents are reachable and try again.</p>}
 
         <section className="ags-section">
           <h3>Search for</h3>

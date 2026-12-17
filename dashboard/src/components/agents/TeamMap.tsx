@@ -77,7 +77,7 @@ export function TeamAbout({ selected, onSelect }: { selected: TeamId; onSelect: 
       <h3 id="ag-team-about" className="ag-panel-label">
         What your agents do
       </h3>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-white/60">
+      <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">
         The manager coordinates. The work moves along one chain: the scout finds leads, the readers read them, and the validator and presenter checks them and puts the
         ones that fit in your feed.
       </p>
@@ -88,11 +88,11 @@ export function TeamAbout({ selected, onSelect }: { selected: TeamId; onSelect: 
               <span className="flex items-center gap-2.5">
                 <GrokBot level={m.bot} status="idle" size={26} seed={`about-${m.id}`} />
                 <span>
-                  <span className="block text-[13.5px] font-semibold text-white">{m.name}</span>
-                  <span className="block text-[11.5px] text-white/50">{m.role}</span>
+                  <span className="block text-[13.5px] font-semibold text-ink">{m.name}</span>
+                  <span className="block text-[11.5px] text-ink-3">{m.role}</span>
                 </span>
               </span>
-              <span className="mt-2 block text-[12.5px] leading-relaxed text-white/70">{m.about}</span>
+              <span className="mt-2 block text-[12.5px] leading-relaxed text-ink-2">{m.about}</span>
             </button>
           </li>
         ))}

@@ -49,14 +49,14 @@ export function ApplicationListRow({
           {posting ? (
             <Cover opportunity={posting} className="absolute inset-0 size-full" />
           ) : (
-            <div className="absolute inset-0 grid place-items-center bg-slate-100 text-slate-500">
+            <div className="absolute inset-0 grid place-items-center bg-surface-2 text-ink-3">
               <PenLine className="size-10" aria-hidden="true" />
             </div>
           )}
         </div>
         <div className="feed-row-body">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold">
-            <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${meta?.tint ?? 'bg-slate-100 text-slate-600'}`}>
+            <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${meta?.tint ?? 'bg-surface-2 text-ink-2'}`}>
               <Icon className="size-3.5" aria-hidden="true" />
               {meta?.label ?? (a.kind === 'custom' ? 'Made by you' : 'Application')}
             </span>
@@ -105,7 +105,7 @@ export function ApplicationListRow({
             <span className="ml-auto flex flex-wrap items-center gap-2 text-sm text-ink-2">
               {/* Status is changed here; one made by the student is changed in its portal. */}
               {!a.custom && <StatusSelect id={a.opportunityId} />}
-              <Link to={portalPath(a.opportunityId)} className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-white">
+              <Link to={portalPath(a.opportunityId)} className="apl-open relative z-10">
                 Open application <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </span>

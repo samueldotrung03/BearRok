@@ -50,20 +50,20 @@ function Cell({ value, column }: { value: string; column: string }) {
   if (!value) return <span className="text-ink-3">—</span>;
   if (value.startsWith('Add: ') && isUrl(value.slice(5)))
     return (
-      <a href={value.slice(5)} target="_blank" rel="noreferrer" className="font-medium text-brand hover:underline">
+      <a href={value.slice(5)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-medium text-brand hover:underline sm:min-h-0">
         Add to calendar
       </a>
     );
   if (value.startsWith('Another listing: ') && isUrl(value.slice(17)))
     return (
-      <a href={value.slice(17)} target="_blank" rel="noreferrer" className="text-brand hover:underline">
+      <a href={value.slice(17)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-brand hover:underline sm:min-h-0">
         Another listing
       </a>
     );
   if (isUrl(value)) {
     const label = column === 'Calendar' ? 'Open event' : column === 'Apply link' ? 'Apply' : column === 'Official page' ? 'Open' : 'Link';
     return (
-      <a href={value} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+      <a href={value} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 font-medium text-brand hover:underline sm:min-h-0">
         {label}
         <ExternalLink className="size-3" aria-hidden="true" />
       </a>
@@ -147,7 +147,7 @@ export function SheetView({ refreshKey, tab = 'applications' }: { refreshKey: st
   return (
     <div className="saved-sheet">
       <div className="saved-sheet-bar">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700" aria-hidden="true">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lapis-pale text-brand" aria-hidden="true">
           <Sheet className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -171,33 +171,33 @@ export function SheetView({ refreshKey, tab = 'applications' }: { refreshKey: st
             </>
           )}
           {message && (
-            <p className={`mt-1 text-sm ${message.ok ? 'text-ink-2' : 'text-red-700'}`} role={message.ok ? undefined : 'alert'}>
+            <p className={`mt-1 text-sm ${message.ok ? 'text-ink-2' : 'ap-danger'}`} role={message.ok ? undefined : 'alert'}>
               {message.text}
             </p>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {sheet && (
-            <a href={sheet.url} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink">
+            <a href={sheet.url} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink">
               Open in Google Sheets <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
           )}
           {connected && sheet && (
-            <button type="button" onClick={() => void write(false)} disabled={busy} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink disabled:opacity-60">
+            <button type="button" onClick={() => void write(false)} disabled={busy} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink disabled:opacity-60">
               <RefreshCw className={`size-4 ${busy ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" /> {busy ? 'Writing…' : 'Sync now'}
             </button>
           )}
           {connected && !sheet && (
-            <button type="button" onClick={() => void write(true)} disabled={busy} className="btn-primary inline-flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-white disabled:opacity-60">
+            <button type="button" onClick={() => void write(true)} disabled={busy} className="btn-primary inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold disabled:opacity-60 sm:h-10">
               <Sheet className="size-4" aria-hidden="true" /> {busy ? 'Creating…' : 'Create Google Sheet'}
             </button>
           )}
           {!connected && live.google.server?.enabled && (
-            <Link to="/settings#connections" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink">
+            <Link to="/settings#connections" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink">
               Connect Google
             </Link>
           )}
-          <button type="button" onClick={download} disabled={!data?.rows.length} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink disabled:opacity-50">
+          <button type="button" onClick={download} disabled={!data?.rows.length} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink disabled:opacity-50">
             <Download className="size-4" aria-hidden="true" /> Download
           </button>
           {sheet && (
@@ -205,7 +205,7 @@ export function SheetView({ refreshKey, tab = 'applications' }: { refreshKey: st
               type="button"
               onClick={() => void live.unlinkSheet()}
               title="Stop updating this Google Sheet. The file stays in your Drive, and Create Google Sheet makes a new one."
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-ink-3 hover:text-ink"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-ink-3 hover:text-ink sm:h-10"
             >
               <Unlink className="size-4" aria-hidden="true" /> Unlink
             </button>

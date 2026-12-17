@@ -1,5 +1,6 @@
 // "View all" (/applications/:id/view): the whole application laid out for a reader, read-only,
 // with a Print button. When printed, only the application itself is on the page.
+import { GlassButton } from '@/components/liquid-glass';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { ApplicationReader } from '../components/applications/portal/ApplicationReader.tsx';
@@ -28,10 +29,12 @@ export function ApplicationViewReady({ id, application, tabs }: { id: string; ap
   return (
     <Page title="View all" subtitle="The whole application in one place, ready to read through or print.">
       <div className="pt-view-bar pt-noprint">
-        <Link to={`/applications/${encodeURIComponent(id)}`} className="pt-btn">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to the portal
-        </Link>
+        <GlassButton size="md" asChild>
+          <Link to={`/applications/${encodeURIComponent(id)}`}>
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Back to the portal
+          </Link>
+        </GlassButton>
         <button type="button" className="pt-btn pt-btn-primary" onClick={() => window.print()}>
           <Printer className="size-4" aria-hidden="true" />
           Print

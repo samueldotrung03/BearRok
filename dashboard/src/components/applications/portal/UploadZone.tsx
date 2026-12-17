@@ -94,7 +94,7 @@ export function UploadZone({ tab, onFiles }: { tab: PortalTab; onFiles: (files: 
         <Upload className="size-6 text-brand" aria-hidden="true" />
         <p className="text-[15px] font-semibold text-ink">Drop files here</p>
         <p className="text-sm text-ink-3">or</p>
-        <label htmlFor={inputId} className="btn-primary cursor-pointer px-4 py-2 text-sm text-white">
+        <label htmlFor={inputId} className="pt-btn cursor-pointer">
           {busy ? 'Adding…' : 'Choose files'}
         </label>
         <input
@@ -134,7 +134,7 @@ export function UploadZone({ tab, onFiles }: { tab: PortalTab; onFiles: (files: 
               <button type="button" className="pt-icon-btn" onClick={() => void open(file, true)} aria-label={`Download ${file.name}`} title="Download">
                 <Download className="size-4" aria-hidden="true" />
               </button>
-              <button type="button" className="pt-icon-btn" onClick={() => void remove(file)} aria-label={`Remove ${file.name}`} title="Remove">
+              <button type="button" className="pt-icon-btn pt-danger" onClick={() => void remove(file)} aria-label={`Remove ${file.name}`} title="Remove">
                 <X className="size-4" aria-hidden="true" />
               </button>
             </li>

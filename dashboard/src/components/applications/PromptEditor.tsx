@@ -152,7 +152,7 @@ export function PromptEditor({
     <section className="ap-prompt" aria-labelledby={headingId} data-flash>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <h4 id={headingId} className="max-w-[60ch] text-[15px] leading-relaxed font-semibold text-ink">
-          <span className="mr-2 font-display text-lg font-normal text-ink-3">{index + 1}</span>
+          <span className="mr-2 text-lg font-semibold text-ink-3">{index + 1}</span>
           {promptText(prompt)}
         </h4>
         <span className="ap-chip-quiet">{limit.max ? `${limit.max} words` : limit.optional ? 'Optional' : 'No limit stated'}</span>
@@ -182,7 +182,7 @@ export function PromptEditor({
               <i style={{ left: '50%' }} />
             </div>
           )}
-          <span className={`tabular-nums ${over ? 'font-semibold text-orange-700' : 'text-ink-3'}`}>
+          <span className={`tabular-nums ${over ? 'ap-danger font-semibold' : 'text-ink-3'}`}>
             {words} {limit.max !== null ? `of ${limit.max} words` : words === 1 ? 'word' : 'words'}
             {over && ` · ${words - limit.max!} over`}
           </span>
@@ -231,7 +231,7 @@ export function PromptEditor({
             Check my draft
           </button>
           {panel && (
-            <button type="button" onClick={() => setPanel(null)} className="ml-auto grid size-8 place-items-center rounded-lg text-ink-3 hover:bg-white hover:text-ink" aria-label="Close the helper">
+            <button type="button" onClick={() => setPanel(null)} className="ml-auto grid size-11 place-items-center rounded-lg text-ink-3 hover:bg-surface-2 hover:text-ink" aria-label="Close the helper">
               <X className="size-4" aria-hidden="true" />
             </button>
           )}
@@ -261,7 +261,7 @@ export function PromptEditor({
                   <li key={section.heading} className="ap-section" data-streaming={streaming && i === sectionsShown - 1}>
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-sm font-semibold text-ink">
-                        <span className="mr-1.5 font-display text-base font-normal text-brand">{i + 1}.</span>
+                        <span className="mr-1.5 text-base font-semibold text-brand">{i + 1}.</span>
                         {section.heading}
                       </p>
                       {section.words && <span className="shrink-0 text-xs text-ink-3 tabular-nums">~{section.words} words</span>}
@@ -281,7 +281,7 @@ export function PromptEditor({
               {!streaming && (
                 <>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <button type="button" onClick={() => insertOutline(outlineText)} className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-sm text-white">
+                    <button type="button" onClick={() => insertOutline(outlineText)} className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-ink sm:h-9">
                       <PencilLine className="size-4" aria-hidden="true" />
                       Put the outline in my draft
                     </button>

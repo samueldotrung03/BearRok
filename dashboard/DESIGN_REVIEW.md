@@ -193,3 +193,31 @@ The manager ran verify (typecheck, 607 tests, build, design-check) and the brows
 - `npm run build` exits 0. The Vite chunk-size warning is the existing one.
 
 This worker did not run design-check, verify.mjs, the dev server, or a browser. The manager runs those.
+
+## Follow-up on e35e79f
+
+The manager retested `e35e79f`. verify passed (typecheck, 607 tests, build, design-check). Confirmed fixed there: the sidebar pushes `/today`, `/agents`, and `/settings` with one BearRok mark; the URAP poster title fits and DEADLINE and the date show in reduced-transparency dark; the second pill is gone. This worker did not start the app, a browser, or design-check.
+
+### 1. Image posters shrank under 11 px at 390
+
+**What.** On image-style posters (NODE "Human in the Loop: Creative Hackathon", "Agentic AI Hackathon 2.0 - SF", "Trading Agents Winterhack", "The Great Business Bake Off") the title rendered at 4.8 to 6.9 px and the date ("Dec 4", "Dec 15") at 7.1 px. Unreadable. G3.
+
+**Why.** When the deadline sat past the column, the fitter narrowed the title up to 14 steps before giving up chips or the picture, and the same factor scaled the date (`0.9^14` on `8cqw` is about 7 px). The picture was supposed to shrink first.
+
+**Fix.** The headline is `max(11px, var(--p-headline))`, so it cannot go under 11 px at 390 or at 1440. The date is no longer scaled. On overflow the fitter steps a grow back, then trims (chips, pitch, then the picture from trim 4), and only then narrows the title while its measured size is still above 11 px (at most 8 steps). At the floor the title clamps to a few lines with an ellipsis. A date that spills sideways does not shrink the title or the date. The URAP overlay still fits without that clamp.
+
+### 2. Glass disc behind the phone mark
+
+**What.** At 390 px, light and dark, the mark is whole, but a grey round lens sits behind it and a square canvas-coloured patch cuts into that lens. `elementsFromPoint(30, 30)` is `img.brand-mark` > `a.page-brand` > `div.reel-header-lead`.
+
+**Why.** The square is the canvas fill this pass had painted on `.page-brand` and the feed link, to cover whatever showed through the artwork. The lens is the pin button's glass canvas: it is drawn larger than the button, `pointer-events: none`, so the hit test skips it and lands on the mark. Hiding the button with `display: none` left that canvas able to paint. G9, G11.
+
+**Fix.** Below 640 px the pin is not mounted, on the Feed and on Page, so its canvas is not in the document. The link and `.page-brand` are transparent; the header is already canvas. Canvases and `::before` / `::after` of `.reel-header-lead` and `.page-brand` are not drawn. Nothing in that corner but the mark.
+
+### Checks run here
+
+- `npm run typecheck` exits 0 (`tsc -b tsconfig.kit.json` and `tsc --noEmit`).
+- `npm test`: 76 files, 607 tests passed.
+- `npm run build` exits 0. The Vite chunk-size warning is the existing one.
+
+This worker did not run design-check, verify.mjs, the dev server, or a browser. The manager runs those. Every poster variant at 390 px in light and dark, and at 1440, is for that retest.

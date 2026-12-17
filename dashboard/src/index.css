@@ -113,12 +113,23 @@ body {
   }
 
   /* The pin is a desktop control. Its glass is a circle, and that circle was landing on the mark. */
-  .reel-header-lead > [data-glass-host],
+  .reel-header-lead [data-glass-host],
   .page-header > div:first-child > [data-glass-host] {
     display: none !important;
   }
 
-  /* Keep the mark above the tab lens, on the canvas, so nothing shows through the artwork. */
+  /* Nothing but the mark: no glass canvas, and no pseudo-element, in this corner. */
+  .reel-header-lead canvas,
+  .reel-header-lead::before,
+  .reel-header-lead::after,
+  .page-brand canvas,
+  .page-brand::before,
+  .page-brand::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* Keep the mark above the tab lens. The header is already canvas, so the artwork needs no patch. */
   .reel-header-lead,
   .page-header > div:first-child {
     position: relative;
@@ -128,7 +139,7 @@ body {
   .page-brand {
     padding: 0;
     border-radius: 0;
-    background: var(--color-canvas);
+    background: transparent;
     box-shadow: none;
   }
 }

@@ -20,7 +20,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { BrandMark } from '../components/Brand.tsx';
-import { toggleDock } from '../components/Dock.tsx';
+import { toggleDock, usePhoneWidth } from '../components/Dock.tsx';
 import { formatLabel, typeMeta } from '../components/meta.ts';
 import { Cover, Details, MatchChip, OpportunityRow } from '../components/OpportunityCard.tsx';
 import { PhotoLikeBurst, usePhotoLike } from '../components/PhotoLike.tsx';
@@ -291,6 +291,7 @@ export function EmptyKind({ type, searching, onSearch, saved = false }: { type: 
 
 export function Feed() {
   const { state, dispatch } = useStore();
+  const phone = usePhoneWidth();
   // Saved links here with ?view=feed&type=… to show one kind in the feed list.
   const [params] = useSearchParams();
   const askedType = params.get('type');
@@ -465,17 +466,19 @@ export function Feed() {
     <div className="page-outer reel">
       <header className="reel-header">
         <div className="reel-header-lead flex items-center gap-3">
-          <GlassButton
-            size="md"
-            onClick={toggleDock}
-            className="max-sm:!hidden !size-10 !px-0"
-            aria-label="Pin or unpin the navigation dock"
-            title="Pin the dock open, or move your pointer to the left edge"
-            icon={<PanelLeft aria-hidden="true" />}
-            iconPosition="start"
-          >
-            <span className="sr-only">Navigation</span>
-          </GlassButton>
+          {phone ? null : (
+            <GlassButton
+              size="md"
+              onClick={toggleDock}
+              className="!size-10 !px-0"
+              aria-label="Pin or unpin the navigation dock"
+              title="Pin the dock open, or move your pointer to the left edge"
+              icon={<PanelLeft aria-hidden="true" />}
+              iconPosition="start"
+            >
+              <span className="sr-only">Navigation</span>
+            </GlassButton>
+          )}
           <Link to="/" className="page-brand flex items-center gap-2.5 text-ink sm:rounded-full sm:bg-surface sm:py-1 sm:pr-3 sm:pl-1.5 sm:shadow-card">
             <BrandMark />
             <span className="hidden text-[19px] font-bold tracking-tight sm:block">BearRok</span>

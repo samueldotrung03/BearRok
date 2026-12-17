@@ -945,11 +945,11 @@
     order: 1;
   }
 
-  /* No round pill behind the mark. A transparent hole lets the tab lens show through the artwork. */
+  /* No pill and no canvas patch behind the mark. The header's own canvas is the background. */
   .reel-header-lead a {
     padding: 0;
     border-radius: 0;
-    background: var(--color-canvas);
+    background: transparent;
     box-shadow: none;
   }
 

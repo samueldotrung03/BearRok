@@ -268,11 +268,28 @@
   min-width: 0;
   flex-direction: column;
   font-family: var(--p-head-font);
-  font-size: var(--p-headline);
+  /* A headline never goes under 11 px (G3). Below that, the fitter clamps lines instead. */
+  font-size: max(11px, var(--p-headline));
   font-weight: var(--p-head-weight);
   line-height: var(--p-head-leading);
   letter-spacing: var(--p-head-track);
   text-wrap: balance;
+}
+
+/* Once the title is at its floor and still too tall, keep a few lines and ellipsize. */
+.poster[data-clamp='true'] .poster-headline > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.poster[data-clamp='true'] .poster-headline:has(> .poster-accent) > span:first-child {
+  -webkit-line-clamp: 2;
+}
+
+.poster[data-clamp='true'] .poster-headline > .poster-accent {
+  -webkit-line-clamp: 1;
 }
 
 .poster[data-upper='true'] .poster-headline {

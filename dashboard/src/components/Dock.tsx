@@ -110,14 +110,20 @@ export function toggleDock() {
 }
 
 function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  const [matches, setMatches] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches);
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia(query);
     const onChange = () => setMatches(media.matches);
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
   }, [query]);
   return matches;
+}
+
+/** True at the phone width, where the dock is a bottom bar and the header pin is not drawn. */
+export function usePhoneWidth(): boolean {
+  return useMediaQuery('(max-width: 639px)');
 }
 
 /** Every agent in the latest search, top of the chain first. Empty before the first search. */

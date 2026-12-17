@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { GlassButton } from '@/components/liquid-glass';
 import { BrandMark } from './Brand.tsx';
-import { toggleDock } from './Dock.tsx';
+import { toggleDock, usePhoneWidth } from './Dock.tsx';
 import { DataBadge } from '../state/live.tsx';
 import { ProfileMenu } from './ProfileMenu.tsx';
 
@@ -28,22 +28,25 @@ export function Page({
   aside?: ReactNode;
   children: ReactNode;
 }) {
+  const phone = usePhoneWidth();
   return (
     <div className="page-outer relative min-h-dvh pb-28 sm:pb-16">
       <div className="relative mx-auto max-w-6xl px-4 sm:px-8">
         <header className="page-header flex items-center justify-between gap-3 py-4">
           <div className="flex items-center gap-3">
-            <GlassButton
-              size="md"
-              onClick={toggleDock}
-              className="max-sm:!hidden !size-10 !px-0"
-              aria-label="Pin or unpin the navigation dock"
-              title="Pin the dock open, or move your pointer to the left edge"
-              icon={<PanelLeft aria-hidden="true" />}
-              iconPosition="start"
-            >
-              <span className="sr-only">Navigation</span>
-            </GlassButton>
+            {phone ? null : (
+              <GlassButton
+                size="md"
+                onClick={toggleDock}
+                className="!size-10 !px-0"
+                aria-label="Pin or unpin the navigation dock"
+                title="Pin the dock open, or move your pointer to the left edge"
+                icon={<PanelLeft aria-hidden="true" />}
+                iconPosition="start"
+              >
+                <span className="sr-only">Navigation</span>
+              </GlassButton>
+            )}
             <Brand />
           </div>
           <div className="page-header-tools flex items-center gap-2">

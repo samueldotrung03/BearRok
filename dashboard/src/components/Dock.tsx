@@ -19,7 +19,7 @@ import {
   X,
   type Icon,
 } from '@phosphor-icons/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { roadmaps } from '../data/sample.ts';
@@ -303,11 +303,21 @@ export function Dock() {
     };
   }, []);
 
-  // The page reads this attribute to make room for a pinned dock.
-  useEffect(() => {
-    document.documentElement.dataset.dockPinned = String(pinned);
+  const visible = open || pinned || !canHover || narrow;
+  // Phones use the bottom bar, which does not cover the page. Everywhere else, a shown
+  // sidebar has to push the page: a hover query in CSS does not always match this one.
+  const sidebar = visible && !narrow;
+
+  // The page reads these attributes to make room, and to keep a single BearRok mark.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.dockPinned = String(pinned);
+    root.dataset.dockShown = sidebar ? 'true' : 'false';
     localStorage.setItem(PIN_KEY, pinned ? '1' : '0');
-  }, [pinned]);
+    return () => {
+      delete root.dataset.dockShown;
+    };
+  }, [pinned, sidebar]);
 
   useEffect(() => {
     setMoreOpen(false);
@@ -326,8 +336,6 @@ export function Dock() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [navigate, shortcuts]);
-
-  const visible = open || pinned || !canHover || narrow;
 
   const renderItem = (item: DockItem) => (
     <NavLink

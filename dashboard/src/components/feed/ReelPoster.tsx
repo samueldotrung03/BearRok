@@ -8,7 +8,7 @@ import '@fontsource-variable/oswald';
 import '@fontsource-variable/playfair-display';
 import '@fontsource-variable/space-grotesk';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { headlineSize, isLight, pitchParts, planArt, posterFor } from '../../lib/poster.ts';
+import { headlineSize, isLight, pitchParts, planArt, posterFor, textColumn } from '../../lib/poster.ts';
 import type { Opportunity } from '../../types.ts';
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -67,11 +67,16 @@ export function ReelPoster({
   // The frame's height in card widths, measured, so a taller frame is planned as one.
   const frameRef = useRef<HTMLDivElement>(null);
   const [frameHeight, setFrameHeight] = useState(160);
+  const [frameWidth, setFrameWidth] = useState(0);
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches);
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame || typeof ResizeObserver === 'undefined') return;
     const watch = new ResizeObserver(() => {
-      if (frame.clientWidth) setFrameHeight(Math.round((frame.clientHeight / frame.clientWidth) * 100));
+      if (!frame.clientWidth) return;
+      setFrameHeight(Math.round((frame.clientHeight / frame.clientWidth) * 100));
+      setFrameWidth(frame.clientWidth);
+      setPhone(typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches);
     });
     watch.observe(frame);
     return () => watch.disconnect();
@@ -94,7 +99,9 @@ export function ReelPoster({
   const picture = o.image && !logo && size !== false ? o.image : null;
   const box = p.art ?? WHOLE;
   const aspect = size ? (box.w * size.w) / (box.h * size.h) : 1.4;
-  const planned = picture ? planArt(p, aspect, room, narrow < 3) : null;
+  // The phone rail insets the text 74px. Size the title for that narrower column.
+  const column = phone ? textColumn(frameWidth || 390) : undefined;
+  const planned = picture ? planArt(p, aspect, room, narrow < 3, column) : null;
   const shrink = trim >= 4 ? 0.8 ** (trim - 3) : 1;
   // Growing keeps the picture inside the poster's width (86) or, beside the words, under half of it.
   const widest = planned?.placement === 'side' ? 46 : 86;
@@ -115,7 +122,7 @@ export function ReelPoster({
     '--p-text': overlay ? '#ffffff' : p.palette.text,
     '--p-accent': p.palette.accent,
     '--p-focus': picture && p.art ? `${(box.x + box.w / 2) * 100}% ${(box.y + box.h / 2) * 100}%` : FOCUS[p.focus],
-    '--p-headline': `${headlineSize(headline, p.typeface) * scale}cqw`,
+    '--p-headline': `${headlineSize(headline, p.typeface, column) * scale}cqw`,
     '--p-stat-scale': 0.9 ** narrow,
   } as CSSProperties;
 
@@ -214,7 +221,7 @@ export function ReelPoster({
     const next = fitPoster(body, fit, placement);
     if (next) setFit(next);
   });
-  useEffect(() => setFit({ trim: 0, grow: 0, narrow: 0, done: false }), [o.id, fontsReady, size, captionTick, frameHeight]);
+  useEffect(() => setFit({ trim: 0, grow: 0, narrow: 0, done: false }), [o.id, fontsReady, size, captionTick, frameHeight, frameWidth, phone]);
 
   return (
     <div
@@ -303,12 +310,19 @@ export function fitPoster(body: HTMLElement, fit: Fit, placement: string): Fit |
     // Smaller type leaves the picture free to grow again afterwards.
     return fit.narrow < 8 ? { ...fit, narrow: fit.narrow + 1 } : null;
   }
+  // The deadline is the last block. A wrapped title can push it past the column without a
+  // single line being wider than the box, which is what the phone's 74px inset does.
+  const stats = typeof body.querySelector === 'function' ? body.querySelector<HTMLElement>('.poster-stats') : null;
+  const statsCut = stats ? stats.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom + 1 : false;
   // The parts' heights decide; the scroll height only counts beyond a small margin, since letters
   // that hang below their line (g, p, y in a big stat) add a few pixels without anything overlapping.
-  const overflow = used > body.clientHeight + 1 || body.scrollHeight > body.clientHeight + Math.max(8, 2 * unit);
+  const overflow = statsCut || used > body.clientHeight + 1 || body.scrollHeight > body.clientHeight + Math.max(8, 2 * unit);
   if (overflow) {
     if (fit.grow > 0) return { ...fit, grow: fit.grow - 1, done: true };
-    return fit.trim < 6 ? { ...fit, trim: fit.trim + 1, done: true } : null;
+    // The deadline is already off the card: shrink the title before giving up chips and picture.
+    if (statsCut && fit.narrow < 14) return { ...fit, narrow: fit.narrow + 1 };
+    if (fit.trim < 6) return { ...fit, trim: fit.trim + 1, done: true };
+    return fit.narrow < 14 ? { ...fit, narrow: fit.narrow + 1 } : null;
   }
   // A photo under the words is meant to show around them; only the other layouts fill gaps.
   if (!fit.done && placement !== 'overlay' && body.clientHeight - used > body.clientHeight * 0.1 && fit.grow < 12) return { ...fit, grow: fit.grow + 1 };

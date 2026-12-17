@@ -111,6 +111,26 @@ body {
     min-width: 48px;
     min-height: 48px;
   }
+
+  /* The pin is a desktop control. Its glass is a circle, and that circle was landing on the mark. */
+  .reel-header-lead > [data-glass-host],
+  .page-header > div:first-child > [data-glass-host] {
+    display: none !important;
+  }
+
+  /* Keep the mark above the tab lens, on the canvas, so nothing shows through the artwork. */
+  .reel-header-lead,
+  .page-header > div:first-child {
+    position: relative;
+    z-index: 5;
+  }
+
+  .page-brand {
+    padding: 0;
+    border-radius: 0;
+    background: var(--color-canvas);
+    box-shadow: none;
+  }
 }
 
 /* ---------- Liquid glass ---------- */
@@ -442,20 +462,24 @@ body {
   background: var(--color-brand);
 }
 
-/* A pinned dock, or one on a touch screen, is always there: move the page out from under it.
-   From 640 to 959 the dock is an icon rail (84 px). Wider than that it is the full sidebar (246 px). */
+/* A shown sidebar has to push the page. Pinned, hovered open, or stuck open because the
+   pointer query did not match: data-dock-shown is set from the dock itself. From 640 to
+   959 the dock is an icon rail (84 px). Wider than that it is the full sidebar (246 px).
+   (hover: none) covers the first paint, before that attribute exists. */
 .page-outer {
   padding-left: var(--dock-offset);
   transition: padding-left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (min-width: 960px) {
+  html[data-dock-shown='true'],
   html[data-dock-pinned='true'] {
     --dock-offset: 246px;
   }
 }
 
 @media (min-width: 640px) and (max-width: 959px) {
+  html[data-dock-shown='true'],
   html[data-dock-pinned='true'] {
     --dock-offset: 84px;
   }
@@ -470,6 +494,13 @@ body {
 @media (min-width: 640px) and (max-width: 959px) and (hover: none) {
   :root {
     --dock-offset: 84px;
+  }
+}
+
+/* One BearRok mark. The sidebar carries it while the sidebar is on screen. */
+@media (min-width: 640px) {
+  html[data-dock-shown='true'] .page-brand {
+    display: none;
   }
 }
 
@@ -506,13 +537,14 @@ body {
   }
 
   /* The rail already shows the mark. A second brand pill in the header is the same mark again. */
-  html[data-dock-pinned='true'] .reel-header-lead a {
+  html[data-dock-pinned='true'] .page-brand,
+  html[data-dock-shown='true'] .page-brand {
     display: none;
   }
 }
 
 @media (min-width: 640px) and (max-width: 959px) and (hover: none) {
-  .reel-header-lead a {
+  .page-brand {
     display: none;
   }
 }

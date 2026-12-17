@@ -476,7 +476,7 @@ export function Feed() {
           >
             <span className="sr-only">Navigation</span>
           </GlassButton>
-          <Link to="/" className="flex items-center gap-2.5 rounded-full bg-surface py-1 pr-3 pl-1.5 text-ink shadow-card">
+          <Link to="/" className="page-brand flex items-center gap-2.5 text-ink sm:rounded-full sm:bg-surface sm:py-1 sm:pr-3 sm:pl-1.5 sm:shadow-card">
             <BrandMark />
             <span className="hidden text-[19px] font-bold tracking-tight sm:block">BearRok</span>
           </Link>

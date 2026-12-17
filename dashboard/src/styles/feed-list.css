@@ -945,11 +945,11 @@
     order: 1;
   }
 
-  /* The wordmark is hidden, so the round surface pill is only a disc over the mark. */
+  /* No round pill behind the mark. A transparent hole lets the tab lens show through the artwork. */
   .reel-header-lead a {
     padding: 0;
     border-radius: 0;
-    background: transparent;
+    background: var(--color-canvas);
     box-shadow: none;
   }
 
@@ -963,6 +963,8 @@
     display: flex;
     flex: 1 0 100%;
     justify-content: center;
+    /* The tab lens is drawn larger than the control. Clip it so it cannot cover the mark. */
+    overflow: hidden;
   }
 
   .reel-header [role='radio'] {

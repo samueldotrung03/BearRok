@@ -149,3 +149,47 @@ The four fixes above, in light and dark, at 390 and at 720 CSS pixels with 2×, 
 ### Files
 
 `src/components/Page.tsx`, `src/pages/Feed.tsx`, `src/index.css`, `src/styles/feed-list.css`, `src/styles/poster.css`. The liquid-glass kit was not edited.
+
+## Follow-up on 1d72aef
+
+The manager ran verify (typecheck, 607 tests, build, design-check) and the browser gate on `1d72aef`. Confirmed fixed there: A in light, C at 200% zoom, and D at 390 px in light. This worker did not start the app, a browser, or design-check.
+
+### 1. Sidebar covers the page at 1440
+
+**What.** At 1440×900 with empty storage the sidebar was open and drew on top of every Page route. On /today the greeting, the date, the first stat and the left column started under it, and the header's own BearRok mark was half covered. The Feed hid the same overlap because the reel is centred. At 720 px a second BearRok pill sat beside the rail (finding 4).
+
+**Why.** The sidebar is `position: fixed` and shown when it is open, pinned, or the pointer query does not match. The page only moved aside for `data-dock-pinned` or `(hover: none)`. Those two queries do not match the shown sidebar, so `--dock-offset` stayed 0. G11.
+
+**Fix.** The dock sets `data-dock-shown` whenever the sidebar, not the phone bar, is on screen. From 960 px the page starts 246 px in; from 640 to 959 it starts 84 px in. The header mark is hidden while that sidebar is shown and shown when it is not, on the Feed and on Page routes (`/today`, `/agents`, `/settings`). The desktop window-button inset is dropped in that same state so the header is not padded twice.
+
+### 2. Phone title and deadline under the rail inset
+
+**What.** At 390 px, dark, with reduced transparency and more contrast, the 74 px inset wrapped the poster title to five lines. "Spring 2027" was clipped and the DEADLINE label and date were off the poster.
+
+**Why.** The fitter only shrank type when a line was wider than its box. A wrapped title is not wider, so it never shrank, and trimming chips and the picture still left the title taller than the column. G11.
+
+**Fix.** `textColumn` / `headlineSize` size the title for the 74 px inset, keeping a long title to about four lines. After drawing, if the deadline is past the column the fitter keeps shrinking the title until the label and the date are back on the poster. The inset stays, so Save does not cover the title. The same path runs in light and dark, with and without those preferences.
+
+### 3. Disc over the phone mark
+
+**What.** At 390 px, light and dark, a white disc still covered the right half of the BearRok mark in the phone header. B was not fixed.
+
+**Why.** The mark's artwork is transparent through the middle. The header link was a round surface pill, the desktop pin is a glass circle beside it, and the tab lens is drawn larger than the tab row. Any of those sitting behind the artwork reads as a disc. Clearing the pill to transparent let the white lens show through. G9, G11.
+
+**Fix.** On a phone the link is not a pill: square, no shadow, canvas behind the artwork, and stacked above the tabs. The pin button is not displayed. The tab row clips its lens. The mark is the only thing at the top left.
+
+### 4. Second BearRok pill at 200% (not blocking)
+
+**What.** At 720 px the rail's mark and the header pill were both on screen.
+
+**Why.** The pill was hidden only when the dock was pinned or the pointer could not hover, not whenever the rail was actually shown.
+
+**Fix.** The same `data-dock-shown` rule as finding 1 hides the header mark whenever the sidebar is shown. One mark remains.
+
+### Checks run here
+
+- `npm run typecheck` exits 0 (`tsc -b tsconfig.kit.json` and `tsc --noEmit`).
+- `npm test`: 76 files, 607 tests passed.
+- `npm run build` exits 0. The Vite chunk-size warning is the existing one.
+
+This worker did not run design-check, verify.mjs, the dev server, or a browser. The manager runs those.

@@ -9,7 +9,7 @@ import { ProfileMenu } from './ProfileMenu.tsx';
 
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 text-ink">
+    <Link to="/" className="page-brand flex items-center gap-2.5 text-ink">
       <BrandMark />
       <span className="text-[19px] font-bold tracking-tight">BearRok</span>
     </Link>

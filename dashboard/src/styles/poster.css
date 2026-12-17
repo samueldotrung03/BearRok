@@ -496,6 +496,11 @@
   .reel-card .poster-body {
     right: 74px;
   }
+
+  /* The deadline stays at its own size while the title shrinks to make room. */
+  .reel-card .poster-stats {
+    flex-shrink: 0;
+  }
 }
 
 .poster[data-overlay='true'] .poster-chips li {

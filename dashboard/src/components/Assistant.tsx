@@ -18,6 +18,24 @@ export function askAssistant(question: string) {
   window.dispatchEvent(new CustomEvent('bearrok:ask', { detail: question }));
 }
 
+/** One Ask button. `header` is the phone slot; `corner` is the floating button. Only one is mounted. */
+function Launcher({ placement, onOpen }: { placement: 'header' | 'corner'; onOpen: () => void }) {
+  const header = placement === 'header';
+  return (
+    <GlassButton
+      type="button"
+      size="lg"
+      className={header ? 'assistant-inline !size-12 !px-0' : 'assistant-launch'}
+      onClick={onOpen}
+      aria-label="Ask BearRok"
+      icon={<Sparkles aria-hidden="true" />}
+      iconPosition="start"
+    >
+      {header ? <span className="sr-only">Ask BearRok</span> : 'Ask BearRok'}
+    </GlassButton>
+  );
+}
+
 function useNarrow(): boolean {
   const [matches, setMatches] = useState(() => window.matchMedia('(max-width: 639px)').matches);
   useEffect(() => {
@@ -77,14 +95,16 @@ export function Assistant() {
     if (open) input.current?.focus();
   }, [open]);
 
-  // On a phone the corner button sits on the reel's Open action. The header keeps one slot.
+  // On a phone the corner button sits on the reel's Open action, so the header has a slot.
+  // The phone launcher is its own button, mounted there. Portaling a button that already
+  // mounted in the corner leaves its glass canvas at that first place (over the mark).
   useLayoutEffect(() => {
-    if (!narrow || open) {
+    if (!narrow) {
       setSlot(null);
       return;
     }
     setSlot(document.getElementById('assistant-slot'));
-  }, [narrow, open, pathname]);
+  }, [narrow, pathname]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' });
   }, [thread, thinking]);
@@ -122,23 +142,14 @@ export function Assistant() {
 
   if (pathname === '/signin') return null;
 
-  const launch = (
-    <GlassButton
-      type="button"
-      size="lg"
-      className={slot ? 'assistant-inline !size-12 !px-0' : 'assistant-launch max-sm:!size-12 max-sm:!px-0'}
-      onClick={() => setOpen(true)}
-      aria-label="Ask BearRok"
-      icon={<Sparkles aria-hidden="true" />}
-      iconPosition="start"
-    >
-      {slot ? <span className="sr-only">Ask BearRok</span> : 'Ask BearRok'}
-    </GlassButton>
-  );
+  const openLauncher = () => setOpen(true);
 
   return (
     <>
-      {!open && (slot ? createPortal(launch, slot) : launch)}
+      {!open && !narrow && <Launcher key="corner" placement="corner" onOpen={openLauncher} />}
+      {!open && narrow && slot
+        ? createPortal(<Launcher key={`header-${pathname}`} placement="header" onOpen={openLauncher} />, slot)
+        : null}
 
       {open && (
         <GlassCard className="assistant" aria-label="Ask BearRok">

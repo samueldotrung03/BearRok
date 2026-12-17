@@ -221,3 +221,23 @@ The manager retested `e35e79f`. verify passed (typecheck, 607 tests, build, desi
 - `npm run build` exits 0. The Vite chunk-size warning is the existing one.
 
 This worker did not run design-check, verify.mjs, the dev server, or a browser. The manager runs those. Every poster variant at 390 px in light and dark, and at 1440, is for that retest.
+
+## Follow-up on dd37139
+
+The manager retested `dd37139`. verify passed, and the browser gate was clean on `/`, `/today`, `/agents`, and `/settings`. Image posters keep a readable two-line title and a full-size date. One item remained: the disc behind the phone mark. This worker did not start the app, a browser, or design-check.
+
+### 2. Ask BearRok's glass sat on the mark
+
+**What.** At 390 px the BearRok mark still had a grey disc behind it, on `/` and on `/settings`, in light and dark. The Ask BearRok button itself was in the header (about x=274, y=12, 48×48), but its glass canvas (about 64×100) was drawn at about x=-9, y=-11.
+
+**Why.** One GlassButton mounted in the corner, then a portal moved that same button into `#assistant-slot`. The kit measures the host once and does not follow a move, so the canvas stayed at the first place. The phone class also set `position: static`, so that absolute canvas was placed against the page instead of the button. G9, G11.
+
+**Fix.** Below 640 px a separate launcher mounts in the header slot. Above that, the corner launcher mounts. Only one exists at a time. The header button's key includes the route, so a page change remounts it where it lands. The header button is `position: relative`, so its glass canvas stays on the button. Resizing across 640 px swaps the two launchers. The kit was not edited.
+
+### Checks run here
+
+- `npm run typecheck` exits 0 (`tsc -b tsconfig.kit.json` and `tsc --noEmit`).
+- `npm test`: 76 files, 607 tests passed.
+- `npm run build` exits 0. The Vite chunk-size warning is the existing one.
+
+This worker did not run design-check, verify.mjs, the dev server, or a browser. The manager runs those. The 390 px light and dark check, and a resize across 640 px, are for that retest.

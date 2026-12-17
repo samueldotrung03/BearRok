@@ -6,9 +6,11 @@
   z-index: 55;
 }
 
-/* Portaled into the page header on a phone, so it is not a second layer over Open. */
+/* The phone launcher is a separate button, mounted in the header slot. It is not the corner button moved.
+   It stays positioned so its glass canvas (absolute, inset by a few pixels) sits on the button.
+   A static host would park that canvas at the top left of the page, over the mark. */
 .assistant-inline {
-  position: static;
+  position: relative;
   flex: none;
 }
 

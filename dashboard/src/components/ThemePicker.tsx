@@ -1,22 +1,19 @@
 // The light / dark choice, shown on the sign-in pages and in Settings.
-import { Moon, Sun } from '@phosphor-icons/react';
+import { GlassTabs } from '@/components/liquid-glass';
 import { themeChoices, useTheme, type ThemeChoice } from '../lib/theme.ts';
-
-const icons: Record<ThemeChoice, typeof Sun> = { light: Sun, dark: Moon };
+import { usePhoneWidth } from './Dock.tsx';
 
 export function ThemePicker({ compact = false }: { compact?: boolean }) {
   const { choice, set } = useTheme();
+  const phone = usePhoneWidth();
   return (
-    <div role="radiogroup" aria-label="Appearance" className={`theme-picker ${compact ? 'theme-picker-compact' : ''}`}>
-      {themeChoices.map(({ id, label }) => {
-        const Icon = icons[id];
-        return (
-          <button key={id} type="button" role="radio" aria-checked={choice === id} aria-label={compact ? label : undefined} title={compact ? label : undefined} onClick={() => set(id)}>
-            <Icon aria-hidden="true" weight={choice === id ? 'fill' : 'regular'} />
-            {!compact && <span>{label}</span>}
-          </button>
-        );
-      })}
-    </div>
+    <GlassTabs
+      aria-label="Appearance"
+      size="lg"
+      value={choice}
+      onValueChange={(value) => set(value as ThemeChoice)}
+      options={themeChoices.map(({ id, label }) => ({ value: id, label, 'aria-label': compact ? label : undefined }))}
+      className={phone ? '[&_button]:min-h-11' : ''}
+    />
   );
 }

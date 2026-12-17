@@ -52,11 +52,9 @@
 }
 .rr-title {
   margin: 2px 0 0;
-  font-size: 1.7rem;
-  line-height: 1.15;
-}
-.rr-title:focus {
-  outline: none;
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.2;
 }
 .rr-progress {
   display: flex;
@@ -126,7 +124,8 @@
 .rr-choice {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
+  align-items: center;
+  min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--color-line);
   border-radius: 12px;
@@ -154,10 +153,12 @@
   font: inherit;
   font-size: 15px;
 }
-.rr-input:focus,
-.rr-area:focus {
+.rr-input {
+  min-height: 44px;
+}
+.rr-input:focus-visible,
+.rr-area:focus-visible {
   border-color: var(--color-brand);
-  outline: 3px solid color-mix(in srgb, var(--color-brand) 18%, transparent);
 }
 .rr-entry.rr-low {
   margin-top: 8px;
@@ -180,6 +181,10 @@
   .rr-entry-grid .is-wide {
     grid-column: 1 / -1;
   }
+  .rr-choice,
+  .rr-input {
+    min-height: 28px;
+  }
 }
 .rr-summary {
   margin: 0;
@@ -199,8 +204,9 @@
   font-size: 14px;
 }
 .rr-quiet,
-.rr-primary {
-  min-height: 40px;
+.rr-primary,
+.rr-danger {
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 12px;
   font-size: 14px;
@@ -219,16 +225,25 @@
   background: var(--color-brand);
   color: var(--on-brand);
 }
-.rr-primary:disabled {
+.rr-primary:disabled,
+.rr-danger:disabled {
   opacity: 0.45;
+}
+.rr-danger {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--danger);
+}
+.rr-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
 }
 .rr-foot .rr-block {
   margin-right: auto;
 }
 .rr-close {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border: 0;
   border-radius: 10px;
@@ -276,5 +291,22 @@
 @media (prefers-reduced-motion: reduce) {
   .rr-spinner {
     animation: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rr-dialog::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (min-width: 640px) {
+  .rr-quiet,
+  .rr-primary,
+  .rr-danger {
+    min-height: 28px;
+  }
+  .rr-close {
+    width: 32px;
+    height: 32px;
   }
 }

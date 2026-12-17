@@ -11,7 +11,7 @@ import { ActionButton, Row, Status } from './settingsParts.tsx';
 const ICON: Record<HarnessId, ReactNode> = { claude: <Sparkle weight="fill" />, codex: <ChatCircleDots weight="fill" />, grok: <Lightning weight="fill" /> };
 
 function Command({ children }: { children: string }) {
-  return <code className="block overflow-x-auto rounded-lg bg-slate-100 px-3 py-2 text-[13px] whitespace-pre text-ink">{children}</code>;
+  return <code className="block overflow-x-auto rounded-lg bg-surface-3 px-3 py-2 text-[13px] whitespace-pre text-ink">{children}</code>;
 }
 
 export function ModelConnections({ extra }: { extra?: (id: HarnessId) => ReactNode }) {
@@ -117,7 +117,7 @@ export function ModelConnections({ extra }: { extra?: (id: HarnessId) => ReactNo
             <p>{h.loginHint}</p>
           </div>
         )}
-        {errors[h.id] && <p className="mt-2 text-sm text-amber-800">{errors[h.id]}</p>}
+        {errors[h.id] && <p className="mt-2 text-sm text-sepia">{errors[h.id]}</p>}
         {extra?.(h.id)}
       </Row>
     );

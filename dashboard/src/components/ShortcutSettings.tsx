@@ -77,7 +77,7 @@ export function ShortcutSettings() {
                     <span className="min-w-0 flex-1 text-sm font-medium text-ink">{action.label}</span>
                     <kbd
                       className={`min-w-16 rounded-lg px-2.5 py-1 text-center font-sans text-sm font-medium ${
-                        isRecording ? 'bg-brand text-white' : combo ? 'bg-slate-100 text-ink' : 'bg-slate-50 text-ink-3'
+                        isRecording ? 'bg-brand text-[var(--on-brand)]' : combo ? 'bg-surface-3 text-ink' : 'bg-surface-2 text-ink-3'
                       }`}
                     >
                       {isRecording ? 'Press keys' : formatShortcut(combo)}

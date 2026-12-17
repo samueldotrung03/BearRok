@@ -1,85 +1,45 @@
-.signin-hero {
-  position: relative;
-  isolation: isolate;
+/* Account pages. The scene stays behind a paper card. No colour literals. */
+
+.signin-page {
+  padding-top: 3rem;
 }
 
-/* The shared sky fades to near-white low down; this tint keeps white text readable over it. */
-.signin-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgb(18 58 150 / 0.5) 0%, rgb(18 58 150 / 0.3) 55%, transparent 100%);
-  pointer-events: none;
+html.is-desktop .signin-page {
+  padding-top: 3.25rem;
 }
 
-.signin-hero-text {
-  text-shadow: 0 1px 14px rgb(14 46 120 / 0.28);
+html.is-desktop .signin-page :is(button, a, input, label, select, textarea) {
+  -webkit-app-region: no-drag;
 }
 
 .signin-card {
-  animation: signin-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.signin-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #c3d0e2 transparent;
-  scrollbar-gutter: stable;
-  overscroll-behavior: contain;
-}
-
-.signin-scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.signin-scroll::-webkit-scrollbar-track {
-  background: transparent;
-  margin-block: 14px;
-}
-
-.signin-scroll::-webkit-scrollbar-thumb {
-  background: #c3d0e2;
-  border-radius: 999px;
+  animation: signin-rise 0.5s var(--ease-out) backwards;
 }
 
 @keyframes signin-rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(6px);
   }
 }
 
-.signin-provider {
+.signin-provider,
+.signin-input,
+.signin-link,
+.signin-submit .signin-arrow {
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
-    transform 0.15s ease;
+    color 0.15s ease;
 }
 
 .signin-provider:hover {
-  background: var(--color-brand-soft);
-  border-color: #c3d0e2;
-}
-
-.signin-provider:active,
-.signin-submit:active {
-  transform: translateY(1px);
-}
-
-.signin-input {
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+  background: var(--surface-2);
+  border-color: var(--line-strong);
 }
 
 .signin-input:hover {
-  border-color: #a9b9cd;
-}
-
-.signin-input:focus {
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgb(36 91 216 / 0.16);
-  outline: none;
+  border-color: var(--line-strong);
 }
 
 .signin-input::placeholder {
@@ -94,19 +54,10 @@
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;
-  transition: text-decoration-color 0.15s ease;
 }
 
 .signin-link:hover {
   text-decoration-color: currentColor;
-}
-
-.signin-submit .signin-arrow {
-  transition: transform 0.2s ease;
-}
-
-.signin-submit:hover .signin-arrow {
-  transform: translateX(3px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,15 +68,7 @@
   .signin-provider,
   .signin-input,
   .signin-link,
-  .signin-submit,
   .signin-submit .signin-arrow {
     transition: none;
-  }
-
-  .signin-provider:active,
-  .signin-submit:active,
-  .signin-submit:hover,
-  .signin-submit:hover .signin-arrow {
-    transform: none;
   }
 }

@@ -95,7 +95,7 @@ export function ResumeReviewView({
       <div className="rr-head">
         <div>
           <p className="rr-kicker">{summary ? 'Review' : `Step ${state.step + 1} of ${STEPS.length}`}</p>
-          <h2 id="rr-title" ref={titleRef} tabIndex={-1} className="rr-title font-display">
+          <h2 id="rr-title" ref={titleRef} tabIndex={-1} className="rr-title">
             {state.discard ? 'Close without saving?' : summary ? 'Add this to your profile' : step?.title}
           </h2>
         </div>
@@ -140,7 +140,7 @@ export function ResumeReviewView({
             <button ref={keepRef} type="button" className="rr-quiet" onClick={() => onAction({ type: 'escape' })}>
               Keep reviewing
             </button>
-            <button type="button" className="rr-primary" onClick={onClose}>
+            <button type="button" className="rr-danger" onClick={onClose}>
               Discard
             </button>
           </>

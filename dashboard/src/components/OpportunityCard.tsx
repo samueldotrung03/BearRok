@@ -67,7 +67,7 @@ export function Cover({
     const frame = /\babsolute\b/.test(className) ? '' : 'relative';
     return (
       <div className={`${frame} overflow-hidden ${className}`} style={{ background: edge?.kind === 'solid' ? edge.colour : posterFor(o).palette.background }}>
-        <img src={icon} alt="" aria-hidden="true" className="cover-icon absolute inset-0 m-auto aspect-square h-[78%] rounded-[22%] shadow-[0_10px_28px_-10px_rgb(0_0_0/0.45)]" />
+        <img src={icon} alt="" aria-hidden="true" className="cover-icon absolute inset-0 m-auto aspect-square h-[78%] rounded-[22%] shadow-lift" />
       </div>
     );
   }
@@ -687,8 +687,8 @@ export function OpportunityTile({
 
       <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
         {onRoadmap && (
-          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#a9ccff] uppercase">
-            <span className="size-1.5 rounded-full bg-[#7fb2ff]" aria-hidden="true" />
+          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-on-photo uppercase">
+            <span className="size-1.5 rounded-full bg-on-photo" aria-hidden="true" />
             On your roadmap
           </p>
         )}

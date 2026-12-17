@@ -48,7 +48,7 @@ export function ConnectCalendar({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={() => void connect()}
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink"
+        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-ink"
       >
         <CalendarPlus className="size-4" aria-hidden="true" />
         {waiting ? 'Connect again' : 'Connect Google Calendar'}
@@ -66,7 +66,7 @@ export function ConnectCalendar({ className = '' }: { className?: string }) {
           .
         </span>
       )}
-      {error && <span className="text-xs text-orange-700">{error}</span>}
+      {error && <span className="text-xs text-sepia">{error}</span>}
     </span>
   );
 }
@@ -84,7 +84,7 @@ export function CalendarStatus({ id, deadline: posted = null, compact = false }:
   if (!deadline) return <span className="text-sm text-ink-3">No deadline yet. Once there is one, it goes on your calendar.</span>;
   if (tracked?.calendar.state === 'synced') {
     return (
-      <span className="inline-flex flex-wrap items-center gap-1.5 text-sm font-medium text-emerald-700">
+      <span className="inline-flex flex-wrap items-center gap-1.5 text-sm font-medium text-ink">
         <CalendarCheck className="size-4" aria-hidden="true" />
         On your Google Calendar
         {tracked.calendar.htmlLink && (

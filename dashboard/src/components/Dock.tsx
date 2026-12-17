@@ -26,6 +26,7 @@ import { matchesShortcut, useShortcuts } from '../lib/shortcuts.ts';
 import { relativeTime } from '../lib/time.ts';
 import { useLive, useOpportunities, type LiveAgents } from '../state/live.tsx';
 import { useStore } from '../state/StoreProvider.tsx';
+import { GlassCard } from '@/components/liquid-glass';
 import { BrandMark } from './Brand.tsx';
 
 interface DockItem {
@@ -118,7 +119,7 @@ function UsageWindow({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between">
           <h2 id="usage-title" className="flex items-center gap-2 text-sm font-semibold">
             Your agents
-            <span className="font-normal text-white/65">
+            <span className="font-normal text-ink-2">
               {live.status === 'offline' ? 'offline' : all.length === 0 ? 'no search yet' : `${running.length} of ${all.length} working`}
             </span>
           </h2>
@@ -129,15 +130,15 @@ function UsageWindow({ onClose }: { onClose: () => void }) {
 
         <div className="mt-5">
           <p className="font-display text-6xl leading-none">{jobs}</p>
-          <p className="mt-1.5 text-sm text-white/65">searches and pages read in the latest search</p>
-          {team && <p className="mt-3 text-sm text-white/65">{team.summary}</p>}
+          <p className="mt-1.5 text-sm text-ink-2">searches and pages read in the latest search</p>
+          {team && <p className="mt-3 text-sm text-ink-2">{team.summary}</p>}
         </div>
 
-        <dl className="mt-5 grid grid-cols-4 gap-1 border-t border-white/15 pt-4 text-center">
+        <dl className="mt-5 grid grid-cols-4 gap-1 border-t border-line pt-4 text-center">
           {stats.map((stat) => (
             <div key={stat.label}>
               <dd className="text-lg font-bold">{stat.value}</dd>
-              <dt className="text-xs text-white/55">{stat.label}</dt>
+              <dt className="text-xs text-ink-3">{stat.label}</dt>
             </div>
           ))}
         </dl>
@@ -150,7 +151,7 @@ function UsageWindow({ onClose }: { onClose: () => void }) {
             {running.length === 0 && <li className="text-sm text-ink-3">Nothing running right now.</li>}
             {running.map((node) => (
               <li key={node.id} className="flex gap-2.5">
-                <span className="live-dot mt-1.5 size-2 shrink-0 rounded-full bg-[#34c759]" aria-hidden="true" />
+                <span className="live-dot mt-1.5 size-2 shrink-0 rounded-full bg-sepia" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{node.name}</p>
                   <p className="text-sm leading-snug text-ink-3">{node.detail}</p>
@@ -196,10 +197,10 @@ function DockUsage() {
       <button type="button" className="dock-usage" aria-haspopup="dialog" aria-label="Agent activity. Open the report" onClick={() => setOpen(true)}>
         <span className="flex min-w-0 flex-col items-start">
           <span className="flex items-center gap-2 text-xs font-semibold">
-            {running > 0 && <span className="live-dot size-1.5 rounded-full bg-[#34c759]" aria-hidden="true" />}
+            {running > 0 && <span className="live-dot size-1.5 rounded-full bg-sepia" aria-hidden="true" />}
             Your agents
           </span>
-          <span className="mt-0.5 text-[11px] text-white/60">
+          <span className="mt-0.5 text-[11px] text-ink-3">
             {live.status === 'offline' ? 'Offline' : all.length === 0 ? 'No search yet' : running > 0 ? `${running} of ${all.length} working` : 'Latest search finished'}
           </span>
         </span>
@@ -305,8 +306,8 @@ export function Dock() {
         onFocus={show}
         onBlur={() => scheduleClose()}
       >
+        <GlassCard className="dock-panel rounded-[26px]">
         <nav className="dock" aria-label="Primary">
-          <div className="dock-glass" aria-hidden="true" />
           <Link to="/" className="dock-item dock-brand" aria-label="BearRok home">
             <BrandMark />
             <span className="dock-name" aria-hidden="true">
@@ -333,6 +334,7 @@ export function Dock() {
             </span>
           </button>
         </nav>
+        </GlassCard>
       </div>
     </>
   );

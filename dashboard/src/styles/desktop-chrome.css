@@ -100,10 +100,10 @@ html.is-desktop.is-fullscreen .signin-page > :first-child {
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgb(52 199 89 / 0.5);
+    box-shadow: 0 0 0 0 var(--sepia);
   }
   100% {
-    box-shadow: 0 0 0 7px rgb(52 199 89 / 0);
+    box-shadow: 0 0 0 7px transparent;
   }
 }
 

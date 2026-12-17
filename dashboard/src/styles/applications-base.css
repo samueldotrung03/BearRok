@@ -9,8 +9,8 @@
   font-weight: 600;
   color: var(--color-ink-2);
   appearance: none;
-  background: white
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12' fill='none' stroke='%2346617d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E")
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12' fill='none' stroke='%2355524b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E")
     no-repeat right 10px center;
   cursor: pointer;
 }
@@ -22,9 +22,9 @@
 }
 
 .status-select[data-status='applied'] select {
-  border-color: #6ee7b7;
-  background-color: #ecfdf5;
-  color: #047857;
+  border-color: var(--sepia);
+  background-color: var(--warn-soft);
+  color: var(--sepia);
 }
 
 .app-status {

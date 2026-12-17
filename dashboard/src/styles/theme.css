@@ -4,6 +4,8 @@
 
 :root {
   --canvas: #fbf8f1;
+  --on-photo: #fbf8f1;
+  --photo-scrim: rgb(27 26 23 / 0.45);
   --ink: #1b1a17;
   --ink-2: #55524b;
   --ink-3: #5e5952;
@@ -44,6 +46,8 @@
 
 :root[data-theme='dark'] {
   --canvas: #16140f;
+  --on-photo: #fbf8f1;
+  --photo-scrim: rgb(22 20 15 / 0.55);
   --ink: #efe9dc;
   --ink-2: #b8b0a0;
   --ink-3: #9a9284;

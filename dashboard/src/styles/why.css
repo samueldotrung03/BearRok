@@ -2,18 +2,18 @@
    window that rises from the chip row inside the card. */
 .why-chip {
   cursor: pointer;
-  color: white;
-  background: rgb(255 255 255 / 0.3);
+  color: var(--on-photo);
+  background: var(--photo-scrim);
   transition: background 0.15s;
 }
 
 .why-chip:hover,
 .why-chip[aria-expanded='true'] {
-  background: rgb(255 255 255 / 0.45);
+  background: var(--scrim);
 }
 
 .why-chip:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--on-photo);
   outline-offset: 2px;
 }
 
@@ -33,10 +33,8 @@
   border: 0;
   border-radius: 18px;
   color: var(--color-ink);
-  background: white;
-  box-shadow:
-    0 0 0 1px var(--color-line),
-    0 18px 40px -12px rgb(8 16 32 / 0.45);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
   animation: why-in 0.14s ease-out;
 }
 
@@ -122,13 +120,13 @@
 }
 
 .why-item[data-direction='up'] .why-arrow {
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--color-ink);
+  background: var(--surface-3);
 }
 
 .why-item[data-direction='down'] .why-arrow {
-  color: #c2410c;
-  background: #fff7ed;
+  color: var(--sepia);
+  background: var(--warn-soft);
 }
 
 /* Three short bars for how much the reason moved the card. */
@@ -159,11 +157,11 @@
 }
 
 .why-item[data-direction='up'] .why-meter i[data-on='true'] {
-  background: #059669;
+  background: var(--color-ink);
 }
 
 .why-item[data-direction='down'] .why-meter i[data-on='true'] {
-  background: #ea580c;
+  background: var(--sepia);
 }
 
 .why-empty {
@@ -181,18 +179,18 @@
   margin-top: 12px;
   padding: 10px 0 14px;
   border-top: 1px solid var(--color-line);
-  background: white;
+  background: var(--surface);
 }
 
 .why-action {
-  height: 32px;
+  height: 40px;
   padding: 0 12px;
   border: 1px solid var(--color-line);
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   color: var(--color-ink);
-  background: white;
+  background: var(--surface);
 }
 
 .why-action:hover {
@@ -209,9 +207,7 @@
 
 :root[data-theme='dark'] .why-pop {
   background: var(--surface);
-  box-shadow:
-    0 0 0 1px var(--line-strong),
-    0 22px 48px -14px rgb(0 0 0 / 0.85);
+  box-shadow: var(--shadow-lift);
 }
 :root[data-theme='dark'] .why-close:hover {
   background: var(--surface-3);
@@ -225,10 +221,10 @@
   background: var(--warn-soft);
 }
 :root[data-theme='dark'] .why-item[data-direction='up'] .why-meter i[data-on='true'] {
-  background: #34d399;
+  background: var(--color-ink);
 }
 :root[data-theme='dark'] .why-item[data-direction='down'] .why-meter i[data-on='true'] {
-  background: #fbbf24;
+  background: var(--sepia);
 }
 :root[data-theme='dark'] .why-meter i {
   background: var(--surface-3);

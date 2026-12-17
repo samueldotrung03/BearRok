@@ -32,8 +32,8 @@ Set up on 2026-12-13 with `design-liquid-glass-setup` (repo version from
 - **Fonts:** Inter (400, 500, 600), Instrument Serif and IM Fell English italic via `@fontsource`,
   imported in `src/main.tsx`. DM Sans is not loaded. Poster faces stay: Geist, Geist Mono, Oswald,
   Playfair Display and Space Grotesk.
-- **Scene:** `src/components/scene/Scene.tsx` (+ `scene.css`). Not mounted on any page yet;
-  which scene to show is the atelier skill's choice.
+- **Scene:** `src/components/scene/Scene.tsx` (+ `scene.css`). Mounted once in `App.tsx`, behind
+  the shell, so glass has the daylight to bend. It drifts for 40s and stops under reduced motion.
 - **Design rules:** `DESIGN_RULES.md`, next to this file.
 
 ## Surfaces

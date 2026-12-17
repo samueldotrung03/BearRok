@@ -1,5 +1,6 @@
 // The round button at the top right of every page. Clicking it opens a small menu with Profile
 // and Settings.
+import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { GearSix, UserCircle } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -44,23 +45,24 @@ export function ProfileMenu() {
   const name = guest ? 'Guest' : state.profile.fullName || state.profile.name;
   return (
     <div ref={root} className="relative">
-      <button
+      <GlassButton
         type="button"
+        size="md"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
         aria-label="Account menu"
-        className="grid size-9 place-items-center rounded-full bg-white text-sm font-semibold text-brand shadow-card transition hover:scale-105"
+        className="!size-10 !px-0 text-sm"
       >
         {guest ? 'G' : state.profile.name.charAt(0).toUpperCase() || 'B'}
-      </button>
+      </GlassButton>
       {open && (
-        <div
+        <GlassCard
           id={menuId}
           role="menu"
           aria-label="Account"
-          className="profile-menu absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-white p-1.5 text-ink shadow-lift"
+          className="profile-menu absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl p-1.5 text-ink"
         >
           <div className="px-3 pt-2 pb-2.5">
             <p className="truncate text-sm font-semibold">{name}</p>
@@ -79,7 +81,7 @@ export function ProfileMenu() {
               {label}
             </Link>
           ))}
-        </div>
+        </GlassCard>
       )}
     </div>
   );

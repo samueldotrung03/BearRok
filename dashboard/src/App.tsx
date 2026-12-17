@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from './auth/AuthProvider.tsx';
 import { isOnboarded } from './auth/onboarding.ts';
 import { Assistant } from './components/Assistant.tsx';
+import { Scene } from './components/scene/Scene.tsx';
 import { DeadlineNotifier } from './components/DeadlineNotifier.tsx';
 import { MenuBarBridge } from './components/MenuBarBridge.tsx';
 import { Dock } from './components/Dock.tsx';
@@ -45,11 +46,11 @@ export function App() {
     if (enterAsGuest) continueAsGuest();
   }, [enterAsGuest, continueAsGuest]);
   // Firebase takes a moment to restore a saved sign-in; show nothing rather than flash the wrong page.
-  if (status === 'loading') return <div className="window-drag" aria-hidden="true" />;
+  if (status === 'loading') return <><Scene /><div className="window-drag" aria-hidden="true" /></>;
   // Wait to learn whether sign-in is on before sending a signed-out visitor to the sign-in page.
-  if (status === 'signedOut' && signInEnabled === null && !onAccountPage) return <div className="window-drag" aria-hidden="true" />;
+  if (status === 'signedOut' && signInEnabled === null && !onAccountPage) return <><Scene /><div className="window-drag" aria-hidden="true" /></>;
   // The moment before the guest session starts.
-  if (enterAsGuest) return <div className="window-drag" aria-hidden="true" />;
+  if (enterAsGuest) return <><Scene /><div className="window-drag" aria-hidden="true" /></>;
   // The app is for signed-in students, or a guest who chose to look around on sample data.
   if (status === 'signedOut' && !onAccountPage) return <Navigate to="/signin" replace />;
   // A new account fills in "about you" once before reaching the feed.
@@ -57,6 +58,8 @@ export function App() {
 
   return (
     <>
+      <Scene />
+      <div className="app-shell">
       <div className="window-drag" aria-hidden="true" />
       {/* On every page, the sign-in pages too, so signing out clears the menu bar menu. */}
       <MenuBarBridge />
@@ -84,6 +87,7 @@ export function App() {
       {!onAccountPage && <Assistant />}
       {!onAccountPage && <DeadlineNotifier />}
       {!onAccountPage && <Spotlight />}
+      </div>
     </>
   );
 }

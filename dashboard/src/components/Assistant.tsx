@@ -9,6 +9,7 @@ import { respond, suggestionsFor, type AssistantAction, type AssistantReply } fr
 import { useLive } from '../state/live.tsx';
 import { useStore } from '../state/StoreProvider.tsx';
 import type { Opportunity } from '../types.ts';
+import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { Details } from './OpportunityCard.tsx';
 
 /** Opens the assistant from anywhere in the app and asks it a question. */
@@ -101,21 +102,28 @@ export function Assistant() {
   return (
     <>
       {!open && (
-        <button type="button" className="assistant-launch" onClick={() => setOpen(true)} aria-label="Ask BearRok">
-          <Sparkles className="size-[18px]" aria-hidden="true" />
-          <span>Ask BearRok</span>
-        </button>
+        <GlassButton
+          type="button"
+          size="md"
+          className="assistant-launch"
+          onClick={() => setOpen(true)}
+          aria-label="Ask BearRok"
+          icon={<Sparkles aria-hidden="true" />}
+          iconPosition="start"
+        >
+          Ask BearRok
+        </GlassButton>
       )}
 
       {open && (
-        <section className="assistant" aria-label="Ask BearRok">
+        <GlassCard className="assistant" aria-label="Ask BearRok">
           <header>
             <span className="assistant-mark">
               <Sparkles className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="leading-tight font-semibold">Ask BearRok</h2>
-              <p className="text-xs text-white/70">Knows your feed, roadmap, applications and calendar</p>
+              <p className="text-xs text-ink-2">Knows your feed, roadmap, applications and calendar</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="assistant-close">
               <X className="size-4" aria-hidden="true" />
@@ -200,7 +208,7 @@ export function Assistant() {
             </button>
           </form>
           <p className="assistant-note">Answers are built from your own data in this app. Grok answers here once the agents are connected.</p>
-        </section>
+        </GlassCard>
       )}
 
       {details && <Details opportunity={details} onClose={() => setDetails(null)} />}

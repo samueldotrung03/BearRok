@@ -117,7 +117,7 @@ export function Saved() {
       {view === 'sheet' ? (
         <SheetView refreshKey={sheetKey} tab="saved" />
       ) : (
-      <div className="feed-layout">
+      <div className="feed-layout saved-page">
         <nav className="feed-cats" aria-label="Categories">
           {([null, ...kinds] as (OpportunityType | null)[]).map((value) => {
             const Icon = value ? typeMeta[value].icon : LayoutList;
@@ -169,7 +169,7 @@ export function Saved() {
                     ? 'Your saved list is kept with your account. It shows here once the app can reach it again.'
                     : 'Save a card in the feed and it is kept here as Interested. Saving also tells the agents to look for more like it. It is not an application until you set it to To apply.'}
                 </p>
-                <Link to="/" className="btn-primary mt-6 inline-flex h-10 items-center rounded-xl px-4 text-sm font-medium text-white">
+                <Link to="/" className="btn-primary saved-main">
                   Go to the feed
                 </Link>
               </Card>
@@ -189,7 +189,7 @@ export function Saved() {
           ) : shown.length === 0 ? (
             <div className="feed-list-empty">
               <div className="reel-end">
-                <h2 className="font-display text-3xl leading-tight">Nothing matches</h2>
+                <h2 className="saved-empty-title">Nothing matches</h2>
                 <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-ink-2">Try fewer words, another category or another status.</p>
                 <button
                   type="button"
@@ -198,7 +198,7 @@ export function Saved() {
                     setType(null);
                     setStatusFilter('all');
                   }}
-                  className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-4 text-sm font-semibold"
+                  className="saved-quiet mt-5"
                 >
                   <XSmall className="size-4" aria-hidden="true" /> Show everything saved
                 </button>
@@ -209,7 +209,7 @@ export function Saved() {
               <section key={g.key} aria-label={g.key === 'all' ? 'Saved' : groupLabel[g.key].title} className="mt-5 first:mt-4">
                 {g.key !== 'all' && (
                   <div className="mb-2.5 flex flex-wrap items-baseline gap-x-3 px-1">
-                    <h2 className={`text-lg font-semibold ${g.key === 'week' ? 'text-orange-700' : 'text-ink'}`}>
+                    <h2 className={`saved-group-title${g.key === 'week' ? ' is-soon' : ''}`}>
                       {groupLabel[g.key].title} <span className="font-normal text-ink-3">· {g.items.length}</span>
                     </h2>
                     <p className="text-sm text-ink-3">{groupLabel[g.key].note}</p>
@@ -217,7 +217,7 @@ export function Saved() {
                 )}
                 <ul className="flex flex-col gap-3.5">
                   {g.items.map((o) => (
-                    <li key={o.id} className={`saved-item ${groupOf(o) === 'passed' ? 'opacity-70' : ''}`} data-open={open.includes(o.id)}>
+                    <li key={o.id} className="saved-item" data-open={open.includes(o.id)} data-passed={groupOf(o) === 'passed' || undefined}>
                       <OpportunityRow
                         opportunity={o}
                         onDismiss={(x) => dispatch({ type: 'dismiss', id: x.id })}
@@ -230,7 +230,7 @@ export function Saved() {
                               aria-expanded={open.includes(o.id)}
                               aria-controls={`${o.id}-details`}
                               onClick={() => toggleOpen(o.id)}
-                              className="inline-flex h-9 items-center gap-1 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink"
+                              className="saved-details-toggle"
                             >
                               Details
                               <ChevronDown className={`size-4 transition ${open.includes(o.id) ? 'rotate-180' : ''}`} aria-hidden="true" />

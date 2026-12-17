@@ -101,9 +101,14 @@ export function Today() {
             <AgentsCard inFeed={list.length} />
           </div>
         </div>
-        <p className="mt-6 text-xs text-ink-3">
-          Your dashboard is built from your own saved items, applications and roadmap by simple rules. Grok will write it once the agents are connected.
-        </p>
+        <div className="db-foot">
+          <p>
+            Your dashboard is built from your own saved items, applications and roadmap by simple rules. Grok will write it once the agents are connected.
+          </p>
+          <svg className="db-sketch" viewBox="0 0 96 48" aria-hidden="true" focusable="false">
+            <path d="M2 10h44M10 20h30M2 30h52M16 40h24" />
+          </svg>
+        </div>
       </div>
       {status && (
         <div className="db-toast" role="status">

@@ -287,7 +287,7 @@ export function Search() {
           {list.length > 0 && <ResultList list={list} ranked={Boolean(run.answer)} tab={tab} setTab={setTab} />}
           {list.length === 0 && run.phase === 'done' && !(run.note && !run.offline) && (
             <div className="srch-none">
-              <h2 className="font-display text-3xl leading-tight">Nothing matched</h2>
+              <h2 className="srch-empty-title">Nothing matched</h2>
               <p>Try other words, a wider time range, or another kind of opportunity.</p>
             </div>
           )}

@@ -25,8 +25,8 @@ export function ReadinessCard({ readiness, pace, onPlan }: { readiness: Readines
           <svg viewBox="0 0 128 128" aria-hidden="true">
             <defs>
               <linearGradient id="rm-ring-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#6fb1f0" />
-                <stop offset="100%" stopColor="#245bd8" />
+                <stop offset="0%" stopColor="var(--sepia)" />
+                <stop offset="100%" stopColor="var(--lapis)" />
               </linearGradient>
             </defs>
             <circle cx="64" cy="64" r={R} className="rm-ring-track" />
@@ -40,7 +40,7 @@ export function ReadinessCard({ readiness, pace, onPlan }: { readiness: Readines
             />
           </svg>
           <span className="rm-ring-num">
-            <span className="font-display text-5xl leading-none">{readiness.score}</span>
+            <span className="text-5xl leading-none font-semibold tracking-tight">{readiness.score}</span>
             <span className="text-xs text-ink-3">of 100</span>
           </span>
         </div>

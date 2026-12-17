@@ -2,8 +2,7 @@
 
 /* ---------- Coach ---------- */
 
-/* The coach is the page's centerpiece, so it gets a blue gradient rim (a second background
-   clipped to the border box) and a lifted shadow. */
+/* The coach sits on paper. Glass stays on the shell; this card is for reading. */
 .rm-coach {
   display: flex;
   flex-direction: column;
@@ -11,13 +10,9 @@
   min-height: 440px;
   padding: 20px;
   border-radius: 24px;
-  border: 1px solid transparent;
-  background:
-    radial-gradient(420px 220px at 100% 0%, rgb(111 177 240 / 0.16), transparent 70%) padding-box,
-    radial-gradient(360px 200px at 0% 100%, rgb(36 91 216 / 0.06), transparent 70%) padding-box,
-    linear-gradient(white, white) padding-box,
-    linear-gradient(135deg, rgb(111 177 240 / 0.9), rgb(36 91 216 / 0.3) 40%, rgb(226 233 243) 75%) border-box;
-  box-shadow: var(--shadow-lift);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .rm-coach-head {
@@ -33,26 +28,8 @@
   height: 36px;
   flex-shrink: 0;
   border-radius: 999px;
-  color: white;
-  background: radial-gradient(circle at 30% 30%, #8cc4f5, var(--color-brand) 60%, #1a3f9e);
-  box-shadow:
-    0 0 0 4px rgb(36 91 216 / 0.1),
-    0 6px 16px rgb(36 91 216 / 0.35);
-  animation: rm-orb-breathe 3.6s ease-in-out infinite;
-}
-
-@keyframes rm-orb-breathe {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 4px rgb(36 91 216 / 0.1),
-      0 6px 16px rgb(36 91 216 / 0.35);
-  }
-  50% {
-    box-shadow:
-      0 0 0 7px rgb(36 91 216 / 0.06),
-      0 8px 22px rgb(36 91 216 / 0.45);
-  }
+  color: var(--on-brand);
+  background: var(--lapis);
 }
 
 /* The conversation scrolls inside its own box, so the page never jumps while it streams. */
@@ -93,7 +70,7 @@
   font-weight: 500;
   text-align: left;
   color: var(--color-ink);
-  background: white;
+  background: var(--surface);
   transition:
     border-color 0.15s,
     transform 0.15s,
@@ -101,9 +78,8 @@
 }
 
 .rm-starter:hover {
-  border-color: rgb(36 91 216 / 0.45);
+  border-color: var(--lapis);
   box-shadow: var(--shadow-card);
-  transform: translateY(-1px);
 }
 
 .rm-turn {
@@ -130,9 +106,9 @@
   padding: 9px 14px;
   border-radius: 16px 16px 4px 16px;
   font-size: 14px;
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
-  box-shadow: 0 4px 12px rgb(36 91 216 / 0.2);
+  box-shadow: var(--shadow-card);
 }
 
 .rm-a {
@@ -143,7 +119,7 @@
   line-height: 1.6;
   color: var(--color-ink-2);
   background: var(--color-canvas);
-  border: 1px solid rgb(226 233 243 / 0.8);
+  border: 1px solid var(--line);
 }
 
 .rm-answer-list {
@@ -230,21 +206,21 @@
 .rm-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .rm-action {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
+  min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--color-line);
   font-size: 13px;
   font-weight: 600;
   color: var(--color-brand);
-  background: white;
+  background: var(--surface);
   transition:
     background 0.15s,
     border-color 0.15s,
@@ -256,19 +232,19 @@
 }
 
 .rm-action[data-primary='true'] {
-  border-color: var(--color-brand);
-  color: white;
-  background: var(--color-brand);
+  border-color: var(--ink);
+  color: var(--canvas);
+  background: var(--ink);
 }
 
 .rm-action[data-primary='true']:hover {
-  background: #1d4fc4;
+  opacity: 0.92;
 }
 
 .rm-action[data-done='true'] {
-  border-color: #a7f3d0;
-  color: #047857;
-  background: #ecfdf5;
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--ok-soft);
 }
 
 .rm-basis {
@@ -287,14 +263,14 @@
 
 .rm-chip {
   flex-shrink: 0;
-  height: 30px;
+  min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--color-line);
   font-size: 13px;
   font-weight: 500;
   color: var(--color-ink-2);
-  background: white;
+  background: var(--surface);
   transition:
     border-color 0.15s,
     color 0.15s;
@@ -318,7 +294,7 @@
   padding: 0 7px 0 18px;
   border-radius: 999px;
   border: 1px solid var(--color-line);
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
   transition:
     border-color 0.15s,
@@ -327,7 +303,7 @@
 
 .rm-form:focus-within {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 4px rgb(36 91 216 / 0.14);
+  box-shadow: 0 0 0 4px var(--lapis-pale);
 }
 
 .rm-form input {
@@ -346,15 +322,13 @@
   height: 36px;
   flex-shrink: 0;
   border-radius: 999px;
-  color: white;
-  background: var(--color-brand);
-  transition:
-    opacity 0.15s,
-    transform 0.15s;
+  color: var(--canvas);
+  background: var(--ink);
+  transition: opacity 0.15s;
 }
 
 .rm-form button:not(:disabled):hover {
-  transform: translateY(-1px);
+  opacity: 0.92;
 }
 
 .rm-form button:disabled {
@@ -375,18 +349,18 @@
 }
 
 .rm-pace[data-status='on_track'] {
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--ink);
+  background: var(--ok-soft);
 }
 
 .rm-pace[data-status='tight'] {
-  color: #b45309;
-  background: #fffbeb;
+  color: var(--sepia);
+  background: var(--warn-soft);
 }
 
 .rm-pace[data-status='behind'] {
-  color: #b91c1c;
-  background: #fef2f2;
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .rm-ring {
@@ -404,7 +378,7 @@
 
 .rm-ring-track {
   fill: none;
-  stroke: #edf2f8;
+  stroke: var(--surface-3);
   stroke-width: 10;
 }
 
@@ -429,14 +403,14 @@
   height: 6px;
   overflow: hidden;
   border-radius: 999px;
-  background: #edf2f8;
+  background: var(--surface-3);
 }
 
 .rm-bar span {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6fb1f0, var(--color-brand));
+  background: var(--lapis);
   transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -454,12 +428,13 @@
 
 .rm-range {
   flex: 1;
+  min-height: 28px;
   accent-color: var(--color-brand);
 }
 
 .rm-seg {
   display: flex;
-  gap: 4px;
+  gap: 8px;
   padding: 3px;
   border-radius: 12px;
   background: var(--color-canvas);
@@ -479,7 +454,7 @@
 
 .rm-seg button[aria-pressed='true'] {
   color: var(--color-brand);
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -489,7 +464,7 @@
   height: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: #edf2f8;
+  background: var(--surface-3);
 }
 
 .rm-budget span {
@@ -501,7 +476,7 @@
 
 /* A step only started this week is striped, so it reads as unfinished at a glance. */
 .rm-budget span[data-partial='true'] {
-  background: repeating-linear-gradient(135deg, var(--color-brand) 0 5px, #6fb1f0 5px 10px);
+  background: repeating-linear-gradient(135deg, var(--lapis) 0 5px, var(--lapis-pale) 5px 10px);
 }
 
 .rm-pick {
@@ -511,13 +486,13 @@
   padding: 10px 12px;
   border-radius: 16px;
   border: 1px solid var(--color-line);
-  background: white;
+  background: var(--surface);
   animation: rm-rise 0.28s ease-out both;
   transition: border-color 0.15s;
 }
 
 .rm-pick:hover {
-  border-color: rgb(36 91 216 / 0.35);
+  border-color: var(--lapis);
 }
 
 .rm-pick-num {
@@ -532,13 +507,13 @@
 .rm-tick {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   border-radius: 999px;
-  border: 2px solid #cbd5e1;
+  border: 2px solid var(--line-strong);
   color: transparent;
-  background: white;
+  background: var(--surface);
   transition:
     border-color 0.15s,
     color 0.15s,
@@ -547,13 +522,13 @@
 
 .rm-tick:hover {
   border-color: var(--color-brand);
-  color: rgb(36 91 216 / 0.45);
+  color: var(--lapis);
 }
 
 .rm-tick[data-done='true'] {
-  border-color: var(--color-brand);
-  color: white;
-  background: var(--color-brand);
+  border-color: var(--ink);
+  color: var(--canvas);
+  background: var(--ink);
 }
 
 .rm-reason {
@@ -595,18 +570,18 @@
 .rm-leftout {
   padding: 12px 14px;
   border-radius: 14px;
-  background: #fff7ed;
+  background: var(--warn-soft);
 }
 
 /* ---------- Plan views and steps ---------- */
 
 .rm-toggle {
   display: flex;
-  gap: 3px;
+  gap: 8px;
   padding: 3px;
   border-radius: 12px;
   border: 1px solid var(--color-line);
-  background: white;
+  background: var(--surface);
 }
 
 .rm-toggle button {
@@ -625,8 +600,8 @@
 }
 
 .rm-toggle button[aria-pressed='true'] {
-  color: white;
-  background: var(--color-brand);
+  color: var(--canvas);
+  background: var(--ink);
 }
 
 .rm-ghost-btn {
@@ -640,7 +615,7 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--color-ink-2);
-  background: white;
+  background: var(--surface);
   transition: border-color 0.15s;
 }
 
@@ -663,6 +638,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 28px;
   font-weight: 500;
   color: var(--color-ink-2);
 }
@@ -680,7 +656,7 @@
   padding: 16px;
   border-radius: 16px;
   border: 1px solid var(--color-line);
-  background: white;
+  background: var(--surface);
   animation: rm-rise 0.22s ease-out both;
 }
 
@@ -708,7 +684,19 @@
 .rm-note:focus {
   outline: none;
   border-color: var(--color-brand);
-  background: white;
+  box-shadow: 0 0 0 3px var(--lapis-pale);
+  background: var(--surface);
+}
+
+/* The shared status menu is 30px. On a roadmap step it meets the control floor. */
+.rm-step .status-select select {
+  height: 44px;
+}
+
+@media (min-width: 640px) {
+  .rm-step .status-select select {
+    height: 32px;
+  }
 }
 
 /* The glow a step gets when the coach or the week plan points at it. */
@@ -719,11 +707,11 @@
 @keyframes rm-flash {
   0%,
   35% {
-    box-shadow: 0 0 0 3px rgb(36 91 216 / 0.45);
+    box-shadow: 0 0 0 3px var(--lapis);
     background-color: var(--color-brand-soft);
   }
   100% {
-    box-shadow: 0 0 0 3px rgb(36 91 216 / 0);
+    box-shadow: 0 0 0 3px var(--line);
   }
 }
 
@@ -775,16 +763,16 @@
   height: 10px;
   border-radius: 999px;
   border: 2px solid var(--color-brand);
-  background: white;
+  background: var(--surface);
 }
 
 .rm-week-row[data-kind='overdue'] .rm-week-label::before {
-  border-color: #dc2626;
-  background: #fee2e2;
+  border-color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .rm-week-row[data-kind='none'] .rm-week-label::before {
-  border-color: #cbd5e1;
+  border-color: var(--line-strong);
 }
 
 .rm-gap {
@@ -800,7 +788,7 @@
   margin-top: 6px;
   overflow: hidden;
   border-radius: 999px;
-  background: #edf2f8;
+  background: var(--surface-3);
 }
 
 .rm-load span {
@@ -811,7 +799,7 @@
 }
 
 .rm-load[data-over='true'] span {
-  background: #ea580c;
+  background: var(--sepia);
 }
 
 .rm-week-steps {
@@ -826,17 +814,17 @@
   padding: 10px 12px;
   border-radius: 14px;
   border: 1px solid var(--color-line);
-  background: white;
+  background: var(--surface);
   scroll-margin: 96px;
   transition: border-color 0.15s;
 }
 
 .rm-tl-step:hover {
-  border-color: rgb(36 91 216 / 0.35);
+  border-color: var(--lapis);
 }
 
 .rm-tl-step[data-next='true'] {
-  border-color: rgb(36 91 216 / 0.4);
+  border-color: var(--lapis);
   background: var(--color-brand-soft);
 }
 
@@ -846,7 +834,7 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
 }
 
@@ -860,13 +848,12 @@
   flex-shrink: 0;
   border-radius: 999px;
   color: var(--color-ink-3);
-  background: #f1f5f9;
+  background: var(--surface-3);
 }
 
 .rm-flame[data-on='true'] {
-  color: white;
-  background: linear-gradient(160deg, #fbbf24, #f97316);
-  box-shadow: 0 4px 12px rgb(249 115 22 / 0.3);
+  color: var(--canvas);
+  background: var(--sepia);
 }
 
 .rm-miles {
@@ -894,20 +881,21 @@
   margin-top: 1px;
   flex-shrink: 0;
   border-radius: 999px;
-  border: 2px solid #dbe3ee;
-  color: white;
-  background: white;
+  border: 2px solid var(--line-strong);
+  color: var(--on-brand);
+  background: var(--surface);
 }
 
 .rm-miles li[data-reached='true'] .rm-mile-dot {
-  border-color: var(--color-brand);
-  background: var(--color-brand);
+  border-color: var(--ink);
+  color: var(--canvas);
+  background: var(--ink);
 }
 
 .rm-miles li[data-next='true'] .rm-mile-dot {
-  border-color: #f59e0b;
-  color: #b45309;
-  background: #fffbeb;
+  border-color: var(--sepia);
+  color: var(--sepia);
+  background: var(--warn-soft);
 }
 
 /* ---------- Toast ---------- */
@@ -930,15 +918,16 @@
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
-  color: white;
-  background: rgb(21 43 67 / 0.92);
+  color: var(--canvas);
+  background: var(--ink);
+  border: 1px solid var(--line-strong);
   box-shadow: var(--shadow-lift);
-  backdrop-filter: blur(10px);
   animation: rm-toast 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .rm-toast[data-milestone='true'] {
-  background: linear-gradient(135deg, #245bd8, #6fb1f0);
+  color: var(--on-brand);
+  background: var(--lapis);
 }
 
 @keyframes rm-toast {
@@ -992,25 +981,21 @@
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .rm-orb,
-  .rm-turn,
-  .rm-a-foot,
-  .rm-pick,
-  .rm-drawer,
+  .rm-coach,
+  .rm-coach *,
   .rm-toast,
   .rm-flash,
+  .rm-turn,
+  .rm-pick,
+  .rm-drawer,
   .rm-typing span,
-  .rm-caret {
-    animation: none;
-  }
-
+  .rm-caret,
   .rm-ring-fill,
   .rm-bar span,
   .rm-budget span,
-  .rm-progress-fill,
-  .rm-starter,
-  .rm-form button {
-    transition: none;
+  .rm-progress-fill {
+    animation: none !important;
+    transition: none !important;
   }
 
   .rm-starter:hover,
@@ -1018,9 +1003,9 @@
     transform: none;
   }
 
-  /* Without the glow animation, a revealed step still gets a steady outline for a moment. */
+  /* Without the glow, a revealed step still gets a steady outline. */
   .rm-flash {
-    box-shadow: 0 0 0 3px rgb(36 91 216 / 0.45);
+    box-shadow: 0 0 0 3px var(--lapis);
   }
 }
 
@@ -1031,7 +1016,7 @@
 }
 
 .rm-fields button {
-  height: 30px;
+  min-height: 32px;
   font-size: 13px;
 }
 
@@ -1042,172 +1027,27 @@
   background: var(--color-brand);
 }
 
-/* ---------- Dark theme ---------- */
+/* Phone controls are at least 44 px. The rules above stay at least 28 px on a wide screen. */
+@media (max-width: 639px) {
+  .rm-fields button,
+  .rm-action,
+  .rm-chip,
+  .rm-toggle button,
+  .rm-ghost-btn,
+  .rm-seg button,
+  .rm-why-toggle,
+  .rm-starter,
+  .rm-icon-btn,
+  .rm-form button,
+  .rm-tick,
+  .rm-range {
+    min-height: 44px;
+  }
 
-:root[data-theme='dark'] .rm-coach {
-  background:
-    radial-gradient(420px 220px at 100% 0%, rgb(110 155 255 / 0.1), transparent 70%) padding-box,
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    linear-gradient(135deg, rgb(110 155 255 / 0.45), var(--color-line) 45%) border-box;
-  box-shadow: var(--shadow-card);
-}
-:root[data-theme='dark'] .rm-orb {
-  box-shadow:
-    0 0 0 4px rgb(110 155 255 / 0.12),
-    0 6px 16px rgb(0 0 0 / 0.5);
-}
-:root[data-theme='dark'] .rm-q {
-  box-shadow: none;
-}
-:root[data-theme='dark'] .rm-a {
-  border-color: var(--color-line);
-  background: var(--surface-2);
-}
-:root[data-theme='dark']
-  :is(
-    .rm-starter,
-    .rm-action,
-    .rm-chip,
-    .rm-form,
-    .rm-pick,
-    .rm-tick,
-    .rm-toggle,
-    .rm-ghost-btn,
-    .rm-tl-step
-  ) {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] :is(.rm-starter, .rm-pick, .rm-tl-step):hover {
-  background: var(--surface-3);
-  border-color: var(--line-strong);
-  box-shadow: none;
-}
-:root[data-theme='dark'] .rm-tl-step[data-next='true'] {
-  border-color: rgb(110 155 255 / 0.45);
-  background: var(--color-brand-soft);
-}
-:root[data-theme='dark'] .rm-drawer {
-  background: var(--surface);
-  border-color: var(--color-line);
-}
-:root[data-theme='dark'] .rm-note:focus {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] :is(.rm-action, .rm-pick-num, .rm-why-toggle[aria-expanded='true']) {
-  color: var(--brand-text);
-}
-:root[data-theme='dark']
-  :is(.rm-chip:hover:not(:disabled), .rm-icon-btn:hover, .rm-ghost-btn:hover) {
-  color: var(--brand-text);
-}
-:root[data-theme='dark'] .rm-action[data-primary='true'] {
-  color: #fff;
-  background: var(--color-brand);
-}
-:root[data-theme='dark'] .rm-action[data-primary='true']:hover {
-  background: #5387f6;
-}
-:root[data-theme='dark'] .rm-action[data-done='true'] {
-  border-color: rgb(110 231 183 / 0.3);
-  color: var(--ok);
-  background: var(--ok-soft);
-}
-:root[data-theme='dark'] .rm-form {
-  box-shadow: none;
-}
-:root[data-theme='dark'] .rm-form:focus-within {
-  box-shadow: 0 0 0 4px rgb(110 155 255 / 0.16);
-}
-:root[data-theme='dark'] .rm-pace[data-status='on_track'] {
-  color: var(--ok);
-  background: var(--ok-soft);
-}
-:root[data-theme='dark'] .rm-pace[data-status='tight'] {
-  color: var(--warn);
-  background: var(--warn-soft);
-}
-:root[data-theme='dark'] .rm-pace[data-status='behind'] {
-  color: var(--danger);
-  background: var(--danger-soft);
-}
-:root[data-theme='dark'] .rm-ring-track {
-  stroke: var(--surface-3);
-}
-:root[data-theme='dark'] :is(.rm-bar, .rm-budget, .rm-load) {
-  background: var(--surface-3);
-}
-:root[data-theme='dark'] .rm-bar span {
-  background: var(--glow);
-}
-:root[data-theme='dark'] .rm-budget span[data-partial='true'] {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--color-brand) 0 5px,
-    rgb(110 155 255 / 0.45) 5px 10px
-  );
-}
-:root[data-theme='dark'] .rm-load[data-over='true'] span {
-  background: var(--warn);
-}
-:root[data-theme='dark'] .rm-seg button[aria-pressed='true'] {
-  color: var(--color-ink);
-  background: var(--surface-3);
-  box-shadow: 0 0 0 1px var(--color-line);
-}
-:root[data-theme='dark'] .rm-toggle button[aria-pressed='true'] {
-  color: #0a0b0f;
-  background: var(--color-ink);
-}
-:root[data-theme='dark'] .rm-tick {
-  border-color: var(--line-strong);
-}
-:root[data-theme='dark'] .rm-tick:hover {
-  color: rgb(110 155 255 / 0.55);
-  border-color: var(--color-brand);
-}
-:root[data-theme='dark'] .rm-tick[data-done='true'] {
-  border-color: var(--color-brand);
-  background: var(--color-brand);
-}
-:root[data-theme='dark'] .rm-leftout {
-  background: var(--warn-soft);
-}
-:root[data-theme='dark'] .rm-week-label::before {
-  background: var(--color-canvas);
-}
-:root[data-theme='dark'] .rm-week-row[data-kind='overdue'] .rm-week-label::before {
-  border-color: var(--danger);
-  background: var(--danger-soft);
-}
-:root[data-theme='dark'] .rm-week-row[data-kind='none'] .rm-week-label::before {
-  border-color: var(--line-strong);
-}
-:root[data-theme='dark'] .rm-flame {
-  background: var(--surface-3);
-}
-:root[data-theme='dark'] .rm-flame[data-on='true'] {
-  box-shadow: 0 4px 14px rgb(249 115 22 / 0.25);
-}
-:root[data-theme='dark'] .rm-mile-dot {
-  border-color: var(--line-strong);
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .rm-miles li[data-reached='true'] .rm-mile-dot {
-  color: #fff;
-  border-color: var(--color-brand);
-  background: var(--color-brand);
-}
-:root[data-theme='dark'] .rm-miles li[data-next='true'] .rm-mile-dot {
-  border-color: var(--warn);
-  color: var(--warn);
-  background: var(--warn-soft);
-}
-:root[data-theme='dark'] .rm-toast {
-  color: var(--color-ink);
-  background: var(--surface-glass);
-  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-lift);
-}
-:root[data-theme='dark'] .rm-toast[data-milestone='true'] {
-  color: #fff;
-  background: linear-gradient(135deg, var(--color-brand), #6d5df5);
+  .rm-tick,
+  .rm-icon-btn,
+  .rm-form button {
+    width: 44px;
+    height: 44px;
+  }
 }

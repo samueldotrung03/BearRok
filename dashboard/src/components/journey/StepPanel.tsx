@@ -207,7 +207,7 @@ export function StepPanel({
 
       <div className="rm3-actions">
         {journey.open && onPick && !step.done && (
-          <button type="button" className={picked.includes(step.id) ? 'rm3-quiet' : 'rm3-primary'} onClick={() => onPick(step.id)}>
+          <button type="button" className={picked.includes(step.id) || picked.length > 0 ? 'rm3-quiet' : 'rm3-primary'} onClick={() => onPick(step.id)}>
             {picked.includes(step.id) ? 'On my path. Take it off' : 'Add to my path'}
           </button>
         )}

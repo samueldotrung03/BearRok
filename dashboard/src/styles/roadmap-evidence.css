@@ -8,12 +8,12 @@
   border-radius: 999px;
   font-size: 13px;
   color: var(--color-ink-2);
-  background: #f1f5f9;
+  background: var(--surface-3);
 }
 
 .path-chip[data-strong='true'] {
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--ink);
+  background: var(--ok-soft);
 }
 
 /* One person's history as a short vertical line of stops. */
@@ -47,6 +47,6 @@
   top: 15px;
   width: 1px;
   height: calc(100% + 1px);
-  background: rgb(36 91 216 / 0.3);
+  background: var(--line-strong);
 }
 

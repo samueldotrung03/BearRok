@@ -1,41 +1,25 @@
 /* The roadmap journey: a tilted ground with a winding road, markers standing on it, and a card
-   beside it for the step in focus. Colors come from the theme tokens, with a few of its own for
-   the sky and the road, set per theme below. */
+   beside it for the step in focus. The scene is the page's one illustrated moment, painted from
+   the canvas, lapis and sepia tokens so light and dark follow the theme. */
 
 .rm3 {
   --rm3-tilt: 56deg;
-  --rm3-sky-a: #bcd9fb;
-  --rm3-sky-b: #e8f2fe;
-  --rm3-ground-a: #eaf2fd;
-  --rm3-ground-b: #cfe0f6;
-  --rm3-grid: rgb(36 91 216 / 0.13);
-  --rm3-road: #ffffff;
-  --rm3-road-edge: rgb(36 91 216 / 0.34);
-  --rm3-dash: rgb(36 91 216 / 0.4);
-  --rm3-orb: #ffffff;
-  --rm3-orb-ink: #46617d;
-  --rm3-label: rgb(255 255 255 / 0.94);
-  --rm3-paint: rgb(36 91 216 / 0.34);
-  --rm3-done: #10b981;
-  --rm3-accent: #245bd8;
-  --rm3-next: color-mix(in srgb, var(--rm3-accent) 88%, #0b1b3f);
+  --rm3-sky-a: var(--canvas);
+  --rm3-sky-b: var(--surface-2);
+  --rm3-ground-a: var(--surface);
+  --rm3-ground-b: var(--surface-3);
+  --rm3-grid: var(--line);
+  --rm3-road: var(--surface);
+  --rm3-road-edge: var(--sepia);
+  --rm3-dash: var(--sepia);
+  --rm3-orb: var(--surface);
+  --rm3-orb-ink: var(--ink-2);
+  --rm3-label: var(--surface);
+  --rm3-paint: var(--sepia);
+  --rm3-done: var(--ink);
+  --rm3-accent: var(--lapis);
+  --rm3-next: var(--lapis);
   padding-bottom: 40px;
-}
-:root[data-theme='dark'] .rm3 {
-  --rm3-sky-a: #0b1026;
-  --rm3-sky-b: #0a0b0f;
-  --rm3-ground-a: #10131c;
-  --rm3-ground-b: #0a0c12;
-  --rm3-grid: rgb(140 170 255 / 0.1);
-  --rm3-road: #1c2030;
-  --rm3-road-edge: rgb(140 170 255 / 0.22);
-  --rm3-dash: rgb(255 255 255 / 0.22);
-  --rm3-orb: #1b1f2b;
-  --rm3-orb-ink: #b4bbc9;
-  --rm3-label: rgb(22 25 34 / 0.94);
-  --rm3-paint: rgb(160 185 255 / 0.2);
-  --rm3-done: #34d399;
-  --rm3-next: color-mix(in srgb, var(--rm3-accent) 62%, #fff);
 }
 
 /* ---------- Top bar ---------- */
@@ -48,94 +32,6 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
-}
-.rm3-modes {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--surface-glass);
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-.rm3-modes button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 15px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--color-ink-2);
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.rm3-modes button svg {
-  width: 16px;
-  height: 16px;
-}
-.rm3-modes button[aria-selected='true'] {
-  background: var(--color-ink);
-  color: var(--color-canvas);
-}
-.rm3-modes button:disabled {
-  opacity: 0.45;
-}
-
-.rm3-pick {
-  position: relative;
-  flex: 1 1 260px;
-  min-width: 0;
-  max-width: 420px;
-}
-.rm3-pick-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 48px;
-  padding: 0 12px 0 14px;
-  border-radius: 14px;
-  background: var(--surface-glass);
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  text-align: left;
-}
-.rm3-pick-button > svg {
-  flex-shrink: 0;
-  width: 17px;
-  height: 17px;
-  color: var(--brand-text);
-}
-.rm3-pick-button > svg:last-child {
-  color: var(--color-ink-3);
-  transition: transform 0.2s;
-}
-.rm3-pick-button[aria-expanded='true'] > svg:last-child {
-  transform: rotate(180deg);
-}
-.rm3-pick-button span {
-  flex: 1;
-  min-width: 0;
-  font-size: 14.5px;
-  font-weight: 650;
-  line-height: 1.2;
-  color: var(--color-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rm3-pick-button small {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--color-ink-3);
 }
 .rm3-menu {
   position: absolute;
@@ -169,6 +65,7 @@
 .rm3-menu button {
   display: block;
   width: 100%;
+  min-height: 44px;
   padding: 9px 10px;
   border-radius: 10px;
   text-align: left;
@@ -206,13 +103,11 @@
   background: var(--surface-glass);
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 .rm3-progress strong {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 26px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1;
   color: var(--color-ink);
 }
@@ -246,9 +141,6 @@
   box-shadow: var(--shadow-lift);
   isolation: isolate;
 }
-:root:not([data-theme='dark']) .rm3-stage {
-  border-color: #fff;
-}
 
 .rm3-scene {
   position: relative;
@@ -259,7 +151,6 @@
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
-  outline: none;
 }
 .rm3-scene:active {
   cursor: grabbing;
@@ -270,22 +161,7 @@
 .rm3-sky {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(60% 46% at 30% 0%, rgb(124 108 255 / 0.22), transparent 70%),
-    radial-gradient(50% 40% at 78% 4%, rgb(74 168 255 / 0.26), transparent 70%),
-    linear-gradient(180deg, var(--rm3-sky-a) 0%, var(--rm3-sky-b) 46%, var(--rm3-ground-a) 100%);
-}
-:root[data-theme='dark'] .rm3-sky {
-  background:
-    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.7), transparent),
-    radial-gradient(1px 1px at 28% 9%, rgb(255 255 255 / 0.5), transparent),
-    radial-gradient(1.5px 1.5px at 44% 22%, rgb(255 255 255 / 0.6), transparent),
-    radial-gradient(1px 1px at 61% 7%, rgb(255 255 255 / 0.55), transparent),
-    radial-gradient(1px 1px at 73% 26%, rgb(255 255 255 / 0.4), transparent),
-    radial-gradient(1.5px 1.5px at 88% 13%, rgb(255 255 255 / 0.6), transparent),
-    radial-gradient(60% 46% at 28% 0%, rgb(124 108 255 / 0.3), transparent 70%),
-    radial-gradient(50% 40% at 80% 4%, rgb(255 110 90 / 0.16), transparent 70%),
-    linear-gradient(180deg, var(--rm3-sky-a) 0%, var(--rm3-sky-b) 50%, var(--rm3-ground-a) 100%);
+  background: linear-gradient(180deg, var(--rm3-sky-a) 0%, var(--rm3-sky-b) 46%, var(--rm3-ground-a) 100%);
 }
 
 /* The whole ground leans a little toward the pointer. */
@@ -341,7 +217,6 @@
 .rm3-road-walked {
   stroke: url(#rm3-walked);
   stroke-width: 22;
-  filter: drop-shadow(0 0 14px rgb(74 168 255 / 0.75));
   transition: stroke-dasharray 0.9s cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
@@ -349,7 +224,8 @@
 .rm3-phase {
   position: absolute;
   width: 300px;
-  font-family: var(--font-display);
+  font-family: var(--font-note);
+  font-style: italic;
   font-size: 50px;
   line-height: 0.95;
   color: var(--rm3-paint);
@@ -387,7 +263,7 @@
 }
 .rm3-disc.is-done {
   border-color: var(--rm3-done);
-  background: radial-gradient(circle, color-mix(in srgb, var(--rm3-done) 30%, transparent) 0 40%, transparent 70%);
+  background: radial-gradient(circle, var(--surface-3) 0 40%, transparent 70%);
 }
 .rm3-disc.is-next,
 .rm3-disc.is-goal {
@@ -403,7 +279,7 @@
   animation: rm3-ring 2.2s ease-out infinite;
 }
 .rm3-disc.is-focus {
-  box-shadow: 0 0 0 10px color-mix(in srgb, var(--rm3-next) 22%, transparent);
+  box-shadow: 0 0 0 10px var(--lapis-pale);
 }
 @keyframes rm3-ring {
   from {
@@ -448,20 +324,11 @@
   background: var(--rm3-orb);
   color: var(--rm3-orb-ink);
   border: 3px solid var(--rm3-road-edge);
-  box-shadow:
-    inset 0 -8px 14px rgb(0 0 0 / 0.08),
-    inset 0 6px 10px rgb(255 255 255 / 0.5),
-    0 18px 30px -10px rgb(15 35 80 / 0.45);
+  box-shadow: var(--shadow-lift);
   transition:
     transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
     border-color 0.3s,
     background 0.3s;
-}
-:root[data-theme='dark'] .rm3-orb {
-  box-shadow:
-    inset 0 -8px 14px rgb(0 0 0 / 0.4),
-    inset 0 5px 10px rgb(255 255 255 / 0.08),
-    0 18px 30px -10px rgb(0 0 0 / 0.8);
 }
 .rm3-orb svg {
   width: 32px;
@@ -472,8 +339,8 @@
 }
 .rm3-pin.is-done .rm3-orb {
   background: var(--rm3-done);
-  border-color: color-mix(in srgb, var(--rm3-done) 60%, #fff);
-  color: #fff;
+  border-color: var(--ink);
+  color: var(--canvas);
 }
 .rm3-pin.is-next .rm3-orb {
   border-color: var(--rm3-next);
@@ -483,12 +350,10 @@
 .rm3-pin.is-goal .rm3-orb {
   width: 104px;
   height: 104px;
-  background: linear-gradient(135deg, var(--rm3-accent), #4aa8ff 55%, #37d6a0);
-  border-color: rgb(255 255 255 / 0.7);
-  color: #fff;
-  box-shadow:
-    0 0 60px rgb(74 168 255 / 0.7),
-    0 18px 30px -10px rgb(15 35 80 / 0.5);
+  background: var(--lapis);
+  border-color: var(--lapis);
+  color: var(--on-brand);
+  box-shadow: var(--shadow-lift);
 }
 .rm3-pin.is-goal .rm3-orb svg {
   width: 44px;
@@ -502,7 +367,7 @@
   border-color: var(--rm3-next);
 }
 .rm3-pin.is-focus.is-done .rm3-orb {
-  border-color: #fff;
+  border-color: var(--surface);
 }
 @keyframes rm3-bob {
   50% {
@@ -539,7 +404,7 @@
   border-radius: 14px;
   background: var(--rm3-label);
   border: 1px solid var(--color-line);
-  box-shadow: 0 14px 28px -14px rgb(15 35 80 / 0.5);
+  box-shadow: var(--shadow-card);
   font-size: 17px;
   font-weight: 650;
   line-height: 1.25;
@@ -583,7 +448,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 24%;
-  background: linear-gradient(180deg, var(--rm3-sky-a) 0%, color-mix(in srgb, var(--rm3-sky-a) 55%, transparent) 40%, transparent 100%);
+  background: linear-gradient(180deg, var(--rm3-sky-a) 0%, transparent 100%);
   pointer-events: none;
 }
 .rm3-hint {
@@ -647,8 +512,6 @@
   background: var(--surface-glass);
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-lift);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
   scrollbar-width: thin;
   animation: rm3-card 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -721,8 +584,9 @@
   color: var(--color-ink-3);
 }
 .rm3-title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 30px;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.01em;
   color: var(--color-ink);
@@ -798,7 +662,7 @@
   color: var(--color-ink-2);
 }
 .rm3-skills li.is-core {
-  border-color: color-mix(in srgb, var(--color-brand) 55%, transparent);
+  border-color: var(--lapis);
   color: var(--color-ink);
 }
 .rm3-skills li.is-have {
@@ -814,12 +678,13 @@
 .rm3-links {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 .rm3-links a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 28px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--brand-text);
@@ -844,7 +709,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 42px;
+  min-height: 44px;
   padding: 0 16px;
   border-radius: 12px;
   font-size: 14px;
@@ -856,11 +721,10 @@
 }
 .rm3-primary {
   flex: 1;
-  background: var(--color-ink);
-  color: var(--color-canvas);
+  background: var(--lapis);
+  color: var(--on-brand);
 }
 .rm3-primary:hover {
-  transform: translateY(-1px);
   opacity: 0.92;
 }
 .rm3-quiet {
@@ -918,12 +782,12 @@
 }
 .rm3-rail-phase div {
   display: flex;
-  gap: 5px;
+  gap: 8px;
 }
 .rm3-rail-phase button {
   flex: 1;
-  min-width: 14px;
-  height: 10px;
+  min-width: 28px;
+  height: 28px;
   border-radius: 6px;
   background: var(--surface-3);
   transition:
@@ -931,13 +795,13 @@
     background 0.3s;
 }
 .rm3-rail-phase button:hover {
-  transform: scaleY(1.5);
+  background: var(--line);
 }
 .rm3-rail-phase button.is-done {
   background: var(--rm3-done);
 }
 .rm3-rail-phase button.is-next {
-  background: var(--rm3-next);
+  background: var(--sepia);
 }
 .rm3-rail-phase button.is-focus {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--color-ink);
@@ -999,6 +863,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 28px;
   font-size: 13px;
   font-weight: 600;
   color: var(--brand-text);
@@ -1062,7 +927,7 @@
     box-shadow 0.2s;
 }
 .rm3-dests button:hover {
-  transform: translateY(-1px);
+  border-color: var(--line-strong);
 }
 .rm3-dests button > svg {
   flex-shrink: 0;
@@ -1094,12 +959,12 @@
 .rm3-dests button[aria-selected='true'] {
   border-color: var(--rm3-next);
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--rm3-next) 18%, transparent),
+    0 0 0 3px var(--lapis-pale),
     var(--shadow-card);
 }
 .rm3-dests button[aria-selected='true'] > svg {
-  background: var(--rm3-next);
-  color: #fff;
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 /* ---------- The writer's work, shown as it happens ---------- */
@@ -1133,7 +998,7 @@
   height: 22px;
   border-radius: 50%;
   background: var(--rm3-done);
-  color: #fff;
+  color: var(--on-brand);
 }
 .rm3-think i svg {
   width: 12px;
@@ -1149,7 +1014,7 @@
 }
 .rm3-think small {
   display: block;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1224,28 +1089,6 @@
   margin-left: auto;
 }
 
-/* The sky carries the roadmap's own color, drifting slowly. */
-.rm3-sky::after {
-  content: '';
-  position: absolute;
-  inset: -20% -10% 40%;
-  background:
-    radial-gradient(40% 60% at 30% 40%, color-mix(in srgb, var(--rm3-accent) 34%, transparent), transparent 70%),
-    radial-gradient(34% 50% at 72% 30%, color-mix(in srgb, var(--rm3-accent) 18%, #37d6a0 12%), transparent 70%);
-  filter: blur(20px);
-  opacity: 0.8;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .rm3-sky::after {
-    animation: rm3-drift 16s ease-in-out infinite alternate;
-  }
-}
-@keyframes rm3-drift {
-  to {
-    transform: translate3d(8%, 6%, 0) scale(1.15);
-  }
-}
-
 .rm3-phase-line b {
   color: var(--rm3-next);
 }
@@ -1260,7 +1103,7 @@
   grid-template-columns: minmax(0, 1fr) min(380px, 42%);
   min-height: 520px;
   background:
-    radial-gradient(50% 60% at 12% 0%, color-mix(in srgb, var(--rm3-accent) 14%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 12% 0%, var(--lapis-pale), transparent 70%),
     var(--surface);
 }
 .rm3-stage.is-over .rm3-panel {
@@ -1284,18 +1127,19 @@
 .rm3-over header {
   padding-bottom: 12px;
   margin-bottom: 4px;
-  border-bottom: 2px solid color-mix(in srgb, var(--rm3-next) calc(30% + var(--p) * 22%), var(--surface-3));
+  border-bottom: 2px solid var(--line);
 }
 .rm3-over header span {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-3);
 }
 .rm3-over h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 24px;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--color-ink);
 }
@@ -1330,7 +1174,7 @@
 }
 .rm3-over ul button:hover,
 .rm3-over ul button.is-focus {
-  background: color-mix(in srgb, var(--rm3-next) 9%, transparent);
+  background: var(--lapis-pale);
 }
 .rm3-over ul i {
   grid-row: span 2;
@@ -1348,7 +1192,7 @@
   width: 9px;
   height: 9px;
   stroke-width: 4;
-  color: #fff;
+  color: var(--on-brand);
 }
 .rm3-over ul .is-done i {
   background: var(--rm3-done);
@@ -1356,10 +1200,9 @@
 }
 .rm3-over ul .is-next i {
   border-color: var(--rm3-next);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rm3-next) 22%, transparent);
+  box-shadow: 0 0 0 4px var(--lapis-pale);
 }
 .rm3-over ul .is-focus i {
-  transform: scale(1.25);
   border-color: var(--rm3-next);
 }
 .rm3-over ul span {
@@ -1384,9 +1227,10 @@
   margin-top: 22px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: linear-gradient(120deg, var(--rm3-accent), #4aa8ff 60%, #37d6a0);
-  background-size: 180% 100%;
-  color: #fff;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
   text-align: left;
   font-size: 15px;
   font-weight: 650;
@@ -1397,14 +1241,15 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: var(--ink-3);
 }
 .rm3-over-goal svg {
   width: 20px;
   height: 20px;
 }
 .rm3-over-goal.is-focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rm3-next) 35%, transparent);
+  border-color: var(--lapis);
+  box-shadow: 0 0 0 3px var(--lapis-pale);
 }
 @media (prefers-reduced-motion: no-preference) {
   .rm3-over-phases > li {
@@ -1412,20 +1257,13 @@
     animation-delay: calc(var(--p) * 110ms);
   }
   .rm3-over-goal {
-    animation:
-      rm3-rise 0.55s 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both,
-      rm3-sheen 7s ease-in-out infinite alternate;
+    animation: rm3-rise 0.55s 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
 @keyframes rm3-rise {
   from {
     opacity: 0;
     transform: translateY(14px);
-  }
-}
-@keyframes rm3-sheen {
-  to {
-    background-position: 100% 0;
   }
 }
 
@@ -1444,6 +1282,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 28px;
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px dashed var(--line-strong);
@@ -1500,9 +1339,9 @@
   gap: 14px;
 }
 .rm3-fit strong {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 44px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1;
   color: var(--rm3-next);
 }
@@ -1510,18 +1349,6 @@
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--color-ink-2);
-}
-.rm3-card .rm3-pick {
-  max-width: none;
-  margin-top: 14px;
-}
-.rm3-card .rm3-pick-button {
-  box-shadow: none;
-  background: var(--surface-2);
-}
-.rm3-card .rm3-menu {
-  top: auto;
-  bottom: calc(100% + 8px);
 }
 .rm3-stories {
   display: flex;
@@ -1579,7 +1406,7 @@
 }
 .rm3-dest-group > p {
   margin: 0 0 5px 4px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1655,7 +1482,7 @@
 }
 .rm3-writer.is-ready i {
   background: var(--rm3-done);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rm3-done) 22%, transparent);
+  box-shadow: 0 0 0 4px var(--surface-3);
 }
 .rm3-writer.is-writing i {
   background: var(--rm3-next);
@@ -1674,6 +1501,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 28px;
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--color-line);
@@ -1691,6 +1519,9 @@
   font-size: 12.5px;
 }
 .rm3-sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   color: var(--brand-text);
 }
 .rm3-sources a:hover {
@@ -1772,7 +1603,7 @@
   padding: 26px 24px 30px;
   border-radius: 27px 0 0 27px;
   background:
-    radial-gradient(70% 300px at 20% 0, color-mix(in srgb, var(--rm3-accent) 16%, transparent), transparent 75%),
+    radial-gradient(70% 300px at 20% 0, var(--lapis-pale), transparent 75%),
     radial-gradient(circle at 1px 1px, var(--rm3-grid) 1.2px, transparent 0) 0 0 / 26px 26px;
 }
 .rm3-board-top {
@@ -1794,10 +1625,10 @@
   max-width: 100%;
   padding: 12px 20px 12px 14px;
   border-radius: 999px;
-  background: linear-gradient(120deg, var(--rm3-accent), #4aa8ff 60%, #37d6a0);
-  background-size: 200% 100%;
-  box-shadow: 0 10px 34px -10px color-mix(in srgb, var(--rm3-accent) 70%, transparent);
-  color: #fff;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
   text-align: left;
   font-size: 15px;
   font-weight: 700;
@@ -1810,13 +1641,13 @@
 }
 .rm3-board-goal small {
   display: block;
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: var(--ink-3);
 }
 .rm3-board-goal.is-focus {
-  outline: 3px solid color-mix(in srgb, var(--rm3-next) 40%, transparent);
+  outline: 3px solid var(--line-strong);
   outline-offset: 3px;
 }
 
@@ -1833,7 +1664,7 @@
 }
 .rm3-mixes > div {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   margin-top: 8px;
   padding-bottom: 4px;
   overflow-x: auto;
@@ -1866,12 +1697,13 @@
   font-size: 11px;
 }
 .rm3-mixes button[aria-pressed='true'] {
-  background: var(--rm3-next);
+  background: var(--ink);
   border-color: transparent;
-  color: #fff;
+  color: var(--canvas);
 }
 .rm3-mixes button[aria-pressed='true'] b {
-  background: rgb(255 255 255 / 0.25);
+  background: var(--surface);
+  color: var(--ink);
 }
 .rm3-mix-note {
   margin-top: 8px;
@@ -1887,17 +1719,15 @@
   padding: 12px 14px;
   border-radius: 18px;
   background: var(--surface-glass);
-  border: 1.5px dashed color-mix(in srgb, var(--rm3-next) 55%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  border: 1.5px dashed var(--sepia);
 }
 .rm3-mine strong span {
   margin-left: 4px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--rm3-next);
+  background: var(--surface-3);
   letter-spacing: 0;
-  color: #fff;
+  color: var(--ink);
 }
 .rm3-mine p {
   margin-top: 6px;
@@ -1916,8 +1746,8 @@
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--rm3-next) 14%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--rm3-next) 40%, transparent);
+  background: var(--lapis-pale);
+  border: 1px solid var(--line-strong);
   animation: rm3-grow 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .rm3-mine li.is-done {
@@ -1956,7 +1786,7 @@
   margin-bottom: 16px;
   padding: 14px 12px 12px;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  background: var(--surface);
   border: 1px solid var(--color-line);
 }
 .rm3-clusters section:has(li:nth-child(9)) {
@@ -1971,8 +1801,9 @@
   align-items: center;
   gap: 8px;
   margin: 0 4px 10px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 21px;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--color-ink);
 }
@@ -2010,7 +1841,6 @@
     box-shadow 0.2s;
 }
 .rm3-clusters li:hover {
-  transform: translateY(-1px);
   border-color: var(--line-strong);
 }
 .rm3-opt {
@@ -2065,7 +1895,6 @@
     background 0.2s;
 }
 .rm3-add:hover {
-  transform: scale(1.15) rotate(90deg);
   border-color: var(--rm3-next);
   color: var(--rm3-next);
 }
@@ -2075,21 +1904,21 @@
   stroke-width: 2.6;
 }
 .rm3-add[aria-pressed='true'] {
-  background: var(--rm3-next);
+  background: var(--ink);
   border: 0;
-  color: #fff;
+  color: var(--canvas);
   transform: none;
 }
 .rm3-clusters li.is-on {
-  border-color: color-mix(in srgb, var(--rm3-next) 60%, transparent);
-  background: color-mix(in srgb, var(--rm3-next) 9%, var(--surface));
+  border-color: var(--lapis);
+  background: var(--lapis-pale);
 }
 .rm3-clusters li.is-done .rm3-opt i {
   background: var(--rm3-done);
-  color: #fff;
+  color: var(--on-brand);
 }
 .rm3-clusters li.is-focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rm3-next) 24%, transparent);
+  box-shadow: 0 0 0 3px var(--lapis-pale);
   border-color: var(--rm3-next);
 }
 .rm3-clusters li.is-dim {
@@ -2097,11 +1926,11 @@
 }
 .rm3-clusters li.is-lit {
   border-color: var(--rm3-next);
-  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--rm3-next) 70%, transparent);
+  box-shadow: 0 0 18px -4px var(--lapis-pale);
 }
 .rm3-clusters li.is-lit .rm3-opt i {
   background: var(--rm3-next);
-  color: #fff;
+  color: var(--on-brand);
 }
 .rm3-board-empty {
   margin-top: 20px;
@@ -2115,9 +1944,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rm3-board-goal {
-    animation: rm3-sheen 8s ease-in-out infinite alternate;
-  }
   .rm3-clusters section {
     animation: rm3-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: calc(var(--p) * 80ms);
@@ -2151,7 +1977,6 @@
     border-color 0.2s;
 }
 .rm3-related button:hover {
-  transform: translateY(-2px);
   border-color: var(--rm3-next);
 }
 .rm3-related strong {
@@ -2281,7 +2106,7 @@
   background: var(--surface-3);
 }
 .rm3-dests .rm3-apps-menu [role='option'][aria-selected='true'] {
-  background: color-mix(in srgb, var(--rm3-next) 12%, transparent);
+  background: var(--lapis-pale);
 }
 .rm3-dests .rm3-apps-menu [role='option'] span {
   display: block;
@@ -2304,7 +2129,7 @@
   max-width: none;
   height: 52px;
   border-color: var(--rm3-next);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rm3-next) 18%, transparent);
+  box-shadow: 0 0 0 3px var(--lapis-pale);
   background: var(--surface);
 }
 .rm3-apps-menu {
@@ -2333,12 +2158,12 @@
   height: 32px;
   margin-right: 10px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.2);
-  color: #fff;
+  background: var(--surface-3);
+  color: var(--ink);
   transition: background 0.15s;
 }
 .rm3-board-edit:hover {
-  background: rgb(255 255 255 / 0.36);
+  background: var(--surface-2);
 }
 .rm3-board-edit svg {
   width: 14px;
@@ -2357,14 +2182,17 @@
 .rm3-board-goal input {
   width: 100%;
   background: none;
-  border-bottom: 1.5px solid rgb(255 255 255 / 0.6);
+  border-bottom: 1.5px solid var(--line-strong);
   outline: none;
   font-size: 15px;
   font-weight: 700;
-  color: #fff;
+  color: var(--ink);
 }
 .rm3-board-goal input::placeholder {
-  color: rgb(255 255 255 / 0.65);
+  color: var(--ink-3);
+}
+.rm3-board-goal input:focus {
+  border-bottom-color: var(--lapis);
 }
 
 /* Options arrive one after another, which is also how a freshly written roadmap shows itself. */
@@ -2399,9 +2227,9 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--rm3-next);
+  background: var(--ink);
   font-size: 12px;
-  color: #fff;
+  color: var(--canvas);
 }
 .rm3-process strong {
   font-size: 14px;
@@ -2434,15 +2262,15 @@
   height: 34px;
   padding: 0 14px;
   border-radius: 999px;
-  background: linear-gradient(120deg, var(--rm3-accent), var(--rm3-next));
-  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--rm3-next) 80%, transparent);
+  background: var(--lapis);
+  box-shadow: var(--shadow-card);
   font-size: 13px;
   font-weight: 700;
-  color: #fff;
+  color: var(--on-brand);
   transition: transform 0.2s;
 }
 .rm3-build:hover {
-  transform: translateY(-1px) scale(1.03);
+  opacity: 0.92;
 }
 .rm3-build svg {
   width: 14px;
@@ -2456,8 +2284,8 @@
   margin-bottom: 12px;
   padding: 10px 14px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--rm3-next) 10%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--rm3-next) 35%, transparent);
+  background: var(--lapis-pale);
+  border: 1px solid var(--line);
   font-size: 13.5px;
   color: var(--color-ink-2);
 }
@@ -2532,7 +2360,7 @@
 .rm3-todo [aria-checked='true'] i {
   background: var(--rm3-done);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-brand);
 }
 .rm3-todo [aria-checked='true'] span {
   color: var(--color-ink-3);
@@ -2562,8 +2390,9 @@
   justify-content: space-between;
   gap: 8px;
   margin: 0 0 8px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 19px;
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
   color: var(--color-ink);
@@ -2587,8 +2416,8 @@
   width: 100%;
   padding: 9px 12px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--rm3-next) 12%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--rm3-next) 40%, transparent);
+  background: var(--lapis-pale);
+  border: 1px solid var(--line-strong);
   text-align: left;
   font-size: 13.5px;
   font-weight: 650;
@@ -2596,7 +2425,7 @@
 }
 .rm3-more-next small {
   display: block;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2605,7 +2434,7 @@
 .rm3-more ul {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .rm3-more li {
   display: flex;
@@ -2680,14 +2509,14 @@
   font-size: 13px;
   font-weight: 650;
   line-height: 36px;
-  color: white;
-  background: var(--color-brand);
+  color: var(--canvas);
+  background: var(--ink);
 }
 
 .rm3-noapps-go + .rm3-noapps-go {
-  color: var(--color-ink);
-  background: white;
-  border: 1px solid var(--color-line);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 /* Chips in the My path tray: a long title ends in an ellipsis, and a full tray scrolls visibly. */
@@ -2705,4 +2534,66 @@
 }
 .rm3-rail-phase p span {
   margin-left: 8px;
+}
+
+/* Phone controls stay at least 44 px. Desktop sizes above stay at least 28 px. */
+@media (max-width: 639px) {
+  .rm3-views button,
+  .rm3-rail-goal,
+  .rm3-add,
+  .rm3-noapps-go,
+  .rm3-nav button,
+  .rm3-exploring button,
+  .rm3-build,
+  .rm3-mixes button,
+  .rm3-board-edit,
+  .rm3-writer button,
+  .rm3-foot a,
+  .rm3-skipped button,
+  .rm3-more-next,
+  .rm3-opt,
+  .rm3-mine li button,
+  .rm3-todo button,
+  .rm3-planbar button,
+  .rm3-planbar a,
+  .rm3-over ul button,
+  .rm3-over-goal,
+  .rm3-related button,
+  .rm3-links a,
+  .rm3-sources a {
+    min-height: 44px;
+  }
+
+  .rm3-add,
+  .rm3-nav button,
+  .rm3-board-edit,
+  .rm3-rail-phase button {
+    min-width: 44px;
+    width: auto;
+    height: 44px;
+  }
+
+  .rm3-noapps-go {
+    height: 44px;
+    line-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm3,
+  .rm3::before,
+  .rm3::after,
+  .rm3 *,
+  .rm3 *::before,
+  .rm3 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rm3-pin:hover .rm3-orb,
+  .rm3-pin.is-focus .rm3-orb,
+  .rm3-pin.is-next .rm3-orb,
+  .rm3-pin.is-burst .rm3-orb {
+    transform: none;
+  }
 }

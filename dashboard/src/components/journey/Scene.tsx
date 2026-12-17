@@ -4,6 +4,7 @@
 import { Check, Flag, Trophy } from 'lucide-react';
 import { useMemo, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { curveThrough, layoutPath, type Journey } from '../../lib/roadmapx/journey.ts';
+import { reducedMotion } from '../roadmap/motion.ts';
 import { stepMeta } from '../meta.ts';
 
 const WIDTH = 1000;
@@ -52,8 +53,10 @@ export function Scene({
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     // The ground leans a little toward the pointer, which is what makes it read as a space.
-    tilt.current?.style.setProperty('--px', (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
-    tilt.current?.style.setProperty('--py', (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+    if (!reducedMotion()) {
+      tilt.current?.style.setProperty('--px', (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+      tilt.current?.style.setProperty('--py', (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+    }
     if (!drag.current) return;
     const steps = Math.round((event.clientY - drag.current.y) / DRAG_STEP);
     if (steps !== 0) drag.current.moved = true;
@@ -83,9 +86,8 @@ export function Scene({
           <svg className="rm3-road" width={WIDTH} height={length} viewBox={`0 0 ${WIDTH} ${length}`} aria-hidden="true">
             <defs>
               <linearGradient id="rm3-walked" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" style={{ stopColor: 'var(--rm3-accent)' }} />
-                <stop offset="45%" stopColor="#4aa8ff" />
-                <stop offset="100%" stopColor="#37d6a0" />
+                <stop offset="0%" stopColor="var(--lapis)" />
+                <stop offset="100%" stopColor="var(--sepia)" />
               </linearGradient>
             </defs>
             <path className="rm3-road-edge" d={road} />

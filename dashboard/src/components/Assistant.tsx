@@ -160,13 +160,22 @@ export function Assistant() {
   // On a phone the corner button sits on the reel's Open action, so the header has a slot.
   // The phone launcher is its own button, mounted there. Portaling a button that already
   // mounted in the corner leaves its glass canvas at that first place (over the mark).
+  // Agents paints Page twice on the same route (the loading frame, then the board), which
+  // replaces #assistant-slot. Follow that element, or the launcher stays in the detached node.
   useLayoutEffect(() => {
     if (!narrow) {
       setSlot(null);
       return;
     }
-    setSlot(document.getElementById('assistant-slot'));
-  }, [narrow, pathname]);
+    const sync = () => {
+      const next = document.getElementById('assistant-slot');
+      setSlot((current) => (current === next ? current : next));
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [narrow]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' });
   }, [thread, thinking]);

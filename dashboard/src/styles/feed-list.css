@@ -373,12 +373,17 @@
 .feed-search:focus-within {
   background: var(--surface);
   border-color: var(--color-brand);
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .feed-search input {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
-  height: 100%;
+  /* Stretch to the wrapper. Floor is 44px below 640px; the desktop query lowers it to 28px. */
+  height: auto;
+  min-height: 44px;
   font-size: 15px;
   color: var(--color-ink);
   background: none;
@@ -643,6 +648,17 @@
 @media (min-width: 640px) {
   .feed-scroller {
     left: var(--dock-offset, 0px);
+  }
+
+  .feed-search input {
+    min-height: 28px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .feed-search:focus-within {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 }
 

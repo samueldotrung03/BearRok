@@ -34,7 +34,7 @@ export function PathEvidence({ goal, common, rare, total }: { goal: string; comm
                   {item.count} of {total}
                 </span>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
                 <div className="h-full rounded-full bg-brand" style={{ width: `${item.share * 100}%` }} />
               </div>
             </li>
@@ -52,15 +52,15 @@ export function PathEvidence({ goal, common, rare, total }: { goal: string; comm
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center justify-between border-t border-line px-6 py-3 text-sm font-semibold text-ink-2 hover:bg-slate-50"
+        className="flex min-h-11 w-full items-center justify-between border-t border-line px-6 py-3 text-sm font-semibold text-ink-2 hover:bg-surface-2 sm:min-h-7"
       >
         {open ? 'Hide the paths' : `See the ${total} paths`}
         <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
-        <ul className="grid gap-3 border-t border-line bg-slate-50/60 p-5 sm:grid-cols-2">
+        <ul className="grid gap-3 border-t border-line bg-surface-2 p-5 sm:grid-cols-2">
           {profiles.map((profile) => (
-            <li key={profile.id} className="rounded-2xl bg-white p-4 shadow-card">
+            <li key={profile.id} className="rounded-2xl bg-surface p-4 shadow-card">
               <p className="text-sm leading-snug font-semibold">{profile.outcome}</p>
               <p className="text-xs text-ink-3">Got it as a {profile.year.toLowerCase()}</p>
               <ol className="path-line mt-3">

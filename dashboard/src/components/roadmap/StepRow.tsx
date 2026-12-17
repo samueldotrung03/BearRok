@@ -50,7 +50,7 @@ export function StepRow({
   const resources = stepResources[step.id] ?? [];
 
   return (
-    <li id={stepDomId(step.id)} className={`rm-step rounded-2xl p-4 transition ${isNext ? 'bg-brand-soft/70' : 'hover:bg-slate-50'}`}>
+    <li id={stepDomId(step.id)} className={`rm-step rounded-2xl p-4 transition ${isNext ? 'bg-brand-soft' : 'hover:bg-surface-2'}`}>
       <div className="flex gap-4">
         <button
           type="button"
@@ -58,8 +58,8 @@ export function StepRow({
           aria-checked={done}
           aria-label={`Mark "${step.title}" as done`}
           onClick={() => dispatch({ type: 'toggleStep', id: step.id })}
-          className={`rm-check mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 transition ${
-            done ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white hover:border-brand'
+          className={`rm-check mt-0.5 grid size-11 shrink-0 place-items-center rounded-full border-2 transition sm:size-7 ${
+            done ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface hover:border-ink'
           }`}
           data-done={done}
         >
@@ -68,7 +68,7 @@ export function StepRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className={`font-medium ${done ? 'text-ink-3 line-through' : ''}`}>{step.title}</p>
-            {isNext && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-medium text-white">Do this next</span>}
+            {isNext && <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">Do this next</span>}
           </div>
           <p className="mt-1 text-sm leading-relaxed text-ink-2">{step.detail}</p>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-3">
@@ -77,7 +77,7 @@ export function StepRow({
               {meta.label}
             </span>
             {step.due && !done && (
-              <span className={daysLeft(step.due, ctx.now) <= 7 ? 'font-medium text-orange-700' : ''}>{dueShort(step.due, ctx.now)}</span>
+              <span className={daysLeft(step.due, ctx.now) <= 7 ? 'font-medium text-sepia' : ''}>{dueShort(step.due, ctx.now)}</span>
             )}
             {info && (
               <span className="flex items-center gap-1" title="Rough estimate">
@@ -97,7 +97,7 @@ export function StepRow({
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => dispatch({ type: 'opened', id: linked.id })}
-                className="flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1 font-medium text-brand hover:border-brand"
+                className="flex min-h-11 items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 font-medium text-brand hover:border-brand sm:min-h-7"
               >
                 {linked.title}
                 <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
@@ -105,12 +105,12 @@ export function StepRow({
             )}
             {tracks && <StatusSelect id={linked.id} />}
             {tracks && state.applications[linked.id] && (
-              <Link to="/applications" className="font-medium text-brand">
+              <Link to="/applications" className="inline-flex min-h-11 items-center font-medium text-brand sm:min-h-7">
                 Open application
               </Link>
             )}
             {onRemove && (
-              <button type="button" onClick={onRemove} className="flex items-center gap-1 font-medium hover:text-ink">
+              <button type="button" onClick={onRemove} className="flex min-h-11 items-center gap-1 font-medium hover:text-ink sm:min-h-7">
                 <X className="size-3.5" aria-hidden="true" />
                 Remove
               </button>
@@ -139,7 +139,7 @@ export function StepRow({
                 <li key={line}>{line}</li>
               ))}
             </ul>
-            <button type="button" onClick={() => onAsk(`Why "${step.title}"?`)} className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+            <button type="button" onClick={() => onAsk(`Why "${step.title}"?`)} className="mt-3 flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand sm:min-h-7">
               <MessageCircle className="size-3.5" aria-hidden="true" />
               Ask the coach about it
             </button>
@@ -155,7 +155,7 @@ export function StepRow({
                 <ul className="mt-1.5 space-y-1">
                   {resources.map((resource) => (
                     <li key={resource.url}>
-                      <a href={resource.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
+                      <a href={resource.url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand sm:min-h-7">
                         <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />
                         {resource.label}
                       </a>

@@ -14,9 +14,12 @@
     "skipLibCheck": true,
     "types": ["vite/client"],
     "paths": {
+      "@/components/liquid-glass": ["./.types/liquid-glass/index.d.ts"],
+      "@/components/liquid-glass/*": ["./.types/liquid-glass/*"],
       "@/*": ["./src/*"]
     }
   },
   "include": ["src", "vite.config.ts"],
-  "exclude": ["src/components/liquid-glass"]
+  "exclude": ["src/components/liquid-glass"],
+  "references": [{ "path": "./tsconfig.kit.json" }]
 }

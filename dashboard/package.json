@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.kit.json",
+    "typecheck": "tsc -b -p tsconfig.kit.json && tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "app": "node scripts/bundle-backend.mjs --config-only && vite build --base=./ && electron .",
     "app:dev": "ELECTRON_START_URL=http://localhost:5173 electron .",

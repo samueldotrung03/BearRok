@@ -9,6 +9,8 @@
 .reel-header {
   position: absolute;
   inset: 0 0 auto 0;
+  /* Absolute children start at the padding edge, which is still under a pinned dock. */
+  left: var(--dock-offset, 0px);
   z-index: 20;
   display: flex;
   align-items: center;
@@ -21,13 +23,6 @@
 
 .reel-header > * {
   pointer-events: auto;
-}
-
-/* The header is positioned, so it has to step aside for a pinned dock on its own. */
-@media (min-width: 640px) {
-  html[data-dock-pinned='true'] .reel-header {
-    left: 246px;
-  }
 }
 
 /* For you / Feed is a GlassTabs control in the header. No second glass behind it.
@@ -48,9 +43,13 @@
   scroll-snap-type: y mandatory;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  outline: none;
   /* When the cards arrive, the reel stays at the top instead of following whatever was on screen before them. */
   overflow-anchor: none;
+}
+
+.reel-scroller:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -4px;
 }
 
 /* A type filter shows an ordinary scrolling grid below the header. */

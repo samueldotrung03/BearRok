@@ -46,8 +46,9 @@ export function Page({
             </GlassButton>
             <Brand />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="page-header-tools flex items-center gap-2">
             <DataBadge />
+            <div id="assistant-slot" className="contents" />
             <ProfileMenu />
           </div>
         </header>

@@ -5,7 +5,9 @@
 // are allowed in token files, content files (design-content.json) and the
 // not-yet-converted list (design-pending.json). The liquid glass kit is vendor
 // code: it is checksummed, never edited, and not scanned for colours.
-// Font sizes under 11px are checked in the same files the colour rule scans.
+// Font sizes under 11px are checked in app CSS and TSX, including content files.
+// Pending files stay skipped. Container and viewport units are measured at 390px.
+// A clamp() with a fixed lower bound under 11px fails even when the 390px value is larger.
 // Later tasks delete their own paths from design-pending.json when they convert them.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -323,32 +325,107 @@ function checkLiterals(skip) {
   rule('colour literals', hits.length === 0, hits.slice(0, 12).join('; '));
 }
 
-function tooSmall(value, unit) {
-  const px = unit === 'px' ? Number(value) : Number(value) * 16;
-  return px < 11;
+const FONT_REF = 390;
+const LENGTH_UNIT = 'px|rem|em|cqw|cqi|cqh|cqb|cqmin|cqmax|vw|vh|vmin|vmax|vi|vb';
+
+function lengthOf(token) {
+  const match = token.match(new RegExp(`^([0-9.]+)(${LENGTH_UNIT})$`));
+  if (!match) return null;
+  const n = Number(match[1]);
+  const unit = match[2];
+  const fixed = unit === 'px' || unit === 'rem' || unit === 'em';
+  const px = unit === 'px' ? n : fixed ? n * 16 : (n / 100) * FONT_REF;
+  return { px, fixed };
+}
+
+function splitArgs(inner) {
+  const args = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < inner.length; i += 1) {
+    const c = inner[i];
+    if (c === '(') depth += 1;
+    else if (c === ')') depth -= 1;
+    else if (c === ',' && depth === 0) {
+      args.push(inner.slice(start, i));
+      start = i + 1;
+    }
+  }
+  args.push(inner.slice(start));
+  return args.map((part) => part.trim()).filter(Boolean);
+}
+
+function substituteVars(input) {
+  let cur = input;
+  for (let i = 0; i < 6; i += 1) {
+    const next = cur.replace(/var\(\s*--[\w-]+\s*(?:,\s*([^()]*))?\s*\)/g, (_full, fallback) => (fallback === undefined ? 'unset' : fallback.trim()));
+    if (next === cur) return cur;
+    cur = next;
+  }
+  return cur;
+}
+
+function productPx(expr) {
+  const body = expr.replace(/^calc\((.*)\)$/, '$1');
+  const parts = body.split('*').map((part) => part.trim());
+  let px = null;
+  let factor = 1;
+  for (const part of parts) {
+    const len = lengthOf(part);
+    if (len) {
+      if (px !== null) return null;
+      px = len.px;
+      continue;
+    }
+    if (/^[0-9.]+$/.test(part)) {
+      factor *= Number(part);
+      continue;
+    }
+    return null;
+  }
+  return px === null ? null : px * factor;
+}
+
+/** Smallest readable size this declaration can be, measured with a 390px container. Null means skip. */
+function measureFont(expr) {
+  const s = substituteVars(expr).replace(/\s+/g, '');
+  if (!s || s.includes('var(') || s.includes('unset')) return null;
+  const call = s.match(/^(clamp|min|max|calc)\((.*)\)$/);
+  if (!call) {
+    const len = lengthOf(s);
+    return len ? len.px : null;
+  }
+  const args = splitArgs(call[2]);
+  if (call[1] === 'calc') return productPx(s);
+  if (call[1] === 'clamp') {
+    if (args.length !== 3) return null;
+    const parts = args.map((arg) => measureFont(arg));
+    if (parts.some((value) => value === null)) return null;
+    const used = Math.max(parts[0], Math.min(parts[1], parts[2]));
+    const floor = lengthOf(args[0]);
+    if (floor?.fixed && floor.px < 11) return floor.px;
+    return used;
+  }
+  const parts = args.map((arg) => measureFont(arg));
+  if (parts.some((value) => value === null)) return null;
+  return call[1] === 'max' ? Math.max(...parts) : Math.min(...parts);
 }
 
 function checkFontSize(skip) {
-  const cssSize = /font-size\s*:\s*([0-9.]+)\s*(px|rem)\b/gi;
-  const twSize = /text-\[([0-9.]+)(px|rem)\]/gi;
   const hits = [];
   for (const path of sourceFiles()) {
     const file = rel(path);
     if (skip.has(file)) continue;
     const text = stripComments(read(path));
-    let match = cssSize.exec(text);
     let bad = false;
-    while (match) {
-      if (tooSmall(match[1], match[2])) bad = true;
-      match = cssSize.exec(text);
+    for (const match of text.matchAll(/font-size\s*:\s*([^;]+)/gi)) {
+      const px = measureFont(match[1].replace(/!important/gi, ''));
+      if (px !== null && Number.isFinite(px) && px < 11 - 1e-6) bad = true;
     }
-    cssSize.lastIndex = 0;
-    match = twSize.exec(text);
-    while (match) {
-      if (tooSmall(match[1], match[2])) bad = true;
-      match = twSize.exec(text);
+    for (const match of text.matchAll(/text-\[([^\]]+)\]/gi)) {
+      const px = measureFont(match[1]);
+      if (px !== null && Number.isFinite(px) && px < 11 - 1e-6) bad = true;
     }
-    twSize.lastIndex = 0;
     if (bad) hits.push(file);
   }
   rule('font size', hits.length === 0, hits.slice(0, 12).join(', '));
@@ -385,9 +462,9 @@ function checkPreferences() {
 checkKit();
 checkContrast();
 checkThemeColor();
-const { skip } = exemptSets();
+const { skip, pending } = exemptSets();
 checkLiterals(skip);
-checkFontSize(skip);
+checkFontSize(pending);
 checkDialogs();
 checkPreferences();
 

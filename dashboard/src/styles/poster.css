@@ -140,7 +140,7 @@
   flex-shrink: 0;
   padding: 1.6cqw 3cqw;
   font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 2.7cqw;
+  font-size: max(11px, 2.7cqw);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--p-bg);
@@ -340,7 +340,7 @@
 .poster-stats dt {
   margin-top: 1.4cqw;
   font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 2.5cqw;
+  font-size: max(11px, 2.5cqw);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.75;
@@ -480,7 +480,7 @@
   overflow: hidden;
   padding: 0.6cqw 2cqw;
   border-radius: 999px;
-  font-size: 2.4cqw;
+  font-size: max(11px, 2.4cqw);
   white-space: nowrap;
   text-overflow: ellipsis;
   color: rgb(255 255 255 / 0.9);

@@ -464,7 +464,7 @@ export function Feed() {
   return (
     <div className="page-outer reel">
       <header className="reel-header">
-        <div className="flex items-center gap-3">
+        <div className="reel-header-lead flex items-center gap-3">
           <GlassButton
             size="md"
             onClick={toggleDock}
@@ -496,8 +496,9 @@ export function Feed() {
           ]}
         />
 
-        <div className="flex items-center gap-3">
+        <div className="reel-header-tools flex items-center gap-2">
           <DataBadge />
+          <div id="assistant-slot" className="contents" />
           <ProfileMenu />
         </div>
       </header>

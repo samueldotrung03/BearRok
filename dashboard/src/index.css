@@ -28,6 +28,7 @@
 
 /* Motion and scene timing. Colours, type and shadows live in styles/theme.css. */
 :root {
+  --dock-offset: 0px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --grain-opacity: 0.05;
   --scene-drift: 40s;
@@ -95,8 +96,14 @@ body {
   object-fit: contain;
 }
 
-/* The wordmark is a link. On a phone the row is at least 48 px. */
+/* The wordmark is a link. On a phone the row is at least 48 px, and the header wraps
+   so the assistant slot stays on the canvas instead of spilling off the row. */
 @media (max-width: 639px) {
+  .page-header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
   .page-header a,
   .reel-header a {
     display: inline-flex;
@@ -435,24 +442,67 @@ body {
   background: var(--color-brand);
 }
 
-/* A pinned dock, or one on a touch screen, is always there: move the page out from under it. */
+/* A pinned dock, or one on a touch screen, is always there: move the page out from under it.
+   From 640 to 959 the dock is an icon rail (84 px). Wider than that it is the full sidebar (246 px). */
 .page-outer {
+  padding-left: var(--dock-offset);
   transition: padding-left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (min-width: 640px) {
-  html[data-dock-pinned='true'] .page-outer {
-    padding-left: 246px;
+@media (min-width: 960px) {
+  html[data-dock-pinned='true'] {
+    --dock-offset: 246px;
   }
+}
 
+@media (min-width: 640px) and (max-width: 959px) {
+  html[data-dock-pinned='true'] {
+    --dock-offset: 84px;
+  }
+}
+
+@media (min-width: 960px) and (hover: none) {
+  :root {
+    --dock-offset: 246px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 959px) and (hover: none) {
+  :root {
+    --dock-offset: 84px;
+  }
+}
+
+@media (min-width: 640px) {
   .dock-zone[data-pinned='true'] {
     padding-right: 10px;
   }
 }
 
-@media (min-width: 640px) and (hover: none) {
-  .page-outer {
-    padding-left: 246px;
+/* A window around 720 px cannot spare a 236 px sidebar. Collapse it to the icon rail. */
+@media (min-width: 640px) and (max-width: 959px) {
+  .dock {
+    align-items: center;
+    width: 64px;
+    padding: 12px 6px;
+  }
+
+  .dock-item {
+    justify-content: center;
+    gap: 0;
+    padding: 8px;
+  }
+
+  .dock-brand {
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .dock-name,
+  .dock-usage,
+  .dock-divider,
+  .dock-heading {
+    display: none;
   }
 }
 
@@ -519,5 +569,72 @@ body {
   .dock-spacer {
     display: none;
   }
+}
+
+/* Phone More sheet: paper, not glass, so it stays readable over the reel. */
+.dock-more {
+  margin: auto auto 0;
+  width: min(480px, 100%);
+  max-height: min(70dvh, 100%);
+  padding: 8px 8px 12px;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 20px 20px 0 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+}
+
+.dock-more::backdrop {
+  background: var(--scrim);
+}
+
+.dock-more-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px 8px;
+}
+
+.dock-more-bar h2 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.dock-more-close {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dock-more-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.dock-more-item svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.dock-more-item[aria-current='page'] {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
 }
 

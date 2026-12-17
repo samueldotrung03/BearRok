@@ -252,21 +252,29 @@
   }
 }
 
+/* The kit's ready rule is unlayered and more specific than [data-glass-host], so it
+   clears the host fill. html […][data-glass-ready] wins, and the canvas (the refracted
+   copy of whatever sits behind the glass) stays hidden. More contrast follows so its
+   ink border wins when both preferences match. */
 @media (prefers-reduced-transparency: reduce) {
   .glass,
   .theme-picker,
   .signin-theme .theme-picker,
-  [data-glass-host] {
+  html [data-glass-host],
+  html [data-glass-host][data-glass-ready] {
     background: var(--color-canvas) !important;
-    background-image: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    border: 1px solid var(--line-strong) !important;
+    border-style: solid !important;
+    border-width: 1px !important;
+    border-color: var(--line-strong) !important;
     box-shadow: none !important;
   }
   .glass::before,
-  [data-glass-host] canvas {
+  html [data-glass-host] canvas,
+  html [data-glass-host] [data-glass-fallback] {
     display: none !important;
+    visibility: hidden !important;
   }
 }
 
@@ -274,16 +282,20 @@
   .glass,
   .theme-picker,
   .signin-theme .theme-picker,
-  [data-glass-host] {
+  html [data-glass-host],
+  html [data-glass-host][data-glass-ready] {
     background: var(--color-canvas) !important;
-    background-image: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    border: 1px solid var(--color-ink) !important;
+    border-style: solid !important;
+    border-width: 1px !important;
+    border-color: var(--color-ink) !important;
     box-shadow: none !important;
   }
   .glass::before,
-  [data-glass-host] canvas {
+  html [data-glass-host] canvas,
+  html [data-glass-host] [data-glass-fallback] {
     display: none !important;
+    visibility: hidden !important;
   }
 }

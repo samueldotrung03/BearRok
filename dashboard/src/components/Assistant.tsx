@@ -1,7 +1,8 @@
 // "Ask BearRok": one assistant on every page. A button in the corner (or its shortcut) opens a
 // small chat that answers from the student's own data and offers the next action as a button.
 import { ArrowUp, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
 import { postingPool } from '../lib/calendar.ts';
 import { matchesShortcut, useShortcuts } from '../lib/shortcuts.ts';
@@ -15,6 +16,17 @@ import { Details } from './OpportunityCard.tsx';
 /** Opens the assistant from anywhere in the app and asks it a question. */
 export function askAssistant(question: string) {
   window.dispatchEvent(new CustomEvent('bearrok:ask', { detail: question }));
+}
+
+function useNarrow(): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia('(max-width: 639px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 639px)');
+    const onChange = () => setMatches(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  return matches;
 }
 
 type Turn = { from: 'student'; text: string } | { from: 'assistant'; reply: AssistantReply; done: string[] };
@@ -36,6 +48,8 @@ export function Assistant() {
   const end = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
 
+  const narrow = useNarrow();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const shortcut = useShortcuts().shortcuts['assistant'];
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -62,6 +76,15 @@ export function Assistant() {
   useEffect(() => {
     if (open) input.current?.focus();
   }, [open]);
+
+  // On a phone the corner button sits on the reel's Open action. The header keeps one slot.
+  useLayoutEffect(() => {
+    if (!narrow || open) {
+      setSlot(null);
+      return;
+    }
+    setSlot(document.getElementById('assistant-slot'));
+  }, [narrow, open, pathname]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' });
   }, [thread, thinking]);
@@ -99,21 +122,23 @@ export function Assistant() {
 
   if (pathname === '/signin') return null;
 
+  const launch = (
+    <GlassButton
+      type="button"
+      size="lg"
+      className={slot ? 'assistant-inline !size-12 !px-0' : 'assistant-launch max-sm:!size-12 max-sm:!px-0'}
+      onClick={() => setOpen(true)}
+      aria-label="Ask BearRok"
+      icon={<Sparkles aria-hidden="true" />}
+      iconPosition="start"
+    >
+      {slot ? <span className="sr-only">Ask BearRok</span> : 'Ask BearRok'}
+    </GlassButton>
+  );
+
   return (
     <>
-      {!open && (
-        <GlassButton
-          type="button"
-          size="lg"
-          className="assistant-launch max-sm:!size-12 max-sm:!px-0"
-          onClick={() => setOpen(true)}
-          aria-label="Ask BearRok"
-          icon={<Sparkles aria-hidden="true" />}
-          iconPosition="start"
-        >
-          Ask BearRok
-        </GlassButton>
-      )}
+      {!open && (slot ? createPortal(launch, slot) : launch)}
 
       {open && (
         <GlassCard className="assistant" aria-label="Ask BearRok">

@@ -1,11 +1,12 @@
 // Left-edge navigation: a full-height liquid-glass sidebar that stays hidden until the pointer
 // reaches the left edge of the window, the way the macOS Dock hides. Pinned, it stays open and
-// the page moves over to make room.
+// the page moves over to make room. On a phone it is five tabs, and the other pages live in More.
 import {
   BookmarkSimple,
   CalendarDots,
   ClipboardText,
   Compass,
+  DotsThree,
   GearSix,
   House,
   MagnifyingGlass,
@@ -20,7 +21,7 @@ import {
 } from '@phosphor-icons/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, NavLink, useNavigate } from 'react-router';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { roadmaps } from '../data/sample.ts';
 import { matchesShortcut, useShortcuts } from '../lib/shortcuts.ts';
 import { relativeTime } from '../lib/time.ts';
@@ -55,6 +56,52 @@ const CLOSE_DELAY = 420;
 const PEEK_MS = 2600;
 const TOGGLE_EVENT = 'dock:toggle';
 const PIN_KEY = 'bearrok.dock.pinned';
+/** Phone bar, in this order. Every other destination is in the More sheet. */
+const PHONE_BAR = ['/', '/today', '/roadmap', '/applications'];
+
+function onPhoneTab(pathname: string) {
+  return PHONE_BAR.some((to) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`)));
+}
+
+/** The pages that do not fit on the phone bar. */
+function MoreSheet({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  // No close() on cleanup: StrictMode runs effects twice, and closing would fire onClose
+  // and shut the sheet the moment it opened. Unmounting removes the dialog.
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      className="dock-more"
+      aria-labelledby="dock-more-title"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === ref.current) ref.current?.close();
+      }}
+    >
+      <div className="dock-more-bar">
+        <h2 id="dock-more-title">More</h2>
+        <button type="button" className="dock-more-close" onClick={() => ref.current?.close()}>
+          Close
+        </button>
+      </div>
+      <nav aria-label="More">
+        {dockItems
+          .filter((item) => !PHONE_BAR.includes(item.to))
+          .map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.to === '/'} className="dock-more-item" onClick={() => ref.current?.close()}>
+              <item.icon weight="regular" aria-hidden="true" />
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+      </nav>
+    </dialog>
+  );
+}
 
 
 /** Lets a button elsewhere on the page pin the dock open, or unpin it. */
@@ -214,6 +261,9 @@ function DockUsage() {
 export function Dock() {
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
   const narrow = useMediaQuery('(max-width: 639px)');
+  const { pathname } = useLocation();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreButton = useRef<HTMLButtonElement>(null);
 
   // Starts open for a moment so a first-time visitor sees where navigation lives.
   const [open, setOpen] = useState(true);
@@ -258,6 +308,10 @@ export function Dock() {
     document.documentElement.dataset.dockPinned = String(pinned);
     localStorage.setItem(PIN_KEY, pinned ? '1' : '0');
   }, [pinned]);
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname, narrow]);
 
   // Each page opens with its keyboard shortcut. Settings lists them and lets the student change them.
   const navigate = useNavigate();
@@ -315,27 +369,64 @@ export function Dock() {
             </span>
           </Link>
           <div className="dock-divider" aria-hidden="true" />
-          {dockItems.filter((item) => !item.bottom).map(renderItem)}
-          <div className="dock-spacer" />
-          <DockUsage />
-          {dockItems.filter((item) => item.bottom).map(renderItem)}
-          <button
-            type="button"
-            className="dock-item dock-pin"
-            aria-pressed={pinned}
-            aria-label="Keep the sidebar open"
-            onClick={() => setPinned((value) => !value)}
-          >
-            <span className="dock-pin-icon">
-              {pinned ? <PushPinSlash weight="regular" aria-hidden="true" /> : <PushPin weight="regular" aria-hidden="true" />}
-            </span>
-            <span className="dock-name" aria-hidden="true">
-              {pinned ? 'Unpin sidebar' : 'Keep sidebar open'}
-            </span>
-          </button>
+          {narrow ? (
+            <>
+              {PHONE_BAR.map((to) => {
+                const item = dockItems.find((entry) => entry.to === to);
+                return item ? renderItem(item) : null;
+              })}
+              <button
+                ref={moreButton}
+                type="button"
+                className="dock-item"
+                aria-label="More"
+                aria-haspopup="dialog"
+                aria-expanded={moreOpen}
+                aria-current={onPhoneTab(pathname) ? undefined : 'page'}
+                onClick={() => setMoreOpen(true)}
+              >
+                <span className="dock-tile">
+                  <DotsThree weight="regular" aria-hidden="true" />
+                </span>
+                <span className="dock-dot" aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <>
+              {dockItems.filter((item) => !item.bottom).map(renderItem)}
+              <div className="dock-spacer" />
+              <DockUsage />
+              {dockItems.filter((item) => item.bottom).map(renderItem)}
+              <button
+                type="button"
+                className="dock-item dock-pin"
+                aria-pressed={pinned}
+                aria-label="Keep the sidebar open"
+                onClick={() => setPinned((value) => !value)}
+              >
+                <span className="dock-pin-icon">
+                  {pinned ? <PushPinSlash weight="regular" aria-hidden="true" /> : <PushPin weight="regular" aria-hidden="true" />}
+                </span>
+                <span className="dock-name" aria-hidden="true">
+                  {pinned ? 'Unpin sidebar' : 'Keep sidebar open'}
+                </span>
+              </button>
+            </>
+          )}
         </nav>
         </GlassCard>
       </div>
+      {narrow &&
+        moreOpen &&
+        createPortal(
+          <MoreSheet
+            onClose={() => {
+              setMoreOpen(false);
+              moreButton.current?.focus();
+            }}
+          />,
+          document.body,
+        )}
     </>
   );
 }

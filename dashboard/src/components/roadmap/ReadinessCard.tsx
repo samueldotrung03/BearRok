@@ -62,7 +62,7 @@ export function ReadinessCard({ readiness, pace, onPlan }: { readiness: Readines
 
       <p className="mt-4 text-sm leading-relaxed text-ink-2">{pace.detail}</p>
       {pace.status !== 'on_track' && (
-        <button type="button" onClick={onPlan} className="mt-3 text-sm font-semibold text-brand hover:underline">
+        <button type="button" onClick={onPlan} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand sm:min-h-7">
           Plan my week around it
         </button>
       )}

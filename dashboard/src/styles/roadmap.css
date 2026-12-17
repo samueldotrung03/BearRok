@@ -303,6 +303,8 @@
 
 .rm-form:focus-within {
   border-color: var(--color-brand);
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
   box-shadow: 0 0 0 4px var(--lapis-pale);
 }
 
@@ -311,8 +313,13 @@
   min-width: 0;
   height: 100%;
   font-size: 15px;
-  outline: none;
   background: none;
+}
+
+.rm-form input:focus,
+.rm-form input:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .rm-form button {

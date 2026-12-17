@@ -261,12 +261,14 @@ export function Roadmap() {
                 <strong>No applications in progress</strong>
                 Set a posting to To apply or Applying and its roadmap appears here.
               </span>
-              <Link to="/" className="rm3-noapps-go">
-                Explore the feed
-              </Link>
-              <Link to="/saved" className="rm3-noapps-go">
-                Go to Saved
-              </Link>
+              <div className="rm3-noapps-actions">
+                <Link to="/" className="rm3-noapps-go">
+                  Explore the feed
+                </Link>
+                <Link to="/saved" className="rm3-noapps-go">
+                  Go to Saved
+                </Link>
+              </div>
             </div>
           )}
         </div>

@@ -62,7 +62,7 @@ export function RunGraph({ view, selected, onSelect, reduced, pulseMs }: { view:
           card ? (
             <div className="ag-side-card" style={style} key={card.key} data-fresh={card.fresh}>
               <p className="ag-side-label">{card.label}</p>
-              <p className="mt-1 line-clamp-3 text-white/85">{card.text}</p>
+              <p className="mt-1 line-clamp-3 text-ink">{card.text}</p>
             </div>
           ) : null,
         )}
@@ -122,7 +122,7 @@ export function RunGraph({ view, selected, onSelect, reduced, pulseMs }: { view:
             >
               <span className="text-center leading-tight">
                 Your feed
-                {view.feedCount !== null && <span className="block font-display text-xl font-normal text-brand">+{view.feedCount}</span>}
+                {view.feedCount !== null && <span className="block text-xl font-semibold text-brand tabular-nums">+{view.feedCount}</span>}
               </span>
             </Link>
           );

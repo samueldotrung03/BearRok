@@ -425,7 +425,7 @@ function Part({
   index: number;
   guide: Guide;
   guideBusy: boolean;
-  onAddMore: () => void;
+  onAddMore: (opener: HTMLButtonElement) => void;
   /** Searches this part again on its own. Resolves to an error line, or null once the agents have started. */
   onRetry?: (id: SectionId) => Promise<string | null>;
   onNext?: () => void;
@@ -481,7 +481,7 @@ function Part({
                 <RotateCw className="size-4" aria-hidden="true" />
               </button>
             )}
-            <button type="button" className="dc-soft" onClick={onAddMore} disabled={guideBusy || working} aria-haspopup="dialog">
+            <button type="button" className="dc-soft" onClick={(event) => onAddMore(event.currentTarget)} disabled={guideBusy || working} aria-haspopup="dialog">
               <Plus className="size-4" aria-hidden="true" />
               {working && state.mode === 'more' ? 'Finding more' : 'Add more'}
             </button>
@@ -590,8 +590,9 @@ export function CareerGuide({
   firstPart?: SectionId;
 }) {
   const [current, setCurrent] = useState<SectionId>(firstPart);
-  /** The part whose "Add more" window is open. */
+  /** The part whose "Add more" window is open, and the button that opened it. */
   const [asking, setAsking] = useState<SectionId | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
   /** Steps of how to start reached from an interview format, highlighted until the student moves on. */
   const [target, setTarget] = useState<number[]>([]);
   const line = stepLine(guide);
@@ -615,7 +616,7 @@ export function CareerGuide({
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open], [role="dialog"]')) return;
       const n = Number(e.key);
       if (n >= 1 && n <= SECTION_IDS.length) pick(SECTION_IDS[n - 1]!);
     };
@@ -647,12 +648,12 @@ export function CareerGuide({
       <header className="dc-panel dc-guide-head">
         <div className="min-w-0">
           <p className="dc-eyebrow">Career guide</p>
-          <h2 className="font-display mt-1 text-4xl leading-tight text-ink">{guide.title}</h2>
+          <h2 className="mt-1 text-2xl font-semibold leading-tight text-ink">{guide.title}</h2>
           {guide.oneLine && <p className="mt-1 text-[15px] text-ink-2">{guide.oneLine}</p>}
           <p className="dc-line" aria-live="polite">
             {line ? (
               <>
-                <span className="live-dot size-2 rounded-full bg-[#34c759]" aria-hidden="true" />
+                <span className="dc-live" aria-hidden="true" />
                 {line}
                 {guide.provider === 'simulated' && <span className="text-ink-3">· simulated agents, not research</span>}
               </>
@@ -722,7 +723,10 @@ export function CareerGuide({
             index={index}
             guide={guide}
             guideBusy={researching}
-            onAddMore={() => setAsking(current)}
+            onAddMore={(button) => {
+              opener.current = button;
+              setAsking(current);
+            }}
             onRetry={onRetryPart}
             onNext={index < SECTION_IDS.length - 1 ? () => pick(SECTION_IDS[index + 1]!) : undefined}
           >
@@ -730,7 +734,20 @@ export function CareerGuide({
           </Part>
         </div>
       )}
-      {asking && <AskAgents guide={guide} section={asking} onSend={(prompt) => onAddMore(asking, prompt)} onSuggest={() => onSuggest(asking)} onClose={() => setAsking(null)} />}
+      {asking && (
+        <AskAgents
+          guide={guide}
+          section={asking}
+          onSend={(prompt) => onAddMore(asking, prompt)}
+          onSuggest={() => onSuggest(asking)}
+          finalFocus={() => opener.current}
+          onClose={() => {
+            const back = opener.current;
+            setAsking(null);
+            requestAnimationFrame(() => back?.focus());
+          }}
+        />
+      )}
     </div>
   );
 }

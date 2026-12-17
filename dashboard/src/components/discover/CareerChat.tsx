@@ -82,7 +82,7 @@ export function CareerChat({ context, onAction, advisor = localAdvisor }: Career
       <div ref={scroller} className="dc-chat-thread" aria-live="polite">
         {turns.length === 0 && (
           <div className="dc-chat-empty">
-            <p className="font-display text-[22px] leading-tight text-ink">What would you like to know?</p>
+            <p className="text-lg font-semibold leading-tight text-ink">What would you like to know?</p>
             <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
               Answers come from this path's description, your profile, your feed and the sample histories. When the data does not say, the answer says so.
             </p>

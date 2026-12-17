@@ -56,7 +56,7 @@ export function PlanCard({
             <WandSparkles className="size-3.5" aria-hidden="true" />
             Plan my week
           </p>
-          <h2 className="mt-2 font-display text-3xl leading-tight">
+          <h2 className="mt-2 text-2xl leading-tight font-semibold">
             {plan.placed > 0 ? `${hoursLabel(plan.placed)} of work, placed before each due date` : acceptedHours > 0 ? 'Your week is planned' : 'Nothing needs planning this week'}
           </h2>
           <p className="mt-1 text-sm text-ink-2">
@@ -71,11 +71,11 @@ export function PlanCard({
             </button>
           )}
           {plan.blocks.length > 0 && (
-            <button type="button" onClick={onAcceptAll} className="btn-primary flex items-center gap-2 px-4 py-2 text-sm text-white">
+            <button type="button" onClick={onAcceptAll} className="cx-secondary text-sm">
               <CheckCheck className="size-4" aria-hidden="true" /> Accept all {plan.blocks.length}
             </button>
           )}
-          <button type="button" onClick={onClose} aria-label="Close the week plan" className="cal-nav w-9">
+          <button type="button" onClick={onClose} aria-label="Close the week plan" className="cal-nav">
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>

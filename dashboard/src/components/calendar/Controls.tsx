@@ -1,5 +1,6 @@
 // The calendar's toolbar pieces: the view switch and the filter chips.
 import { CalendarDays, Columns3, List, Square } from 'lucide-react';
+import { GlassTabs } from '@/components/liquid-glass';
 import type { Priority } from '../../lib/calendar.ts';
 import { ALL_KINDS, allFilters, cxKindLabel, filtersActive, type CxFilters, type CxKind } from '../../lib/cal/items.ts';
 
@@ -12,32 +13,20 @@ const VIEWS: { id: CalendarView; label: string; icon: typeof List }[] = [
 ];
 
 export function ViewToggle({ view, onChange }: { view: CalendarView; onChange: (view: CalendarView) => void }) {
-  const index = Math.max(0, VIEWS.findIndex((v) => v.id === view));
   return (
-    <div className="cx-views" role="tablist" aria-label="Calendar view" style={{ ['--cx-i' as string]: index }}>
-      <span className="cx-views-thumb" aria-hidden="true" />
-      {VIEWS.map(({ id, label, icon: Icon }) => (
-        <button
-          key={id}
-          type="button"
-          role="tab"
-          aria-selected={view === id}
-          onClick={() => onChange(id)}
-          onKeyDown={(event) => {
-            // Left and right move between the tabs, as a tab list should.
-            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-            event.preventDefault();
-            const next = VIEWS[(index + (event.key === 'ArrowRight' ? 1 : VIEWS.length - 1)) % VIEWS.length]!;
-            onChange(next.id);
-            (event.currentTarget.parentElement?.querySelectorAll('button')[VIEWS.indexOf(next)] as HTMLButtonElement | undefined)?.focus();
-          }}
-          tabIndex={view === id ? 0 : -1}
-        >
-          <Icon className="size-3.5" aria-hidden="true" />
-          {label}
-        </button>
-      ))}
-    </div>
+    <GlassTabs
+      aria-label="Calendar view"
+      className="cx-views"
+      size="lg"
+      highlightClassName="bg-surface"
+      value={view}
+      onValueChange={onChange}
+      options={VIEWS.map(({ id, label, icon: Icon }) => ({
+        value: id,
+        label,
+        icon: <Icon aria-hidden="true" />,
+      }))}
+    />
   );
 }
 

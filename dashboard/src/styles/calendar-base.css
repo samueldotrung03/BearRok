@@ -1,4 +1,15 @@
-/* ---------- Calendar ---------- */
+/* Calendar paper (cal-*). Colours are atelier tokens. A have-to item is a solid
+   sepia bar. A BearRok item is a lapis stripe. A Google event is a dashed ink
+   border. The kind word on the row is the other signal. Today is a ring plus
+   the word Today. --cx-must stays so older rules that name it still resolve. */
+
+:root {
+  --cx-must: var(--sepia);
+  --cx-must-text: var(--sepia);
+  --cx-must-soft: var(--warn-soft);
+  --cx-must-strong: var(--surface-3);
+  --cx-must-line: var(--sepia);
+}
 
 .cal-tile {
   display: flex;
@@ -8,32 +19,37 @@
 }
 
 .cal-tile-count {
-  font-family: var(--font-display);
-  font-size: 40px;
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-weight: 600;
   line-height: 1;
+  color: var(--ink);
 }
 
 .cal-tile-count[data-tone='must'],
 .cal-tile-count[data-tone='late'] {
-  color: #c2410c;
+  color: var(--danger);
 }
 
 .cal-tile-count[data-tone='should'] {
-  color: var(--color-brand);
+  color: var(--brand-text);
 }
 
 .cal-nav {
-  display: grid;
-  place-items: center;
-  height: 36px;
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-  color: var(--color-ink-2);
-  background: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink-2);
+  background: var(--surface);
 }
 
 .cal-nav:hover {
-  background: #f1f5f9;
+  background: var(--surface-2);
 }
 
 .cal-legend {
@@ -49,12 +65,13 @@
   height: 9px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--color-brand);
+  background: var(--lapis);
 }
 
 .cal-legend[data-priority='must']::before,
 .cal-item[data-priority='must'] .cal-dot {
-  background: #ea580c;
+  border-radius: 2px;
+  background: var(--sepia);
 }
 
 .cal-grid {
@@ -68,93 +85,128 @@
   font-size: 12px;
   font-weight: 600;
   text-align: center;
-  color: var(--color-ink-3);
+  color: var(--ink-3);
 }
 
 .cal-cell {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  /* Grows when a title needs its second line; every cell in a week row grows with it. */
   min-height: 92px;
   padding: 6px;
   overflow: hidden;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   border-radius: 14px;
   text-align: left;
-  background: white;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+  color: var(--ink);
+  background: var(--surface);
 }
 
 .cal-cell:hover {
-  border-color: var(--color-brand);
+  border-color: var(--line-strong);
+}
+
+.cal-cell:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: -3px;
 }
 
 .cal-cell[data-outside='true'] {
-  background: rgb(248 250 252 / 0.7);
-}
-
-.cal-cell[data-outside='true'] > * {
-  opacity: 0.45;
+  background: var(--surface-2);
+  color: var(--ink-3);
 }
 
 .cal-cell[aria-selected='true'] {
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px var(--color-brand);
+  border-width: 2px;
+  border-color: var(--ink);
 }
 
 .cal-day {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
 }
 
 .cal-cell[data-today='true'] .cal-day {
-  color: white;
-  background: var(--color-brand);
+  color: var(--ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.cal-pill,
+.cx-source {
+  color: var(--ink);
+  background: repeating-linear-gradient(135deg, var(--lapis-pale) 0 4px, var(--surface) 4px 8px);
+  border-left: 3px solid var(--lapis);
 }
 
 .cal-pill {
   flex-shrink: 0;
   padding: 1px 6px;
   overflow: hidden;
-  border-left: 3px solid var(--color-brand);
   border-radius: 5px;
   font-size: 11px;
   font-weight: 500;
-  line-height: 1.5;
-  /* Up to three lines, so a name is readable before it is cut short. */
+  line-height: 1.45;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow-wrap: anywhere;
-  color: #1e3a8a;
-  background: var(--color-brand-soft);
 }
 
-.cal-pill[data-priority='must'] {
-  border-left-color: #ea580c;
-  color: #9a3412;
-  background: #ffedd5;
+.cal-pill[data-priority='must'],
+.cal-pill[data-kind='personal'],
+.cx-source[data-priority='must'],
+.cx-source[data-kind='personal'] {
+  border-left-style: solid;
+  border-left-color: var(--sepia);
+  background: var(--warn-soft);
+}
+
+.cal-pill[data-kind='google'],
+.cx-source[data-kind='google'] {
+  border: 1px dashed var(--ink-3);
+  border-left-width: 3px;
+  background: var(--surface-2);
 }
 
 .cal-pill[data-done='true'] {
   text-decoration: line-through;
-  opacity: 0.55;
+}
+
+.cal-pill .cx-kind,
+.cx-ghost-pill .cx-kind {
+  display: inline;
+  margin-right: 4px;
+}
+
+.cx-kind {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.cx-today-word {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .cal-more {
   font-size: 11px;
   font-weight: 600;
-  color: var(--color-ink-3);
+  color: var(--ink-3);
 }
 
 .cal-group {
@@ -163,43 +215,46 @@
   gap: 8px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--color-brand);
+  color: var(--brand-text);
 }
 
 .cal-group[data-priority='must'] {
-  color: #c2410c;
+  color: var(--sepia);
 }
 
 .cal-group span {
   padding: 0 7px;
   border-radius: 999px;
   font-size: 12px;
-  color: white;
-  background: currentColor;
-}
-
-.cal-group span {
-  color: var(--color-brand);
-  background: var(--color-brand-soft);
+  color: var(--brand-text);
+  background: var(--lapis-pale);
 }
 
 .cal-group[data-priority='must'] span {
-  color: #9a3412;
-  background: #ffedd5;
+  color: var(--sepia);
+  background: var(--warn-soft);
 }
 
 .cal-item {
   display: flex;
   gap: 10px;
   padding: 12px;
-  border-left: 3px solid var(--color-brand);
+  border-left: 3px solid var(--lapis);
   border-radius: 12px;
-  background: #f8fafc;
+  color: var(--ink);
+  background: repeating-linear-gradient(135deg, var(--lapis-pale) 0 4px, var(--surface) 4px 8px);
 }
 
-.cal-item[data-priority='must'] {
-  border-left-color: #ea580c;
-  background: #fff7ed;
+.cal-item[data-priority='must'],
+.cal-item[data-kind='personal'] {
+  border-left-color: var(--sepia);
+  background: var(--warn-soft);
+}
+
+.cal-item[data-kind='google'] {
+  border: 1px dashed var(--ink-3);
+  border-left-width: 3px;
+  background: var(--surface-2);
 }
 
 .cal-next {
@@ -208,37 +263,37 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
+  min-height: 44px;
   padding: 7px 10px;
-  border-left: 3px solid var(--color-brand);
+  border-left: 3px solid var(--lapis);
   border-radius: 8px;
   font-size: 14px;
   text-align: left;
+  color: var(--ink);
 }
 
 .cal-next[data-priority='must'] {
-  border-left-color: #ea580c;
+  border-left-color: var(--sepia);
 }
 
 .cal-next:hover {
-  background: #f1f5f9;
+  background: var(--surface-2);
 }
 
 .cal-next span:last-child {
   flex-shrink: 0;
   font-size: 13px;
-  color: var(--color-ink-3);
+  color: var(--ink-3);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .cal-cell {
-    min-height: 0;
-    height: 64px;
+    min-height: 44px;
+    height: auto;
   }
 
-  .cal-pill {
-    height: 6px;
-    padding: 0;
-    font-size: 0;
+  .cal-nav {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
-

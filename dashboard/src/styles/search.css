@@ -78,6 +78,9 @@
 }
 .srch-field select,
 .srch-field input {
+  align-self: stretch;
+  height: 100%;
+  min-height: 44px;
   min-width: 0;
   border: 0;
   background: transparent;
@@ -89,6 +92,8 @@
 }
 .srch-field:focus-within {
   border-color: var(--color-brand);
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 .srch-gap {
   flex: 1;
@@ -742,6 +747,10 @@ a.srch-title:hover {
   .srch-reset {
     min-height: 28px;
   }
+  .srch-field select,
+  .srch-field input {
+    min-height: 28px;
+  }
   .srch-cite {
     min-width: 28px;
   }
@@ -763,5 +772,9 @@ a.srch-title:hover {
   .srch-chip,
   .srch-item {
     border-color: var(--ink);
+  }
+  .srch-field:focus-within {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 }

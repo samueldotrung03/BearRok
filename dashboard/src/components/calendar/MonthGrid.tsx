@@ -5,7 +5,7 @@ import { TriangleExclamationPoint } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { dayKey } from '../../lib/calendar.ts';
 import { DAY_NAMES, dayRange, startOfWeek, hoursLabel } from '../../lib/cal/days.ts';
-import { dayLoad, type Conflict, type CxItem } from '../../lib/cal/items.ts';
+import { cxKindLabel, dayLoad, type Conflict, type CxItem } from '../../lib/cal/items.ts';
 import type { PlanBlock } from '../../lib/cal/planner.ts';
 import { moveByKey } from './keys.ts';
 
@@ -101,7 +101,10 @@ export function MonthGrid({
                 onClick={() => (onOpen ?? onSelect)(key)}
               >
                 <span className="flex items-center justify-between gap-1">
-                  <span className="cal-day">{date.getDate()}</span>
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span className="cal-day">{date.getDate()}</span>
+                    {key === today && <span className="cx-today-word">Today</span>}
+                  </span>
                   {hidden > 0 && <span className="cal-more ml-auto">+{hidden}</span>}
                   {clash && (
                     <span className="cx-clash" title={`${clash.items.length} things you committed to land on this day`}>
@@ -112,11 +115,13 @@ export function MonthGrid({
                 </span>
                 {shown.map((item) => (
                   <span key={item.id} className="cal-pill" data-priority={item.priority} data-done={item.done} data-kind={item.kind} title={item.title}>
+                    <span className="cx-kind">{cxKindLabel[item.kind]}{item.done ? ' · Done' : ''}</span>
                     {item.title}
                   </span>
                 ))}
                 {ghosts.map((block) => (
                   <span key={block.id} className="cx-ghost-pill" data-priority={block.priority}>
+                    <span className="cx-kind">Suggested</span>
                     {hoursLabel(block.hours)} · {block.title}
                   </span>
                 ))}

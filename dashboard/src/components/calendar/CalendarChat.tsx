@@ -59,7 +59,7 @@ export function CalendarChat({ today, onAdd }: { today: string; onAdd: (event: C
           autoComplete="off"
         />
         <button type="submit" disabled={!text.trim() || busy} aria-label="Add to calendar" className="cx-chat-send">
-          <ArrowUp className={`size-5 ${busy ? 'animate-pulse' : ''}`} aria-hidden="true" />
+          <ArrowUp className="size-5" aria-hidden="true" />
         </button>
       </form>
       {(busy || reply) && (

@@ -14,7 +14,7 @@ export function ClosingThisWeek({ items, onOpen }: { items: ClosingItem[]; onOpe
     <Card className="td-closing p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="td-section-title">Closing this week</h2>
-        <Link to="/calendar" className="text-sm font-medium text-brand">
+        <Link to="/calendar" className="db-jump">
           Calendar
         </Link>
       </div>
@@ -61,9 +61,9 @@ export function NewForYou({ items, onOpen }: { items: NewItem[]; onOpen: (o: Opp
     <Card className="td-new p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="td-section-title">New for you</h2>
-        <Link to="/" className="flex items-center gap-1 text-sm font-medium text-brand">
+        <Link to="/" className="db-jump">
           Open the feed
-          <ArrowRight className="size-3.5" aria-hidden="true" />
+          <ArrowRight aria-hidden="true" />
         </Link>
       </div>
       {items.length > 0 ? (

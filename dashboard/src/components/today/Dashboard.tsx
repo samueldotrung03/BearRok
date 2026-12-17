@@ -1,12 +1,12 @@
 // The dashboard's glanceable cards: headline numbers, the week ahead, the application pipeline,
 // the roadmap's next steps and what the agents are doing. Each one links to the page that owns it.
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { careerJourney } from '../../lib/roadmapx/journey.ts';
 import { useLocal } from '../../lib/useLocal.ts';
 import { useStore } from '../../state/StoreProvider.tsx';
 import { ArrowRight, ArrowUpRight, Bookmark, CalendarDays, Check, CircleDashed, ClipboardList, Map as MapIcon, Play, Plus, Radar, Sparkles, Target, UserRound } from 'lucide-react';
-import { useState } from 'react';
 import { Link } from 'react-router';
+import { GlassButton } from '@/components/liquid-glass';
 import { cxKindLabel } from '../../lib/cal/items.ts';
 import type { GoalNeed, Headline, PipelineStage, ProfileCheck, RoadmapGlance, UpcomingItem, WeekDay } from '../../lib/today/dashboard.ts';
 import { whenText } from '../../lib/today/dashboard.ts';
@@ -20,13 +20,6 @@ function Ring({ percent, size = 56, stroke = 6 }: { percent: number; size?: numb
   const c = 2 * Math.PI * r;
   return (
     <svg className="db-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <defs>
-        <linearGradient id="db-ring-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#7c6cff" />
-          <stop offset="55%" stopColor="#4aa8ff" />
-          <stop offset="100%" stopColor="#37d6a0" />
-        </linearGradient>
-      </defs>
       <circle className="db-ring-track" cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} fill="none" />
       <circle
         cx={size / 2}
@@ -34,7 +27,7 @@ function Ring({ percent, size = 56, stroke = 6 }: { percent: number; size?: numb
         r={r}
         strokeWidth={stroke}
         fill="none"
-        stroke="url(#db-ring-fill)"
+        stroke="var(--lapis)"
         strokeLinecap="round"
         strokeDasharray={c}
         strokeDashoffset={c * (1 - Math.min(100, Math.max(0, percent)) / 100)}
@@ -453,13 +446,19 @@ export function ProfileCard({ percent, checks }: { percent: number; checks: Prof
 export function QuickActions() {
   return (
     <div className="db-quick">
-      <button type="button" onClick={() => window.dispatchEvent(new Event('bearrok:spotlight'))}>
-        <Sparkles aria-hidden="true" /> Search everything
-      </button>
-      <Link to="/calendar">
-        <CalendarDays aria-hidden="true" /> Add a reminder
-      </Link>
-      <Link to="/">
+      <GlassButton
+        size="lg"
+        className="relative"
+        icon={<Sparkles aria-hidden="true" />}
+        iconPosition="start"
+        onClick={() => window.dispatchEvent(new Event('bearrok:spotlight'))}
+      >
+        Search everything
+      </GlassButton>
+      <GlassButton size="lg" className="relative" asChild icon={<CalendarDays aria-hidden="true" />} iconPosition="start">
+        <Link to="/calendar">Add a reminder</Link>
+      </GlassButton>
+      <Link to="/" className="db-main">
         <ArrowUpRight aria-hidden="true" /> Open the feed
       </Link>
     </div>

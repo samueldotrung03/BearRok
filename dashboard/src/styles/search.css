@@ -31,30 +31,26 @@
 .srch-kinds {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 14px;
 }
 .srch-kind {
-  height: 32px;
+  min-height: 44px;
   padding: 0 13px;
   border-radius: 999px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   background: var(--surface);
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: 13.5px;
   font-weight: 600;
-  transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s;
 }
 .srch-kind:hover {
   background: var(--surface-3);
 }
 .srch-kind[aria-checked='true'] {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
-  color: var(--surface);
+  background: var(--lapis-pale);
+  border-color: var(--lapis);
+  color: var(--ink);
 }
 
 .srch-row {
@@ -68,12 +64,12 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  height: 36px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: 10px;
   background: var(--surface-2);
-  border: 1px solid var(--color-line);
-  color: var(--color-ink-3);
+  border: 1px solid var(--line);
+  color: var(--ink-3);
 }
 .srch-field svg {
   width: 15px;
@@ -85,9 +81,8 @@
   min-width: 0;
   border: 0;
   background: transparent;
-  color: var(--color-ink);
+  color: var(--ink);
   font-size: 13.5px;
-  outline: none;
 }
 .srch-field input {
   width: 130px;
@@ -102,10 +97,10 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 6px 0 10px;
+  min-height: 44px;
+  padding: 0 8px 0 10px;
   border-radius: 10px;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -131,9 +126,8 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-  transition: transform 0.15s;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .srch-toggle[aria-checked='true'] .srch-switch {
   background: var(--color-brand);
@@ -211,7 +205,7 @@
   border-radius: 16px;
   border: 1px solid var(--color-line);
   background: var(--surface);
-  box-shadow: var(--shadow-lift, 0 24px 48px -16px rgb(15 23 42 / 0.25));
+  box-shadow: var(--shadow-lift);
   animation: srch-suggest-in 0.12s ease-out;
 }
 @keyframes srch-suggest-in {
@@ -236,6 +230,8 @@
   color: var(--color-ink-3);
 }
 .srch-suggest-head button {
+  min-height: 44px;
+  padding: 0 8px;
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0;
@@ -318,15 +314,15 @@
   height: 32px;
   padding: 4px;
   border-radius: 9px;
-  background: white;
-  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
   object-fit: contain;
 }
 .srch-logo.is-letter {
   display: grid;
   place-items: center;
   padding: 0;
-  color: white;
+  color: var(--on-photo);
   font-size: 15px;
   font-weight: 700;
   box-shadow: none;
@@ -427,16 +423,16 @@
 .srch-cite {
   display: inline-grid;
   place-items: center;
-  min-width: 19px;
-  height: 19px;
+  min-width: 44px;
+  min-height: 44px;
   margin: 0 2px;
-  padding: 0 5px;
-  border-radius: 6px;
-  background: var(--color-brand-soft);
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--lapis-pale);
   color: var(--brand-text);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
-  vertical-align: 2px;
+  vertical-align: middle;
 }
 .srch-cite:hover {
   background: var(--color-brand);
@@ -446,18 +442,18 @@
 .srch-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .srch-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: 999px;
-  background: var(--surface-glass);
-  box-shadow: var(--shadow-card);
-  color: var(--color-ink-2);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -466,12 +462,12 @@
   color: var(--color-ink-3);
 }
 .srch-tab[aria-selected='true'] {
-  background: var(--color-ink);
-  color: var(--surface);
+  background: var(--lapis-pale);
+  border-color: var(--lapis);
+  color: var(--ink);
 }
 .srch-tab[aria-selected='true'] span {
   color: inherit;
-  opacity: 0.7;
 }
 .srch-sub {
   margin-top: 2px;
@@ -636,12 +632,12 @@ a.srch-title:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 11px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: 9px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   background: var(--surface);
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: 13px;
   font-weight: 600;
 }
@@ -657,6 +653,12 @@ a.srch-title:hover {
 .srch-none {
   padding: 36px 16px;
   text-align: center;
+}
+.srch-empty-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
 }
 .srch-none p {
   margin-top: 8px;
@@ -676,12 +678,12 @@ a.srch-title:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: 44px;
+  padding: 8px 14px;
   border-radius: 999px;
-  background: var(--surface-glass);
-  border: 1px solid var(--color-line);
-  color: var(--color-ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -699,10 +701,10 @@ a.srch-title:hover {
   align-items: center;
   gap: 6px;
   align-self: flex-start;
-  height: 34px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 10px;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -728,9 +730,38 @@ a.srch-title:hover {
     display: none;
   }
 }
+@media (min-width: 640px) {
+  .srch-kind,
+  .srch-field,
+  .srch-toggle,
+  .srch-suggest-head button,
+  .srch-cite,
+  .srch-tab,
+  .srch-act,
+  .srch-chip,
+  .srch-reset {
+    min-height: 28px;
+  }
+  .srch-cite {
+    min-width: 28px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .srch-dots i,
-  .srch-item.is-flash {
+  .srch-item.is-flash,
+  .srch-suggest {
     animation: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .srch-kind,
+  .srch-field,
+  .srch-tab,
+  .srch-act,
+  .srch-chip,
+  .srch-item {
+    border-color: var(--ink);
   }
 }

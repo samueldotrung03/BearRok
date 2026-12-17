@@ -33,5 +33,6 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src/components/liquid-glass"]
+  "include": ["src/components/liquid-glass"],
+  "exclude": ["src/components/liquid-glass/glass-dialog.tsx"]
 }

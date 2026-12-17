@@ -17,9 +17,12 @@ Set up on 2026-12-13 with `design-liquid-glass-setup` (repo version from
   kit folder). `tsconfig.json` references it and maps `@/components/liquid-glass` to those
   declarations, so app code imports the kit without the app's strict options ever
   typechecking kit sources. `npm run typecheck` builds the kit declarations, then
-  typechecks the app. Vite still bundles the kit source via the `@/` alias. A real import
-  lives in `src/lib/liquidGlassKit.test.ts`. Do not edit anything under
-  `src/components/liquid-glass/`.
+  typechecks the app. The build command is `tsc -b tsconfig.kit.json` (build mode does not
+  take `-p`). `glass-dialog.tsx` is excluded from that emit: its title and description props
+  name a local binding, so TypeScript cannot write the declaration (TS4078) without editing
+  the kit. App imports of that file resolve to `src/types/liquid-glass-dialog.d.ts` instead.
+  Vite still bundles the kit source via the `@/` alias. A real import lives in
+  `src/lib/liquidGlassKit.test.ts`. Do not edit anything under `src/components/liquid-glass/`.
 - **`@/` alias:** `@/*` → `src/*` in `tsconfig.json` and `vite.config.ts`.
 - **Tokens:** colours live in `src/styles/theme.css` (`:root` for light, `:root[data-theme='dark']`
   for dark). `src/index.css` `@theme` maps `--color-*`, `--font-sans` and the calm shadows onto

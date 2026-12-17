@@ -1,5 +1,5 @@
 import { ArrowRight, Bookmark, Check, CircleMinus, CirclePlus, Columns3, Heart, Info, Map as MapIcon, Target } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { ClassYear } from '../../types.ts';
 import type { AnswerAction } from '../../lib/discover/ask.ts';
 import type { PathInsight } from '../../lib/discover/insight.ts';
@@ -37,18 +37,18 @@ function Section({ title, children, aside }: { title: string; children: ReactNod
 
 /** Everything about one path: why it fits, the work, the skills, how people got in, and the plan. */
 export function PathDetail(props: PathDetailProps) {
-  const { insight, match, hue, isGoal, inCompare, compareFull, year, onAction, onToggleCompare } = props;
+  const { insight, match, isGoal, inCompare, compareFull, year, onAction, onToggleCompare } = props;
   const { path, extra, skills, skillsHave, people, opportunities, plan } = insight;
   const maxYear = Math.max(1, ...people.byYear.map((y) => y.count));
 
   return (
-    <article className="dc-detail" style={{ '--dc-hue': hue } as CSSProperties} aria-labelledby="dc-detail-title">
+    <article className="dc-detail" aria-labelledby="dc-detail-title">
       <header className="dc-detail-head">
         <div className="flex min-w-0 items-start gap-4">
-          <PathMark pathId={path.id} hue={hue} size="lg" />
+          <PathMark pathId={path.id} size="lg" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 id="dc-detail-title" className="font-display text-[40px] leading-[1.02] text-ink">
+              <h2 id="dc-detail-title" className="text-3xl font-semibold leading-tight text-ink">
                 {path.title}
               </h2>
               <LevelPill match={match} />
@@ -57,7 +57,7 @@ export function PathDetail(props: PathDetailProps) {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <Percent value={match.percent} className="text-[56px]" />
+          <Percent value={match.percent} className="text-5xl" />
           <span className="-mt-2 text-xs text-ink-3">match for you</span>
         </div>
       </header>
@@ -68,7 +68,7 @@ export function PathDetail(props: PathDetailProps) {
             <Check className="size-4" aria-hidden="true" /> Your current goal · open roadmap
           </button>
         ) : (
-          <button type="button" onClick={() => onAction({ kind: 'setGoal', pathId: path.id, label: '' })} className="btn-primary flex h-10 items-center gap-2 px-4 text-sm text-white">
+          <button type="button" onClick={() => onAction({ kind: 'setGoal', pathId: path.id, label: '' })} className="dc-solid">
             <Target className="size-4" aria-hidden="true" /> Set as my goal
           </button>
         )}
@@ -95,9 +95,9 @@ export function PathDetail(props: PathDetailProps) {
             {match.reasons.map((reason) => (
               <li key={reason.text} className="flex gap-2 text-sm leading-snug text-ink-2">
                 {reason.tone === 'plus' ? (
-                  <CirclePlus className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-label="For" />
+                  <CirclePlus className="mt-0.5 size-4 shrink-0 text-brand" aria-label="For" />
                 ) : (
-                  <CircleMinus className="mt-0.5 size-4 shrink-0 text-amber-600" aria-label="Against" />
+                  <CircleMinus className="mt-0.5 size-4 shrink-0 text-sepia" aria-label="Against" />
                 )}
                 {reason.text}
               </li>
@@ -157,7 +157,7 @@ export function PathDetail(props: PathDetailProps) {
           title="Skills it expects"
           aside={
             <span className="text-xs text-ink-3">
-              <span className="font-display text-[22px] text-ink">{skillsHave}</span> of {skills.length} you have
+              <span className="text-xl font-semibold text-ink">{skillsHave}</span> of {skills.length} you have
             </span>
           }
         >
@@ -172,7 +172,7 @@ export function PathDetail(props: PathDetailProps) {
                   <span className="dc-overlap-expected" style={{ width: skill.importance === 'core' ? '100%' : '62%' }} />
                   <span className={`dc-overlap-you is-${state}`} style={{ width: state === 'have' ? (skill.importance === 'core' ? '100%' : '62%') : state === 'planned' ? '30%' : '0%' }} />
                 </div>
-                <span className={`text-[11px] ${state === 'have' ? 'text-emerald-700' : 'text-ink-3'}`}>{stateLabel[state]}</span>
+                <span className={`text-[11px] ${state === 'have' ? 'dc-have' : 'text-ink-3'}`}>{stateLabel[state]}</span>
               </li>
             ))}
           </ul>
@@ -185,7 +185,7 @@ export function PathDetail(props: PathDetailProps) {
             <>
               <div className="mt-3 flex items-end gap-4">
                 <p className="leading-none">
-                  <span className="font-display text-[44px] text-ink">{people.total}</span>
+                  <span className="text-4xl font-semibold text-ink">{people.total}</span>
                   <span className="ml-1.5 text-sm text-ink-2">people reached it</span>
                 </p>
                 <div className="dc-years" aria-label="Class year when they got in">
@@ -253,7 +253,7 @@ export function PathDetail(props: PathDetailProps) {
                         </span>
                       </span>
                       {saved && <Bookmark className="size-3.5 fill-current text-brand" aria-label="Saved" />}
-                      {liked && <Heart className="size-3.5 fill-current text-rose-500" aria-label="Liked" />}
+                      {liked && <Heart className="size-3.5 fill-current text-sepia" aria-label="Liked" />}
                       <ArrowRight className="size-4 text-ink-3" aria-hidden="true" />
                     </button>
                   </li>

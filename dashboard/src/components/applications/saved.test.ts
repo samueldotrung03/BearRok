@@ -199,7 +199,7 @@ describe('feed on launch', { timeout: 120_000 }, () => {
 
   it('does not let the browser hold the end card in view as cards arrive above it', async () => {
     const { readFileSync } = await import('node:fs');
-    const css = readFileSync(new URL('../../index.css', import.meta.url), 'utf8');
+    const css = readFileSync(new URL('../../styles/feed-stage.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.reel-scroller \{[^}]*overflow-anchor: none/);
   });
 });

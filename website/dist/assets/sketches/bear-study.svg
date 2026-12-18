@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" fill="none">
+  <g stroke="#8B6B4A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M240 36v488M40 250h400" stroke-width="1" opacity="0.35"/>
+    <circle cx="240" cy="248" r="132" stroke-width="1.5"/>
+    <circle cx="240" cy="248" r="86" stroke-width="1" opacity="0.4"/>
+    <circle cx="132" cy="118" r="46" stroke-width="1.4"/>
+    <circle cx="348" cy="118" r="46" stroke-width="1.4"/>
+    <circle cx="132" cy="118" r="18" stroke-width="1" opacity="0.55"/>
+    <circle cx="348" cy="118" r="18" stroke-width="1" opacity="0.55"/>
+    <ellipse cx="240" cy="292" rx="54" ry="42" stroke-width="1.4"/>
+    <path d="M214 286c6 8 14 10 26 8M240 292v28" stroke-width="1.2"/>
+    <path d="M186 236c8 6 16 6 22-2M272 234c8 8 16 8 24-2" stroke-width="1.3"/>
+    <path d="M150 360c28 48 58 70 90 70s62-22 90-70" stroke-width="1.4"/>
+    <path d="M168 392c22 16 46 24 72 24s50-8 72-24" stroke-width="1.15" opacity="0.7"/>
+    <path d="M108 248h-36M372 248h36M240 116v-28" stroke-width="1" opacity="0.5"/>
+  </g>
+  <g stroke="#C4A484" stroke-width="1" opacity="0.8">
+    <path d="M36 36h56M36 36v56M444 36h-56M444 36v56M36 524h56M36 524v-56"/>
+    <path d="M96 168c-20 18-28 42-24 72M384 168c20 18 28 42 24 72"/>
+    <circle cx="240" cy="248" r="4" fill="#8B6B4A" stroke="none"/>
+  </g>
+</svg>

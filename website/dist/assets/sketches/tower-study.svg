@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 720" fill="none">
+  <g stroke="#8B6B4A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 28v664" stroke-width="1" opacity="0.4"/>
+    <path d="M48 28h264M36 688h288" stroke-width="1" opacity="0.35"/>
+    <path d="M118 168h124l18-78H100l18 78z" stroke-width="1.4"/>
+    <path d="M132 90l48-52 48 52" stroke-width="1.4"/>
+    <path d="M108 168h144v392H108z" stroke-width="1.5"/>
+    <path d="M96 560h168v40H96z" stroke-width="1.3"/>
+    <path d="M80 600h200v36H80z" stroke-width="1.3"/>
+    <path d="M64 636h232v28H64z" stroke-width="1.3"/>
+    <path d="M128 214h104v52H128zM128 300h104v52H128zM128 386h104v52H128zM128 472h104v52H128z" stroke-width="1.15"/>
+    <path d="M180 214v310" stroke-width="1" opacity="0.45"/>
+    <path d="M128 240c18 14 34 14 52 0M180 240c18 14 34 14 52 0" stroke-width="1.1"/>
+    <path d="M128 326c18 14 34 14 52 0M180 326c18 14 34 14 52 0" stroke-width="1.1"/>
+    <path d="M128 412c18 14 34 14 52 0M180 412c18 14 34 14 52 0" stroke-width="1.1"/>
+    <path d="M128 498c18 14 34 14 52 0M180 498c18 14 34 14 52 0" stroke-width="1.1"/>
+  </g>
+  <g stroke="#C4A484" stroke-width="1" opacity="0.75">
+    <path d="M108 168h-28M252 168h28M108 560h-36M252 560h36"/>
+    <path d="M40 168h28M292 168h28M40 364h22M298 364h22M40 560h22"/>
+    <path d="M24 90h40M24 90v40"/>
+  </g>
+</svg>

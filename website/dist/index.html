@@ -2,14 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>
-      BearRok — Find your next thing
-    </title>
-    <meta name="description" content="From a student request to source-backed opportunities. Meet BearRok’s early agent backend and explore a clearly labeled prepared demo.">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BearRok — A next step, with its source</title>
+    <meta name="description" content="BearRok gathers communities, events, internships, and scholarships, and keeps a known detail next to an honest gap. Watch the prepared walkthrough.">
     <link rel="icon" type="image/svg+xml" href="assets/bearrok-mark.svg">
     <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#f7f8f2">
+    <meta name="theme-color" content="#FBF8F1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
       const entranceHash=location.hash;
       const retiredDemoHash=['#demo','#app-main','#dashboard','#results-grid','#results-title','#search-form'].includes(entranceHash)||(/^#demo-/.test(entranceHash)&&!['#demo-preview','#demo-preview-view'].includes(entranceHash));
@@ -17,947 +18,576 @@
       if(entranceView){document.documentElement.dataset.entranceView=entranceView;if(entranceView!=='home')document.documentElement.dataset.clarityStarted=String(performance.now());document.documentElement.classList.add('page-intro-pending');window.setTimeout(()=>document.documentElement.classList.remove('page-intro-pending'),entranceView==='home'?3000:1250);}
     </script>
     <link rel="stylesheet" href="styles.css">
-    <script src="app.js" defer>
-    </script>
+    <script src="app.js" defer></script>
   </head>
   <body>
-    <a class="skip" href="#main">
-      Skip to content
-    </a>
-    <div class="public-art-plane" id="public-art" aria-hidden="true">
-      <div class="flow-art" aria-hidden="true">
-        <svg viewBox="0 0 1200 1200" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><path id="turn-line" d="M-240 20H100C480 20 330 690 710 690H1460"/></defs><g><use href="#turn-line" transform="translate(0 -120)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(2 -107)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(4 -94)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(6 -81)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(8 -68)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(10 -55)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(12 -42)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(14 -29)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(16 -16)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(18 -3)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(20 10)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(22 23)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(24 36)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(26 49)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(28 62)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(30 75)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(32 88)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(34 101)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(36 114)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(38 127)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(40 140)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(42 153)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(44 166)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(46 179)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(48 192)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(50 205)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(52 218)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(54 231)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(56 244)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(58 257)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(60 270)" stroke="#d4a650" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(62 283)" stroke="#d4a650" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(64 296)" stroke="#d4a650" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(66 309)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(68 322)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(70 335)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(72 348)" stroke="#397bc6" stroke-width="3" opacity=".72"/><use href="#turn-line" transform="translate(74 361)" stroke="#397bc6" stroke-width="3" opacity=".72"/></g></svg>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="scene" id="scene" aria-hidden="true">
+      <div class="scene-sun"></div>
+      <svg class="scene-grain" viewBox="0 0 200 200" preserveAspectRatio="none" focusable="false">
+        <filter id="paper-grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+        </filter>
+        <rect width="200" height="200" filter="url(#paper-grain)" opacity="0.05"/>
+      </svg>
+      <div class="scene-drift">
+        <img class="sketch sketch-compass" src="assets/sketches/compass.svg" alt="" width="640" height="640">
+        <img class="sketch sketch-tower" src="assets/sketches/tower-study.svg" alt="" width="360" height="720">
+        <p class="mirror-note">the gap stays visible</p>
       </div>
     </div>
+
+    <div class="public-art-plane" id="public-art" aria-hidden="true">
+      <img class="sketch sketch-bear" src="assets/sketches/bear-study.svg" alt="" width="480" height="560">
+      <p class="mirror-note mirror-note-bear">check the source</p>
+    </div>
+
     <header class="site-nav wrap" id="public-header">
       <a class="brand" href="#home" aria-label="BearRok home">
         <img class="brand-logo" src="assets/bearrok-mark.svg" width="48" height="44" alt="">
         BearRok
       </a>
-      <nav class="nav-cluster" aria-label="Main navigation">
-        <a href="#home">
-          Home
-        </a>
-        <a href="#demo-preview">
-          Demo
-        </a>
-        <a href="#about-us">
-          About Us
-        </a>
+      <nav class="nav-cluster glass" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#demo-preview">Demo</a>
+        <a href="#about-us">About Us</a>
       </nav>
-      <div class="nav-actions">
-        <div class="sign-in-unavailable">
-          <button type="button" class="header-action sign-in-button" aria-disabled="true" aria-describedby="sign-in-note">
-            <span class="action-label">
-              Sign In
-            </span>
-            <span class="action-arrow" aria-hidden="true">
-              →
-            </span>
-          </button>
-          <small id="sign-in-note">
-            Not available yet
-          </small>
-        </div>
-        <a class="button button-small nav-get-started header-action" href="#demo-preview">
-          <span class="action-label">
-            Get Started
-          </span>
-          <span class="action-arrow" aria-hidden="true">
-            →
-          </span>
-        </a>
-      </div>
+      <a class="glass header-cta" href="#demo-preview">Watch the walkthrough</a>
     </header>
-    <div id="home-edge-lenses" aria-hidden="true" hidden>
+
+    <div id="home-edge-lenses" class="edge-lenses" aria-hidden="true" hidden>
       <div class="viewport-edge viewport-edge-top"></div>
       <div class="viewport-edge viewport-edge-bottom"></div>
     </div>
-    <div id="landing">
 
+    <div id="landing">
       <main id="main">
-        <section class="hero hero-showcase wrap" id="home" aria-labelledby="hero-title">
-          <div class="hero-copy pitch-glass">
-            <div class="hero-copy-content entrance-content">
-              <h1 id="hero-title">
-                Find your chapter
-                <br>
-                Find your
-                <em>
-                  next thing
-                </em>
-              </h1>
-              <p class="hero-description">
-                Your next community, internship, project, or possibility starts with a question. BearRok is building agents to help you find a way in.
-              </p>
-              <div class="hero-actions">
-                <a class="text-link" href="#workflow">
-                  Meet the mechanism
-                </a>
-                <a class="text-link" href="#technology">
-                  Explore the technology
-                </a>
-              </div>
+        <section class="hero wrap" id="home" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow">BearRok</p>
+            <h1 id="hero-title" tabindex="-1">A next step, with its source in view</h1>
+            <p class="lede">BearRok gathers communities, events, internships, and scholarships. It keeps what a source supports next to what that source does not say.</p>
+            <div class="hero-actions">
+              <a class="button-primary" href="#demo-preview">Watch the walkthrough</a>
+              <a class="text-link" href="#the-evidence">See how a result is checked</a>
             </div>
           </div>
-          <figure class="project-preview entrance-followup">
-            <img src="assets/project-feed.png" width="2886" height="1846" alt="BearRok Feed interface with opportunity cards, a navigation sidebar, and a roadmap panel." decoding="async" fetchpriority="high">
-            <figcaption>
-              BearRok · Feed view
-            </figcaption>
-          </figure>
-          <a class="scroll-cue" href="#how-it-works">
-            SEE HOW IT WORKS
-            <span aria-hidden="true">
-              ↓
-            </span>
-          </a>
+          <div class="hero-proof">
+            <img class="hero-sketch" src="assets/sketches/bear-study.svg" alt="" width="480" height="560">
+            <figure class="hero-figure">
+              <div class="hero-stage">
+                <div class="app-shell" inert aria-hidden="true">
+                  <div class="app-chrome">
+                    <img src="assets/bearrok-mark.svg" width="48" height="44" alt="">
+                    <strong>BearRok</strong>
+                    <span class="app-switch"><span>For you</span><span class="is-on">Feed</span></span>
+                  </div>
+                  <div class="app-layout">
+                    <div class="app-cats">
+                      <span class="is-on">All</span>
+                      <span>Internships</span>
+                      <span>Events</span>
+                      <span>Clubs</span>
+                      <span>Competitions</span>
+                      <span>Scholarships</span>
+                    </div>
+                    <div class="app-column">
+                      <div class="app-search">Search by title, organizer, or place</div>
+                      <div class="app-row">
+                        <div class="app-thumb"></div>
+                        <div class="app-row-copy">
+                          <span class="app-kicker">Event</span>
+                          <strong>Cosmo Hacks 2026</strong>
+                          <span>Event window known</span>
+                          <span>Registration deadline unknown</span>
+                          <span class="app-actions">Save, Like, Dislike</span>
+                        </div>
+                      </div>
+                      <div class="app-row">
+                        <div class="app-thumb app-thumb-b"></div>
+                        <div class="app-row-copy">
+                          <span class="app-kicker">Club, illustration</span>
+                          <strong>A campus club</strong>
+                          <span>A source would be named on this row</span>
+                        </div>
+                      </div>
+                      <div class="app-row app-row-quiet">
+                        <div class="app-thumb app-thumb-c"></div>
+                        <div class="app-row-copy">
+                          <span class="app-kicker">Internship, illustration</span>
+                          <strong>A role to check</strong>
+                          <span>Fit notes would be named on this row</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <aside class="glass focal" aria-labelledby="focal-title">
+                  <p class="note">Prepared example</p>
+                  <h2 id="focal-title">Cosmo Hacks 2026</h2>
+                  <p>The event window is known. The registration deadline is not.</p>
+                  <dl class="focal-facts">
+                    <div>
+                      <dt>Event window</dt>
+                      <dd>Dec 19, 2026 to Jan 18, 2027</dd>
+                    </div>
+                    <div>
+                      <dt>Registration deadline</dt>
+                      <dd>Unknown</dd>
+                    </div>
+                  </dl>
+                  <button type="button" class="text-button" data-source-notes aria-haspopup="dialog">Read the source notes</button>
+                </aside>
+              </div>
+              <figcaption class="note">An illustration of the Feed, with the prepared Cosmo Hacks row</figcaption>
+            </figure>
+          </div>
         </section>
+
         <section class="story-section wrap" id="how-it-works">
           <div class="section-heading">
-            <p class="eyebrow">
-              THE IDEA
-            </p>
-            <h2>
-              Less hunting
-              <br>
-              <em>
-                More finding your place
-              </em>
-            </h2>
-            <p>
-              A club announcement. An event page. An internship opening. A deadline in another tab. The idea is simple: bring the useful parts together, around you.
-            </p>
+            <p class="eyebrow">What you can look for</p>
+            <h2>Four kinds of next step</h2>
+            <p>Open a category to read how that search is framed. These are directions the project can take, not a count of people or results.</p>
           </div>
-          <div class="capability-pair capability-deck" data-active="discover" role="group" aria-label="Explore communities, events, internships, and scholarships">
+          <div class="capability-pair capability-deck" data-active="discover" role="group" aria-label="Communities, events, internships, and scholarships">
             <article class="capability is-active" data-capability="discover">
               <div class="capability-face">
-                <button class="capability-toggle" aria-expanded="true" aria-controls="discover-detail">
-                  <span class="cap-number">
-                    COMMUNITIES
-                  </span>
-                  <span class="cap-title">
-                    A community
-                    <br>
-                    Your kind of people
-                  </span>
+                <button type="button" class="capability-toggle" aria-expanded="true" aria-controls="discover-detail">
+                  <span class="cap-number">Communities</span>
+                  <span class="cap-title">A community you can join</span>
                 </button>
                 <div class="capability-detail" id="discover-detail">
-                  <p>
-                    Find people who share your interests. Your profile and interests guide the master, search managers, and shared worker fleet toward a way to join.
-                  </p>
-                  <div class="question-chip">
-                    “I’m new to coding. Where can I start?”
-                  </div>
-                  <span class="cap-foot">
-                    ON DEMAND · IMPLEMENTED IN THE BACKEND
-                  </span>
+                  <p>Your profile and interests give the master, the search managers, and the shared workers a place to start.</p>
+                  <div class="question-chip">“I’m new to coding. Where can I start?”</div>
+                  <span class="cap-foot">Implemented in the backend</span>
                 </div>
               </div>
             </article>
             <article class="capability" data-capability="evidence">
               <div class="capability-face">
-                <button class="capability-toggle" aria-expanded="false" aria-controls="evidence-detail">
-                  <span class="cap-number">
-                    EVENTS
-                  </span>
-                  <span class="cap-title">
-                    An event
-                    <br>
-                    A reason to create
-                  </span>
+                <button type="button" class="capability-toggle" aria-expanded="false" aria-controls="evidence-detail">
+                  <span class="cap-number">Events</span>
+                  <span class="cap-title">An event, with the gap kept visible</span>
                 </button>
                 <div class="capability-detail" id="evidence-detail">
-                  <p>
-                    Find a project to build and people to build with. In our prepared Cosmo Hacks example, the event date is clear and the registration deadline stays unknown.
-                  </p>
+                  <p>In the prepared Cosmo Hacks example, the event date is clear and the registration deadline stays unknown.</p>
                   <div class="evidence-mini">
-                    <button type="button" class="source-notes-trigger" data-source-notes aria-haspopup="dialog">
-                      Cosmo Hacks 2026 · source notes
-                    </button>
-                    <span>
-                      Event date
-                      <strong>
-                        Known
-                      </strong>
-                    </span>
-                    <span>
-                      Registration deadline
-                      <strong>
-                        Unknown
-                      </strong>
-                    </span>
+                    <button type="button" class="source-notes-trigger" data-source-notes aria-haspopup="dialog">Cosmo Hacks 2026 source notes</button>
+                    <span>Event date <strong>Known</strong></span>
+                    <span>Registration deadline <strong>Unknown</strong></span>
                   </div>
-                  <span class="cap-foot">
-                    SOURCE NOTES · EXPLORE IN THE PREPARED DEMO
-                  </span>
+                  <span class="cap-foot">Source notes from the prepared demo</span>
                 </div>
               </div>
             </article>
             <article class="capability" data-capability="internships">
               <div class="capability-face">
                 <button type="button" class="capability-toggle" aria-expanded="false" aria-controls="internships-detail">
-                  <span class="cap-number">INTERNSHIPS</span>
-                  <span class="cap-title">An internship<br>A place to grow</span>
+                  <span class="cap-number">Internships</span>
+                  <span class="cap-title">An internship you can check</span>
                 </button>
                 <div class="capability-detail" id="internships-detail">
-                  <p>Explore roles around your interests, experience, and location. Search managers divide the discovery work while independent checks review fit and current source details.</p>
-                  <div class="question-chip">“Where can I put what I am learning into practice?”</div>
-                  <span class="cap-foot">PERSONAL CRITERIA · SOURCE-BACKED DETAILS</span>
+                  <p>Search managers divide the discovery work. Separate checks review fit, and they review the details a source actually states.</p>
+                  <div class="question-chip">“Where can I practice what I am learning?”</div>
+                  <span class="cap-foot">Personal criteria, with source-backed details</span>
                 </div>
               </div>
             </article>
             <article class="capability" data-capability="scholarships">
               <div class="capability-face">
                 <button type="button" class="capability-toggle" aria-expanded="false" aria-controls="scholarships-detail">
-                  <span class="cap-number">SCHOLARSHIPS</span>
-                  <span class="cap-title">A scholarship<br>Room to go further</span>
+                  <span class="cap-number">Scholarships</span>
+                  <span class="cap-title">A scholarship, with the requirements in view</span>
                 </button>
                 <div class="capability-detail" id="scholarships-detail">
-                  <p>Start with your background and goals. Bring eligibility, application requirements, and deadlines into focus, with missing details kept visible for you to check.</p>
+                  <p>Start from your background and goals. Eligibility, requirements, and deadlines stay attached, and a missing detail stays visible.</p>
                   <div class="question-chip">“What support could help me take the next step?”</div>
-                  <span class="cap-foot">A DISCOVERY DIRECTION · CHECK EACH SOURCE</span>
+                  <span class="cap-foot">A discovery direction. Check each source</span>
                 </div>
               </div>
             </article>
           </div>
         </section>
-        <section class="workflow-section" id="workflow">
-          <div class="wrap">
-            <div class="workflow-heading">
-              <div>
-                <h2>
-                  Agent workflow
-                  <br>
-                  <em>
-                    From discovery to a personal feed
-                  </em>
-                </h2>
+
+        <section class="workflow-section wrap" id="workflow">
+          <div class="section-heading">
+            <p class="eyebrow">How the search is organized</p>
+            <h2>From a request to a feed</h2>
+            <p>This drawing illustrates the agent design. It uses a simulated catalog and in-memory state. A live Grok call remains unverified.</p>
+          </div>
+          <figure class="agent-flow" aria-labelledby="agent-flow-caption">
+            <div class="agent-flow-toolbar">
+              <span id="flow-phase">Run triggers</span>
+              <div class="flow-controls">
+                <button id="flow-play" type="button" aria-pressed="false">Pause the flow</button>
               </div>
             </div>
-            <figure class="agent-flow" aria-labelledby="agent-flow-caption">
-              <div class="agent-flow-toolbar">
-                <span id="flow-phase" aria-hidden="true">
-                  Run triggers
-                </span>
-                <div class="flow-controls">
-                  <button id="flow-play" type="button" aria-pressed="false">
-                    Pause animation
-                  </button>
-                </div>
-              </div>
-              <p id="agent-selection-status" class="sr-only" aria-live="polite">
-              </p>
-              <div class="agent-topology" id="agent-topology" role="group" aria-label="Triggers start the master, which reads profile and memory and assigns four parallel search managers. Shared scouts discover URLs, extractors structure candidates, validators keep or reject them, and application readers process kept results. A presentation manager ranks and explains the feed. Student feedback returns through memory to the next run.">
-                <svg class="agent-connections" id="agent-connections" aria-hidden="true">
-                  <defs>
-                    <marker id="agent-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-                      <path d="M0 0L8 4L0 8Z"/>
-                    </marker>
-                  </defs>
-                  <g id="agent-paths">
-                  </g>
-                </svg>
-                <button type="button" class="agent-role agent-trigger" data-agent="trigger" data-phase="trigger" aria-pressed="false" aria-describedby="agent-description-trigger" aria-label="Run triggers">
-                  <span>
-                    Run triggers
-                  </span>
-                  <small>
-                    Profile · feedback · schedule · request
-                  </small>
-                  <span class="agent-description" id="agent-description-trigger" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-master" data-agent="master" data-phase="master" aria-pressed="false" aria-describedby="agent-description-master" aria-label="Master">
-                  <span>
-                    Master
-                  </span>
-                  <small>
-                    Profile, background & memory
-                  </small>
-                  <span class="agent-description" id="agent-description-master" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-manager1" data-agent="manager1" data-phase="managers" aria-pressed="false" aria-describedby="agent-description-manager1" aria-label="Search manager 01">
-                  <span>
-                    Search manager 01
-                  </span>
-                  <small>
-                    Category slice
-                  </small>
-                  <span class="agent-description" id="agent-description-manager1" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-manager2" data-agent="manager2" data-phase="managers" aria-pressed="false" aria-describedby="agent-description-manager2" aria-label="Search manager 02">
-                  <span>
-                    Search manager 02
-                  </span>
-                  <small>
-                    Category slice
-                  </small>
-                  <span class="agent-description" id="agent-description-manager2" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-manager3" data-agent="manager3" data-phase="managers" aria-pressed="false" aria-describedby="agent-description-manager3" aria-label="Search manager 03">
-                  <span>
-                    Search manager 03
-                  </span>
-                  <small>
-                    Category slice
-                  </small>
-                  <span class="agent-description" id="agent-description-manager3" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-manager4" data-agent="manager4" data-phase="managers" aria-pressed="false" aria-describedby="agent-description-manager4" aria-label="Search manager 04">
-                  <span>
-                    Search manager 04
-                  </span>
-                  <small>
-                    Category slice
-                  </small>
-                  <span class="agent-description" id="agent-description-manager4" hidden>
-                  </span>
-                </button>
-                <p class="agent-manager-detail" id="agent-manager-detail" hidden>
-                </p>
-                <button type="button" class="agent-role agent-scouts" data-agent="scouts" data-phase="scouts" aria-pressed="false" aria-describedby="agent-description-scouts" aria-label="Scouts">
-                  <span>
-                    Scouts
-                  </span>
-                  <small>
-                    Worker fleet · discover URLs
-                  </small>
-                  <span class="fleet-dots" aria-hidden="true">
-                    <span>
-                    </span>
-                    <span>
-                    </span>
-                    <span>
-                    </span>
-                  </span>
-                  <span class="agent-description" id="agent-description-scouts" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-extractors" data-agent="extractors" data-phase="extractors" aria-pressed="false" aria-describedby="agent-description-extractors" aria-label="Extractors">
-                  <span>
-                    Extractors
-                  </span>
-                  <small>
-                    Worker fleet · structure candidates
-                  </small>
-                  <span class="fleet-dots" aria-hidden="true">
-                    <span>
-                    </span>
-                    <span>
-                    </span>
-                    <span>
-                    </span>
-                  </span>
-                  <span class="agent-description" id="agent-description-extractors" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-validators" data-agent="validators" data-phase="validators" aria-pressed="false" aria-describedby="agent-description-validators" aria-label="Validators">
-                  <span>
-                    Validators
-                  </span>
-                  <small>
-                    Keep or reject
-                  </small>
-                  <span class="agent-description" id="agent-description-validators" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-readers" data-agent="readers" data-phase="readers" aria-pressed="false" aria-describedby="agent-description-readers" aria-label="Application readers">
-                  <span>
-                    Application readers
-                  </span>
-                  <small>
-                    Worker fleet · kept results only
-                  </small>
-                  <span class="agent-description" id="agent-description-readers" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-presentation" data-agent="presentation" data-phase="presentation" aria-pressed="false" aria-describedby="agent-description-presentation" aria-label="Presentation manager">
-                  <span>
-                    Presentation manager
-                  </span>
-                  <small>
-                    Rank the feed · explain why
-                  </small>
-                  <span class="agent-description" id="agent-description-presentation" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-feed" data-agent="feed" data-phase="feed" aria-pressed="false" aria-describedby="agent-description-feed" aria-label="Student feed">
-                  <span>
-                    Student feed
-                  </span>
-                  <small>
-                    Save · like · dislike
-                  </small>
-                  <span class="agent-description" id="agent-description-feed" hidden>
-                  </span>
-                </button>
-                <button type="button" class="agent-role agent-memory" data-agent="memory" data-phase="memory" aria-pressed="false" aria-describedby="agent-description-memory" aria-label="Memory">
-                  <span>
-                    Memory
-                  </span>
-                  <small>
-                    Feedback informs the next run
-                  </small>
-                  <span class="agent-description" id="agent-description-memory" hidden>
-                  </span>
-                </button>
-              </div>
-              <figcaption id="agent-flow-caption">
-                Illustrated architecture · simulated catalog and in-memory state; live Grok remains unverified.
-                <a href="https://github.com/samueldotrung03/BearRok/blob/1b9d2f965b93b600dc6afa7775732e22bd875ee1/backend/AGENT_SYSTEM.md" target="_blank" rel="noopener noreferrer">
-                  View the agent system
-                  <span class="sr-only">
-                    (opens in a new tab)
-                  </span>
-                </a>
-              </figcaption>
-            </figure>
-          </div>
+            <p id="agent-selection-status" class="sr-only" aria-live="polite"></p>
+            <div class="agent-topology" id="agent-topology" role="group" aria-label="Triggers start the master, which reads profile and memory and assigns four parallel search managers. Shared scouts discover URLs, extractors structure candidates, validators keep or reject them, and application readers process kept results. A presentation manager ranks and explains the feed. Student feedback returns through memory to the next run.">
+              <svg class="agent-connections" id="agent-connections" aria-hidden="true" focusable="false">
+                <defs>
+                  <marker id="agent-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M0 0L8 4L0 8Z"/>
+                  </marker>
+                </defs>
+                <g id="agent-paths"></g>
+              </svg>
+              <button type="button" class="agent-role agent-trigger" data-agent="trigger" data-phase="trigger" aria-pressed="false" aria-describedby="agent-description-trigger">
+                <span>Run triggers</span>
+                <small>Profile, feedback, schedule, or a request</small>
+                <span class="agent-description" id="agent-description-trigger" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-master" data-agent="master" data-phase="master" aria-pressed="false" aria-describedby="agent-description-master">
+                <span>Master</span>
+                <small>Profile, background, and memory</small>
+                <span class="agent-description" id="agent-description-master" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-manager1" data-agent="manager1" data-phase="managers" aria-pressed="false" aria-describedby="agent-description-manager1">
+                <span>Search manager 01</span>
+                <small>One category slice</small>
+                <span class="agent-description" id="agent-description-manager1" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-manager2" data-agent="manager2" data-phase="managers" aria-pressed="false" aria-describedby="agent-description-manager2">
+                <span>Search manager 02</span>
+                <small>One category slice</small>
+                <span class="agent-description" id="agent-description-manager2" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-manager3" data-agent="manager3" data-phase="managers" aria-pressed="false" aria-describedby="agent-description-manager3">
+                <span>Search manager 03</span>
+                <small>One category slice</small>
+                <span class="agent-description" id="agent-description-manager3" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-manager4" data-agent="manager4" data-phase="managers" aria-pressed="false" aria-describedby="agent-description-manager4">
+                <span>Search manager 04</span>
+                <small>One category slice</small>
+                <span class="agent-description" id="agent-description-manager4" hidden></span>
+              </button>
+              <p class="agent-manager-detail" id="agent-manager-detail" hidden></p>
+              <button type="button" class="agent-role agent-scouts" data-agent="scouts" data-phase="scouts" aria-pressed="false" aria-describedby="agent-description-scouts">
+                <span>Scouts</span>
+                <small>Shared workers find URLs</small>
+                <span class="fleet-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="agent-description" id="agent-description-scouts" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-extractors" data-agent="extractors" data-phase="extractors" aria-pressed="false" aria-describedby="agent-description-extractors">
+                <span>Extractors</span>
+                <small>Shared workers structure candidates</small>
+                <span class="fleet-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="agent-description" id="agent-description-extractors" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-validators" data-agent="validators" data-phase="validators" aria-pressed="false" aria-describedby="agent-description-validators">
+                <span>Validators</span>
+                <small>Keep or reject</small>
+                <span class="agent-description" id="agent-description-validators" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-readers" data-agent="readers" data-phase="readers" aria-pressed="false" aria-describedby="agent-description-readers">
+                <span>Application readers</span>
+                <small>Kept results only</small>
+                <span class="agent-description" id="agent-description-readers" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-presentation" data-agent="presentation" data-phase="presentation" aria-pressed="false" aria-describedby="agent-description-presentation">
+                <span>Presentation manager</span>
+                <small>Rank the feed and explain why</small>
+                <span class="agent-description" id="agent-description-presentation" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-feed" data-agent="feed" data-phase="feed" aria-pressed="false" aria-describedby="agent-description-feed">
+                <span>Student feed</span>
+                <small>Save, like, or dislike</small>
+                <span class="agent-description" id="agent-description-feed" hidden></span>
+              </button>
+              <button type="button" class="agent-role agent-memory" data-agent="memory" data-phase="memory" aria-pressed="false" aria-describedby="agent-description-memory">
+                <span>Memory</span>
+                <small>Feedback informs the next run</small>
+                <span class="agent-description" id="agent-description-memory" hidden></span>
+              </button>
+            </div>
+            <figcaption id="agent-flow-caption">
+              Illustrated architecture, simulated catalog, live Grok still unverified
+              <a href="https://github.com/samueldotrung03/BearRok/blob/1b9d2f965b93b600dc6afa7775732e22bd875ee1/backend/AGENT_SYSTEM.md" target="_blank" rel="noopener noreferrer">View the agent system<span class="sr-only"> (opens in a new tab)</span></a>
+            </figcaption>
+          </figure>
         </section>
+
         <section class="result-story wrap" id="the-evidence" aria-label="Follow a result from request to decision">
-          <div class="section-heading pitch-glass">
-            <p class="eyebrow">
-              FOLLOW A RESULT
-            </p>
-            <h2>
-              A possibility becomes
-              <br>
-              <em>
-                something you can act on
-              </em>
-            </h2>
+          <div class="section-heading">
+            <p class="eyebrow">Can you trust a date</p>
+            <h2>The known part stays next to the gap</h2>
           </div>
           <div class="result-panels" role="group" aria-label="Ask, check, and choose">
             <article class="result-panel" data-result="ask">
               <div class="result-copy">
-                <button class="result-select" type="button" aria-pressed="false" aria-label="Emphasize ask panel; activate again to reset">
-                  ASK
-                </button>
-                <h3>
-                  Start with
-                  <br>
-                  your own words.
-                </h3>
-                <p>
-                  The master uses your profile, background, and feedback to direct the search. Your preferences help the team find a useful place to begin.
-                </p>
+                <button class="result-select" type="button" aria-pressed="false" aria-label="Emphasize ask. Activate again to clear.">Ask</button>
+                <h3>Start with your own words</h3>
+                <p>The master uses your profile, background, and feedback to direct the search.</p>
               </div>
               <div class="result-scene">
-                <span class="scene-label">
-                  PREPARED REQUEST / WEBSITE EXAMPLE
-                </span>
-                <div class="chat-message">
-                  “A beginner-friendly coding club and an online hackathon next month.”
-                </div>
-                <div class="chat-answer ask-followup">
+                <span class="scene-label">Prepared request</span>
+                <div class="chat-message">“A beginner-friendly coding club and an online hackathon next month.”</div>
+                <div class="chat-answer">
                   <img class="assistant-logo" src="assets/bearrok-mark.svg" width="896" height="820" alt="BearRok">
-                  <p>
-                    Should the club also meet online, or would you prefer one near your campus?
-                  </p>
+                  <p>Should the club also meet online, or would you prefer one near your campus?</p>
                 </div>
-                <small>
-                  Website walkthrough uses a fixed keyword filter.
-                </small>
+                <small>This website walkthrough uses a fixed keyword filter.</small>
               </div>
             </article>
             <article class="result-panel" data-result="check">
               <div class="result-copy">
-                <button class="result-select" type="button" aria-pressed="false" aria-label="Emphasize check panel; activate again to reset">
-                  CHECK
-                </button>
-                <h3>
-                  The useful details.
-                  <br>
-                  The honest gaps.
-                </h3>
-                <p>
-                  An event window and a registration cutoff answer different questions. Our prepared example keeps both visible.
-                </p>
+                <button class="result-select" type="button" aria-pressed="false" aria-label="Emphasize check. Activate again to clear.">Check</button>
+                <h3>Useful details, and the honest gaps</h3>
+                <p>An event window and a registration cutoff answer different questions. The prepared example keeps both visible.</p>
               </div>
               <div class="result-scene source-scene">
-                <span class="scene-label">
-                  PREPARED EXAMPLE / SOURCE REVIEW NOV 18
-                </span>
-                <h4>
-                  Cosmo Hacks 2026
-                </h4>
+                <span class="scene-label">Prepared example, reviewed November 18, 2026</span>
+                <h4>Cosmo Hacks 2026</h4>
                 <dl>
                   <div>
-                    <dt>
-                      Event window
-                    </dt>
-                    <dd>
-                      Dec 19, 2026 – Jan 18, 2027
-                    </dd>
+                    <dt>Event window</dt>
+                    <dd>Dec 19, 2026 – Jan 18, 2027</dd>
                   </div>
                   <div>
-                    <dt>
-                      Project submissions end
-                    </dt>
-                    <dd>
-                      Jan 18, 2027 · 4 PM CST
-                    </dd>
+                    <dt>Project submissions end</dt>
+                    <dd>Jan 18, 2027, 4 PM CST</dd>
                   </div>
                   <div class="sample-date-row">
-                    <dt>
-                      Registration deadline · sample
-                    </dt>
+                    <dt>Registration deadline, sample</dt>
                     <dd>
                       May 10, 2027
-                      <small class="sample-date-note">
-                        Demo date only · organizer deadline remains unknown.
-                      </small>
+                      <small class="sample-date-note">Demo date only. The organizer deadline remains unknown.</small>
                     </dd>
                   </div>
                 </dl>
-                <button type="button" class="text-link source-notes-trigger" data-source-notes aria-haspopup="dialog">
-                  Read the source notes
-                </button>
+                <button type="button" class="text-link source-notes-trigger" data-source-notes aria-haspopup="dialog">Read the source notes</button>
               </div>
             </article>
             <article class="result-panel" data-result="choose">
               <div class="result-copy">
-                <button class="result-select" type="button" aria-pressed="false" aria-label="Emphasize choose panel; activate again to reset">
-                  CHOOSE
-                </button>
-                <h3>
-                  Your next step.
-                  <br>
-                  Your decision.
-                </h3>
-                <p>
-                  Follow the organizer’s instructions, check eligibility, and choose what fits. Sources stay attached to the possibility.
-                </p>
+                <button class="result-select" type="button" aria-pressed="false" aria-label="Emphasize choose. Activate again to clear.">Choose</button>
+                <h3>The next step stays yours</h3>
+                <p>Follow the organizer’s instructions, check eligibility, and decide what fits. The source stays attached.</p>
               </div>
               <div class="result-scene choice-scene">
-                <span class="scene-label">
-                  PREPARED WEBSITE DEMO
-                </span>
-                <span class="choice-symbol" aria-hidden="true">
-                  ↗
-                </span>
-                <h4>
-                  A place to connect.
-                  <br>
-                  A reason to create.
-                </h4>
-                <p>
-                  Project footage. Source notes. Clear unknowns.
-                </p>
-                <a class="button" href="#demo-preview">
-                  Try the walkthrough
-                </a>
+                <span class="scene-label">Prepared website demo</span>
+                <h4>A place to connect, and a reason to create</h4>
+                <p>Project footage, source notes, and clear unknowns.</p>
+                <a class="text-link" href="#demo-preview">Watch the walkthrough</a>
               </div>
             </article>
           </div>
-          <p class="result-hint">
-            Hover or focus to follow a step. Tap a step label to select or reset.
-          </p>
+          <p class="result-hint">Hover or focus a step to follow it. Activate a step label to select it, or activate it again to clear it.</p>
         </section>
-        <section class="technology-section" id="technology">
-          <div class="wrap technology-panel pitch-glass">
-            <div class="tech-heading">
-              <h2>
-                Technology
-                <br>
-                <em>
-                  And what comes next
-                </em>
-              </h2>
+
+        <section class="technology-section wrap" id="technology">
+          <div class="section-heading">
+            <p class="eyebrow">What is real today</p>
+            <h2>What this project runs, and what it only points toward</h2>
+          </div>
+          <div class="tech-matrix" aria-label="Technology and what is still a direction">
+            <div class="tech-row">
+              <h3 class="tech-category">Runtime and API</h3>
+              <ul class="tech-items">
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/typescript.svg" alt="" width="28" height="28"><span>TypeScript</span><span class="status">In this build</span></span></li>
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/nodedotjs.svg" alt="" width="28" height="28"><span>Node.js</span><span class="status">In this build</span></span></li>
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/hono.svg" alt="" width="28" height="28"><span>Hono</span><span class="status">In this build</span></span></li>
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/zod.svg" alt="" width="28" height="28"><span>Zod</span><span class="status">In this build</span></span></li>
+              </ul>
             </div>
-            <div class="tech-matrix" aria-label="Technology and roadmap">
-              <div class="tech-row">
-                <h3 class="tech-category">
-                  Runtime &amp; API
-                </h3>
-                <ul class="tech-items">
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/typescript.svg" alt="" width="28" height="28">
-                      <span>
-                        TypeScript
-                      </span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/nodedotjs.svg" alt="" width="28" height="28">
-                      <span>
-                        Node.js
-                      </span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/hono.svg" alt="" width="28" height="28">
-                      <span>
-                        Hono
-                      </span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/zod.svg" alt="" width="28" height="28">
-                      <span>
-                        Zod
-                      </span>
-                    </span>
-                  </li>
-                </ul>
-              </div>
-              <div class="tech-row">
-                <h3 class="tech-category">
-                  Agent discovery
-                </h3>
-                <ul class="tech-items">
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/xai.svg" alt="" width="28" height="28">
-                      <span>
-                        xAI / Grok
-                      </span>
-
-                      <span class="sr-only">implemented client; live behavior unverified</span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <svg class="tech-icon tech-concept" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="9" y="2" width="6" height="5" rx="1"/>
-                        <rect x="2" y="17" width="6" height="5" rx="1"/>
-                        <rect x="16" y="17" width="6" height="5" rx="1"/>
-                        <path d="M12 7v5H5v5m7-5h7v5"/>
-                      </svg>
-                      <span>
-                        Agent system
-                      </span>
-
-                      <span class="sr-only">Implemented agent architecture; default engine uses a simulated catalog</span>
-                    </span>
-                  </li>
-                </ul>
-              </div>
-              <div class="tech-row">
-                <h3 class="tech-category">
-                  Evidence &amp; storage
-                </h3>
-                <ul class="tech-items">
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/json.svg" alt="" width="28" height="28">
-                      <span>
-                        JSON
-                      </span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/firebase.svg" alt="" width="28" height="28">
-                      <span>
-                        Firebase / Firestore
-                      </span>
-                    </span>
-                  </li>
-                </ul>
-              </div>
-              <div class="tech-row">
-                <h3 class="tech-category">
-                  This experience
-                </h3>
-                <ul class="tech-items">
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/html5.svg" alt="" width="28" height="28">
-                      <span>
-                        HTML
-                      </span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/css.svg" alt="" width="28" height="28">
-                      <span>
-                        CSS
-                      </span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <img class="tech-icon" src="assets/marks/javascript.svg" alt="" width="28" height="28">
-                      <span>
-                        JavaScript
-                      </span>
-                    </span>
-                  </li>
-                </ul>
-              </div>
-              <div class="tech-row">
-                <h3 class="tech-category">
-                  The direction
-                </h3>
-                <ul class="tech-items">
-                  <li>
-                    <span class="tech-item">
-                      <svg class="tech-icon tech-concept" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="4" y="3" width="16" height="18" rx="2"/>
-                        <path d="M8 8h8M8 12h8M8 16h5"/>
-                      </svg>
-                      <span>
-                        Personal feed
-                      </span>
-
-                      <span class="sr-only">Direction: a personal opportunity feed</span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <svg class="tech-icon tech-concept" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="4" y="3" width="16" height="18" rx="2"/>
-                        <path d="M8 8h8M8 12h8M8 16h5"/>
-                      </svg>
-                      <span>
-                        Dashboard connection
-                      </span>
-
-                      <span class="sr-only">Roadmap concept: dashboard connection, not implemented</span>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="tech-item">
-                      <svg class="tech-icon tech-concept" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 20V6a3 3 0 0 1 6 0v12a3 3 0 0 0 6 0V5M14 8l3-3 3 3"/>
-                      </svg>
-                      <span>
-                        Career roadmaps
-                      </span>
-
-                      <span class="sr-only">Roadmap concept: career roadmaps, not implemented</span>
-                    </span>
-                  </li>
-                </ul>
-              </div>
+            <div class="tech-row">
+              <h3 class="tech-category">Agent discovery</h3>
+              <ul class="tech-items">
+                <li>
+                  <span class="tech-item">
+                    <img class="tech-icon" src="assets/marks/xai.svg" alt="" width="28" height="28">
+                    <span>xAI / Grok</span>
+                    <span class="status">Client in this build. Live behavior is unverified.</span>
+                  </span>
+                </li>
+                <li>
+                  <span class="tech-item">
+                    <svg class="tech-icon tech-concept" viewBox="0 0 24 24" aria-hidden="true" width="28" height="28">
+                      <rect x="9" y="2" width="6" height="5" rx="1"/>
+                      <rect x="2" y="17" width="6" height="5" rx="1"/>
+                      <rect x="16" y="17" width="6" height="5" rx="1"/>
+                      <path d="M12 7v5H5v5m7-5h7v5"/>
+                    </svg>
+                    <span>Agent system</span>
+                    <span class="status">Architecture in this build. The default engine uses a simulated catalog.</span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div class="tech-row">
+              <h3 class="tech-category">Evidence and storage</h3>
+              <ul class="tech-items">
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/json.svg" alt="" width="28" height="28"><span>JSON</span><span class="status">In this build</span></span></li>
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/firebase.svg" alt="" width="28" height="28"><span>Firebase / Firestore</span><span class="status">In this build</span></span></li>
+              </ul>
+            </div>
+            <div class="tech-row">
+              <h3 class="tech-category">This website</h3>
+              <ul class="tech-items">
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/html5.svg" alt="" width="28" height="28"><span>HTML</span><span class="status">In this build</span></span></li>
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/css.svg" alt="" width="28" height="28"><span>CSS</span><span class="status">In this build</span></span></li>
+                <li><span class="tech-item"><img class="tech-icon" src="assets/marks/javascript.svg" alt="" width="28" height="28"><span>JavaScript</span><span class="status">In this build</span></span></li>
+              </ul>
+            </div>
+            <div class="tech-row">
+              <h3 class="tech-category">Also in the app</h3>
+              <ul class="tech-items">
+                <li>
+                  <span class="tech-item">
+                    <svg class="tech-icon tech-concept" viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+                    <span>Personal feed</span>
+                    <span class="status">Shown in the app. The picture on this page is an illustration.</span>
+                  </span>
+                </li>
+                <li>
+                  <span class="tech-item">
+                    <svg class="tech-icon tech-concept" viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+                    <span>Dashboard connection</span>
+                    <span class="status">This site does not sign in to the app.</span>
+                  </span>
+                </li>
+                <li>
+                  <span class="tech-item">
+                    <svg class="tech-icon tech-concept" viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><path d="M5 20V6a3 3 0 0 1 6 0v12a3 3 0 0 0 6 0V5M14 8l3-3 3 3"/></svg>
+                    <span>Career roadmaps</span>
+                    <span class="status">Shown in the app.</span>
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
+
         <section class="closing wrap">
           <div class="closing-copy">
-          <h2>
-            Your next thing
-            <br>
-            starts with
-            <em>
-              curiosity
-            </em>
-          </h2>
-          <p>
-            Explore the prepared student journey.
-          </p>
-          <a class="button" href="#demo-preview">
-            Install the app now!
-          </a>
+            <h2>The source stays beside the next step</h2>
+            <p>The walkthrough is a prepared student journey. It uses the same source notes as the Cosmo Hacks example.</p>
+            <a class="button-primary" href="#demo-preview">Watch the walkthrough</a>
           </div>
         </section>
       </main>
       <footer class="site-footer wrap">
-        <a class="brand" href="#">
+        <a class="brand" href="#home">
           <img class="brand-logo" src="assets/bearrok-mark.svg" width="48" height="44" alt="">
           BearRok
         </a>
-        <span>
-          Early prototype · November 2026
-        </span>
-        <a href="https://github.com/samueldotrung03/BearRok" target="_blank" rel="noopener noreferrer">
-          Follow the build
-        </a>
+        <span>Early prototype, November 2026</span>
+        <a href="https://github.com/samueldotrung03/BearRok" target="_blank" rel="noopener noreferrer">Follow the build<span class="sr-only"> (opens in a new tab)</span></a>
       </footer>
     </div>
+
     <main id="about-view" class="about-view wrap" tabindex="-1" aria-labelledby="about-title" hidden>
-      <div class="about-page-content clarity-content">
-        <div class="about-copy pitch-glass">
-          <div class="about-copy-content entrance-content">
-            <p class="eyebrow">
-              ABOUT US
-            </p>
-            <div>
-              <h1 id="about-title">
-                Built around the student
-              </h1>
-            </div>
-            <p>
-              BearRok is an early student-opportunity project exploring how agents can connect people with communities, events, and useful next steps. This site presents project screenshots, prepared footage, and an illustrated explanation of the agent system.
-            </p>
-          </div>
+      <div class="about-page-content">
+        <div class="about-copy">
+          <p class="eyebrow">About us</p>
+          <h1 id="about-title" tabindex="-1">Built around the student</h1>
+          <p>BearRok is an early project about connecting a student with communities, events, and a next step they can check. This site shows an illustration of the Feed, a prepared recording, and a drawing of the agent system.</p>
+          <a class="button-primary" href="#demo-preview">Watch the walkthrough</a>
         </div>
-        <div class="team-row entrance-followup" aria-label="Project team">
+        <div class="team-row" aria-label="Project team">
           <article class="team-person">
-            <svg class="team-portrait" viewBox="0 0 240 260" role="img" aria-label="Anonymous portrait placeholder">
-              <rect width="240" height="260" rx="18" fill="#e2eaf0"/>
-              <circle cx="120" cy="94" r="43" fill="#9dafbc"/>
-              <path d="M35 260v-33c0-54 35-89 85-89s85 35 85 89v33" fill="#7e96a9"/>
+            <svg class="team-portrait" viewBox="0 0 240 280" role="img" aria-label="Sepia sketch standing in for a portrait">
+              <rect x="12" y="12" width="216" height="256" rx="18" fill="none" stroke="currentColor"/>
+              <path d="M24 24h36M24 24v36" fill="none" stroke="currentColor"/>
+              <circle cx="120" cy="108" r="40" fill="none" stroke="currentColor"/>
+              <path d="M120 28v40M80 108h80" fill="none" stroke="currentColor" opacity="0.45"/>
+              <path d="M52 250c6-58 32-86 68-86s62 28 68 86" fill="none" stroke="currentColor"/>
             </svg>
-            <h2>
-              Brian Huang
-            </h2>
+            <h2>Brian Huang</h2>
           </article>
           <article class="team-person">
-            <svg class="team-portrait" viewBox="0 0 240 260" role="img" aria-label="Anonymous portrait placeholder">
-              <rect width="240" height="260" rx="18" fill="#e2eaf0"/>
-              <circle cx="120" cy="94" r="43" fill="#9dafbc"/>
-              <path d="M35 260v-33c0-54 35-89 85-89s85 35 85 89v33" fill="#7e96a9"/>
+            <svg class="team-portrait" viewBox="0 0 240 280" role="img" aria-label="Sepia sketch standing in for a portrait">
+              <rect x="12" y="12" width="216" height="256" rx="18" fill="none" stroke="currentColor"/>
+              <path d="M180 24h36M216 24v36" fill="none" stroke="currentColor"/>
+              <ellipse cx="120" cy="112" rx="36" ry="44" fill="none" stroke="currentColor"/>
+              <path d="M120 36v32" fill="none" stroke="currentColor" opacity="0.45"/>
+              <path d="M46 252c10-64 36-92 74-92s64 28 74 92" fill="none" stroke="currentColor"/>
             </svg>
-            <h2>
-              Gia Khanh Trieu
-            </h2>
+            <h2>Gia Khanh Trieu</h2>
           </article>
           <article class="team-person">
-            <svg class="team-portrait" viewBox="0 0 240 260" role="img" aria-label="Anonymous portrait placeholder">
-              <rect width="240" height="260" rx="18" fill="#e2eaf0"/>
-              <circle cx="120" cy="94" r="43" fill="#9dafbc"/>
-              <path d="M35 260v-33c0-54 35-89 85-89s85 35 85 89v33" fill="#7e96a9"/>
+            <svg class="team-portrait" viewBox="0 0 240 280" role="img" aria-label="Sepia sketch standing in for a portrait">
+              <rect x="12" y="12" width="216" height="256" rx="18" fill="none" stroke="currentColor"/>
+              <path d="M24 244h36M24 244v-36" fill="none" stroke="currentColor"/>
+              <circle cx="120" cy="104" r="38" fill="none" stroke="currentColor"/>
+              <circle cx="120" cy="104" r="18" fill="none" stroke="currentColor" opacity="0.45"/>
+              <path d="M58 248c4-52 28-78 62-78s58 26 62 78" fill="none" stroke="currentColor"/>
             </svg>
-            <h2>
-              Samuel Do
-            </h2>
+            <h2>Samuel Do</h2>
           </article>
         </div>
       </div>
     </main>
+
     <main id="demo-preview-view" class="demo-page wrap" tabindex="-1" aria-labelledby="demo-page-title" hidden>
-      <section class="screening-room pitch-glass clarity-content" aria-labelledby="demo-page-title">
+      <section class="screening-room" aria-labelledby="demo-page-title">
         <header class="demo-page-heading">
-          <div class="entrance-content">
-            <p class="eyebrow">
-              PREPARED WALKTHROUGH
-            </p>
-            <h1 id="demo-page-title">
-              A quick look at
-              <em>
-                BearRok
-              </em>
-            </h1>
-          </div>
+          <p class="eyebrow">Prepared walkthrough</p>
+          <h1 id="demo-page-title" tabindex="-1">A quiet look at the prepared demo</h1>
+          <p class="lede">The recording is a prepared student feed. The notes below describe the agent code.</p>
+          <a class="button-primary" href="#workflow">Read the agent design</a>
         </header>
-        <div class="screening-player entrance-followup">
+        <div class="screening-player">
           <video id="demo-preview-video" aria-label="Recorded walkthrough of the prepared demo" controls playsinline preload="metadata" poster="assets/demo-poster.jpg" width="1200" height="750">
             <source src="assets/demo-walkthrough.webm" type="video/webm">
             Your browser cannot play this video. Read the guided walkthrough below.
           </video>
         </div>
-        <footer class="screening-footer entrance-followup">
+        <footer class="screening-footer">
           <div class="demo-page-actions">
-            <button class="button demo-download" type="button" disabled aria-label="Download now! (not available yet)" title="Download is not available yet">
-              Download now!
-            </button>
+            <button class="button demo-download" type="button" disabled>Download is not ready</button>
           </div>
         </footer>
         <section class="grok-walkthrough" id="grok-walkthrough" aria-labelledby="grok-walkthrough-title">
-          <p class="walkthrough-disclosure">
-            The video shows a prepared student feed. The walkthrough below explains the agent code behind BearRok.
-          </p>
-          <h2 id="grok-walkthrough-title">
-            What <strong>Grok</strong> does
-            <em>
-              behind the feed
-            </em>
-          </h2>
-          <aside class="grok-spotlight" aria-labelledby="grok-spotlight-title">
-            <p class="eyebrow">
-              GROK · SEARCH + STRUCTURED REASONING
-            </p>
-            <h3 id="grok-spotlight-title">
-              Grok search, with a team behind each result
-            </h3>
-            <p>
-              A single sequential pass handles each phase in turn. Here, managers explore different slices concurrently, and shared URL deduplication limits repeated reading. Separate reviewers check student fit and current source status.
-            </p>
+          <p class="walkthrough-disclosure">The video shows a prepared student feed. The notes below explain the agent code behind BearRok.</p>
+          <h2 id="grok-walkthrough-title">What <strong>Grok</strong> does behind the feed</h2>
+          <aside class="glass grok-spotlight" aria-labelledby="grok-spotlight-title">
+            <p class="eyebrow">Grok, search and structured reasoning</p>
+            <h3 id="grok-spotlight-title">Grok search, with a team behind each result</h3>
+            <p>Managers explore different slices at the same time, and shared URL deduplication limits repeated reading. Separate reviewers check student fit and the current source.</p>
             <div class="grok-search-advantages">
-              <p>
-                <strong>
-                  Web search gives the team evidence
-                </strong>
-                Scouts find public postings. Extractors read official pages and collect the words and URLs behind eligibility, dates, and application details.
-              </p>
-              <p>
-                <strong>
-                  Optional X search adds another lead source
-                </strong>
-                When enabled, X search can surface organizer announcements. Workers follow promising leads through the same reading and independent checking steps.
-              </p>
+              <p><strong>Web search gives the team evidence</strong> Scouts find public postings. Extractors read official pages and collect the words and URLs behind eligibility, dates, and application details.</p>
+              <p><strong>Optional X search adds another lead source</strong> When it is enabled, X search can surface organizer announcements. Workers follow promising leads through the same reading and checking steps.</p>
             </div>
           </aside>
-          <p class="walkthrough-example">
-            <strong>
-              Example student request
-            </strong>
-            “I’m a first-year student looking for paid software internships in Berkeley or remote. No events.”
-          </p>
+          <p class="walkthrough-example"><strong>Example student request</strong> “I’m a first-year student looking for paid software internships in Berkeley or remote. No events.”</p>
           <ol class="walkthrough-steps">
             <li>
-              <h3>
-                Turn your needs into a brief
-              </h3>
-              <p>
-                The master reads your profile, background, and feedback. Your notes carry the most weight. If you ask for paid roles and rule out events, those preferences become criteria for every manager.
-              </p>
+              <h3>Turn your needs into a brief</h3>
+              <p>The master reads your profile, background, and feedback. Your notes carry the most weight. If you ask for paid roles and rule out events, those preferences become criteria for every manager.</p>
             </li>
             <li>
-              <h3>
-                Divide the search across four managers
-              </h3>
-              <p>
-                Four search managers can look for internships in parallel. They divide the work by field, employer, location, or source and send small jobs to a shared worker queue.
-              </p>
+              <h3>Divide the search across four managers</h3>
+              <p>Four search managers can look for internships in parallel. They divide the work by field, employer, location, or source, and they send small jobs to a shared worker queue.</p>
             </li>
             <li>
-              <h3>
-                Find leads and read the source
-              </h3>
-              <p>
-                Grok scouts search the web. Extractors open organizer or employer pages and collect details with quotes and URLs. Scouts can also search X for leads when X search is enabled. The default configuration uses web search.
-              </p>
+              <h3>Find leads and read the source</h3>
+              <p>Grok scouts search the web. Extractors open organizer or employer pages and collect details with quotes and URLs. Scouts can also search X for leads when X search is enabled. The default configuration uses web search.</p>
             </li>
             <li>
-              <h3>
-                Check fit and check whether it is open
-              </h3>
-              <p>
-                Two reviewers make separate judgments. One checks whether the role meets this student’s criteria. The other checks whether the posting is real and open. A senior-only or closed role is rejected. Dates must have evidence. When no current page states a deadline, it stays unknown.
-              </p>
+              <h3>Check fit and whether it is open</h3>
+              <p>Two reviewers work separately. One checks whether the role meets this student’s criteria. The other checks whether the posting is real and open. A senior-only or closed role is rejected. A date needs evidence. When no current page states a deadline, the deadline stays unknown.</p>
             </li>
             <li>
-              <h3>
-                Give the student a useful next step
-              </h3>
-              <p>
-                The presentation manager explains why a kept role fits. Application readers collect prompts and materials. A suitable paid remote internship can reach the feed with its apply link and supporting details. Saves, likes, and dislikes guide the next run.
-              </p>
+              <h3>Offer a next step the student can check</h3>
+              <p>The presentation manager explains why a kept role fits. Application readers collect prompts and materials. A paid remote internship that passes the checks can reach the feed with its apply link and supporting details. Saves, likes, and dislikes guide the next run.</p>
             </li>
           </ol>
-          <p class="walkthrough-sources">
-            <a href="#workflow">
-              Read the agent design
-            </a>
-          </p>
+          <p class="walkthrough-sources"><a href="#workflow">Read the agent design</a></p>
         </section>
       </section>
     </main>
+
     <dialog id="evidence-dialog" aria-labelledby="dialog-title">
       <div class="dialog-top">
-        <p class="eyebrow">
-          BEHIND THE RESULT
-        </p>
-        <button id="close-dialog" class="icon-button" aria-label="Close source notes">
-          ×
-        </button>
+        <h2 id="dialog-title">Source notes for Cosmo Hacks 2026</h2>
+        <button id="close-dialog" class="glass icon-button" type="button">Close</button>
       </div>
-      <div id="dialog-body">
-      </div>
+      <div id="dialog-body"></div>
     </dialog>
-    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" hidden>↑</button>
+    <button type="button" class="glass back-to-top" id="back-to-top" aria-label="Back to top" hidden>Top</button>
   </body>
 </html>

@@ -28,17 +28,17 @@ export function Sheet({ item, onClose, goTo, intent }: { item: Item; onClose: ()
     >
       <div className="ap-sheet-body">
         <div className="flex items-start justify-between gap-4 border-b border-line px-6 pt-5 pb-4">
-          <h2 id="ap-sheet-title" className="font-display text-3xl leading-tight">
+          <h2 id="ap-sheet-title" className="text-2xl leading-tight font-semibold">
             {item.opportunity.title}
           </h2>
-          <button type="button" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-xl text-ink-3 hover:bg-slate-100 hover:text-ink" aria-label="Close">
+          <button type="button" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-3 hover:bg-surface-2 hover:text-ink" aria-label="Close">
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
         <div className="px-6 pt-4">
           <Summary item={item} goTo={goTo} compact />
         </div>
-        <div className="mt-5 border-t border-line bg-slate-50/60 p-6">
+        <div className="mt-5 border-t border-line bg-surface-2 p-6">
           <Workspace item={item} intent={intent} />
         </div>
       </div>

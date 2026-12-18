@@ -54,7 +54,7 @@ export function TabEditor({
             <Check className="size-4" aria-hidden="true" />
             {tab.done ? 'Done' : 'Mark part done'}
           </button>
-          <button type="button" className="pt-icon-btn" onClick={onDelete} aria-label={`Delete ${tab.title || 'this part'}`} title="Delete this part">
+          <button type="button" className="pt-icon-btn pt-danger" onClick={onDelete} aria-label={`Delete ${tab.title || 'this part'}`} title="Delete this part">
             <Trash className="size-4" aria-hidden="true" />
           </button>
         </span>

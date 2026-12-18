@@ -18,7 +18,7 @@ export function NewApplicationButton({ disabled = false, variant = 'header' }: {
     <>
       <button
         type="button"
-        className={variant === 'header' ? 'apl-new' : 'btn-primary inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-medium text-white'}
+        className={variant === 'header' ? 'apl-new' : 'btn-primary inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium'}
         onClick={() => setOpen(true)}
         disabled={disabled}
         title={disabled ? 'Your account cannot be reached right now' : undefined}
@@ -94,10 +94,10 @@ function NewApplicationDialog({ onClose }: { onClose: () => void }) {
       }}
     >
       <div className="apl-dialog-head">
-        <h2 id="apl-new-title" className="font-display text-3xl leading-tight">
+        <h2 id="apl-new-title" className="text-2xl leading-tight font-semibold">
           New application
         </h2>
-        <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-ink-3 hover:bg-slate-100">
+        <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="grid size-11 place-items-center rounded-lg text-ink-3 hover:bg-surface-2">
           <X className="size-5" aria-hidden="true" />
         </button>
       </div>
@@ -115,7 +115,7 @@ function NewApplicationDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         {error && (
-          <p className="mt-4 text-sm text-orange-700" role="alert">
+          <p className="ap-danger mt-4 text-sm" role="alert">
             {error}
           </p>
         )}

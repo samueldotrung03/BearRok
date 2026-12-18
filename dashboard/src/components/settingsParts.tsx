@@ -4,8 +4,13 @@ import type { ReactNode } from 'react';
 export type Tone = 'on' | 'off' | 'wait' | 'warn';
 
 export function Status({ tone, children }: { tone: Tone; children: ReactNode }) {
-  const style = { on: 'bg-emerald-50 text-emerald-800', off: 'bg-slate-100 text-ink-2', wait: 'bg-brand-soft text-ink-2', warn: 'bg-amber-50 text-amber-800' }[tone];
-  const dot = { on: 'bg-emerald-500', off: 'bg-slate-400', wait: 'bg-brand', warn: 'bg-amber-500' }[tone];
+  const style = {
+    on: 'bg-brand-soft text-ink',
+    off: 'bg-surface-3 text-ink-2',
+    wait: 'bg-brand-soft text-ink-2',
+    warn: 'bg-[var(--warn-soft)] text-sepia',
+  }[tone];
+  const dot = { on: 'bg-brand', off: 'bg-ink-3', wait: 'bg-sepia', warn: 'bg-sepia' }[tone];
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${style}`}>
       <span className={`size-1.5 rounded-full ${dot}`} aria-hidden="true" />
@@ -18,8 +23,8 @@ export function ActionButton({ primary, children, ...button }: React.ComponentPr
   return (
     <button
       type="button"
-      className={`h-10 shrink-0 rounded-xl px-4 text-sm font-semibold transition disabled:opacity-60 ${
-        primary ? 'btn-primary text-white' : 'border border-line bg-white text-ink hover:bg-slate-50'
+      className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-semibold transition disabled:opacity-60 sm:min-h-7 ${
+        primary ? 'btn-primary' : 'border border-line bg-surface text-ink hover:bg-surface-2'
       }`}
       {...button}
     >
@@ -49,6 +54,11 @@ export function Row({ icon, title, text, status, action, children }: { icon: Rea
   );
 }
 
+/**
+ * The kit Switch always paints a visible label, and its on-colour is a hex the kit owns.
+ * This control keeps the existing name (an accessible label, not a second title) and uses lapis.
+ * The track is 28px; the invisible inset makes the hit target 44px.
+ */
 export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (next: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button
@@ -58,13 +68,13 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition after:absolute after:-inset-2 after:content-[''] disabled:opacity-50 ${checked ? 'bg-brand' : 'bg-slate-300'}`}
+      className={`relative h-7 w-12 shrink-0 rounded-full border border-line transition after:absolute after:-inset-2 after:content-[''] disabled:opacity-50 ${checked ? 'bg-brand' : 'bg-surface-3'}`}
     >
-      <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : ''}`} aria-hidden="true" />
+      <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-[var(--on-photo)] shadow-card transition-transform ${checked ? 'translate-x-5' : ''}`} aria-hidden="true" />
     </button>
   );
 }
 
 export const Note = ({ kind, children }: { kind: 'error' | 'ok'; children: ReactNode }) => (
-  <p className={`rounded-xl px-3.5 py-2.5 text-sm font-medium ${kind === 'error' ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-800'}`}>{children}</p>
+  <p className={`rounded-xl px-3.5 py-2.5 text-sm font-medium ${kind === 'error' ? 'bg-[var(--danger-soft)] text-[var(--danger)]' : 'bg-surface-2 text-ink'}`}>{children}</p>
 );

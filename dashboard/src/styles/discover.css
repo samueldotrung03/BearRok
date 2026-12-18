@@ -43,11 +43,9 @@
 .dc-chat {
   position: relative;
   border-radius: 24px;
-  border: 1px solid white;
-  background: rgb(255 255 255 / 0.9);
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 
 .dc-panel {
@@ -66,14 +64,13 @@
 
 .dc-quiz-glow {
   position: absolute;
-  inset: -40% -20% auto auto;
-  width: 70%;
-  height: 90%;
-  z-index: -1;
-  background:
-    radial-gradient(closest-side, rgb(36 91 216 / 0.14), transparent),
-    radial-gradient(closest-side at 30% 70%, rgb(124 77 255 / 0.1), transparent);
-  filter: blur(8px);
+  inset: auto -12% -20% auto;
+  width: 46%;
+  height: 46%;
+  z-index: 0;
+  border: 1px solid var(--sepia);
+  border-radius: 50%;
+  opacity: 0.28;
   pointer-events: none;
 }
 
@@ -88,17 +85,15 @@
 /* ---------- Path mark and numbers ---------- */
 
 .dc-mark {
-  --dc-hue: var(--color-brand);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: white;
-  background:
-    radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.45), transparent 55%),
-    var(--dc-hue);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 6px 14px -6px var(--dc-hue);
+  color: var(--on-brand);
+  background: var(--lapis);
+}
+
+.dc-mark.is-sepia {
+  background: var(--sepia);
 }
 
 .dc-mark-sm {
@@ -135,7 +130,8 @@
 }
 
 .dc-percent {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: 600;
   line-height: 0.9;
   letter-spacing: -0.02em;
   color: var(--color-ink);
@@ -144,11 +140,11 @@
 
 .dc-percent-sign {
   margin-left: 1px;
-  font-size: 0.5em;
+  font-size: 11px;
   color: var(--color-ink-3);
 }
 
-/* A thin rounded meter. The fill colour is set inline per path, or falls back to the brand. */
+/* A thin rounded meter. The fill is lapis; the width is set inline. */
 .dc-bar {
   display: block;
   height: 6px;
@@ -158,11 +154,12 @@
   overflow: hidden;
 }
 
-.dc-bar > span {
+.dc-bar > span,
+.dc-runner-bar > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--dc-hue, var(--color-brand));
+  background: var(--lapis);
   transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -174,23 +171,37 @@
 }
 
 .dc-progress-dot {
+  position: relative;
   display: block;
-  width: 22px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-line);
-  transition:
-    background 0.2s,
-    width 0.25s;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: transparent;
 }
 
-.dc-progress-dot.is-done {
-  background: rgb(36 91 216 / 0.45);
+.dc-progress-dot::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  transform: translateY(-50%);
+}
+
+.dc-progress-dot.is-done::before {
+  background: var(--lapis-pale);
+  box-shadow: inset 0 0 0 1px var(--lapis);
 }
 
 .dc-progress-dot.is-current {
-  width: 34px;
-  background: var(--color-brand);
+  width: 40px;
+}
+
+.dc-progress-dot.is-current::before {
+  background: var(--lapis);
 }
 
 .dc-option {
@@ -200,8 +211,8 @@
   min-height: 62px;
   padding: 12px 14px;
   border-radius: 16px;
-  border: 1px solid var(--color-line);
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--surface);
   text-align: left;
   font-size: 15px;
   font-weight: 500;
@@ -215,15 +226,14 @@
 }
 
 .dc-option:hover {
-  border-color: rgb(36 91 216 / 0.45);
+  border-color: var(--line-strong);
   box-shadow: var(--shadow-card);
-  transform: translateY(-1px);
 }
 
 .dc-option.is-chosen {
-  border-color: var(--color-brand);
-  background: var(--color-brand-soft);
-  box-shadow: 0 0 0 3px rgb(36 91 216 / 0.14);
+  border-color: var(--lapis);
+  background: var(--lapis-pale);
+  box-shadow: 0 0 0 3px var(--lapis-pale);
 }
 
 .dc-key {
@@ -242,9 +252,9 @@
 }
 
 .dc-option.is-chosen .dc-key {
-  border-color: var(--color-brand);
-  color: white;
-  background: var(--color-brand);
+  border-color: var(--lapis);
+  color: var(--on-brand);
+  background: var(--lapis);
 }
 
 .dc-ghost {
@@ -271,11 +281,11 @@
   height: 40px;
   padding: 0 14px;
   border-radius: 9px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-ink);
-  background: white;
+  color: var(--ink);
+  background: var(--surface);
   transition:
     border-color 0.15s,
     color 0.15s;
@@ -345,8 +355,8 @@
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--color-brand);
-  box-shadow: 0 0 0 4px rgb(36 91 216 / 0.15);
+  background: var(--lapis);
+  box-shadow: 0 0 0 4px var(--lapis-pale);
 }
 
 /* ---------- Match list ---------- */
@@ -362,13 +372,13 @@
 }
 
 .dc-match:hover {
-  background: rgb(243 247 252 / 0.8);
+  background: var(--surface-2);
 }
 
 .dc-match.is-selected {
-  border-color: var(--color-line);
-  background: white;
-  box-shadow: var(--shadow-card);
+  border-color: var(--lapis);
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--lapis);
 }
 
 .dc-match-main {
@@ -397,8 +407,8 @@
   height: 28px;
   border-radius: 9px;
   border: 1px solid var(--color-line);
-  color: var(--color-ink-3);
-  background: white;
+  color: var(--ink-3);
+  background: var(--surface);
   transition:
     color 0.15s,
     border-color 0.15s,
@@ -411,9 +421,9 @@
 }
 
 .dc-compare-toggle.is-on {
-  color: white;
-  border-color: var(--color-brand);
-  background: var(--color-brand);
+  color: var(--brand-text);
+  border-color: var(--lapis);
+  background: var(--lapis-pale);
 }
 
 .dc-compare-toggle:disabled {
@@ -429,8 +439,8 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--sepia);
+  background: var(--warn-soft);
   animation: dc-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.4);
 }
 
@@ -440,10 +450,9 @@
   gap: 10px;
   padding: 8px 14px 8px 9px;
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.88);
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   transition:
     transform 0.2s,
     box-shadow 0.2s;
@@ -471,7 +480,7 @@
   inset: 0 0 auto;
   height: 140px;
   border-radius: 24px 24px 0 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--dc-hue) 10%, transparent), transparent);
+  background: linear-gradient(180deg, var(--lapis-pale), transparent);
   pointer-events: none;
 }
 
@@ -565,7 +574,7 @@
 }
 
 .dc-segs > span.is-on {
-  background: var(--dc-hue, var(--color-brand));
+  background: var(--lapis);
 }
 
 .dc-skill {
@@ -577,7 +586,7 @@
   flex-shrink: 0;
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -604,21 +613,17 @@
 }
 
 .dc-overlap-expected {
-  border: 1px dashed color-mix(in srgb, var(--dc-hue) 45%, var(--color-line));
-  background: color-mix(in srgb, var(--dc-hue) 6%, white);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
 }
 
 .dc-overlap-you {
-  background: var(--dc-hue);
+  background: var(--lapis);
   transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dc-overlap-you.is-planned {
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--dc-hue) 55%, white) 0 4px,
-    color-mix(in srgb, var(--dc-hue) 25%, white) 4px 8px
-  );
+  background: repeating-linear-gradient(-45deg, var(--lapis-pale) 0 4px, var(--surface) 4px 8px);
 }
 
 .dc-years {
@@ -643,16 +648,16 @@
   width: 100%;
   min-height: 4px;
   border-radius: 6px 6px 2px 2px;
-  background: color-mix(in srgb, var(--dc-hue) 30%, white);
+  background: var(--lapis-pale);
 }
 
 .dc-year.is-you > span {
-  background: var(--dc-hue);
+  background: var(--lapis);
 }
 
 .dc-year small {
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
   color: var(--color-ink-3);
 }
@@ -729,8 +734,8 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: white;
-  background: var(--dc-hue);
+  color: var(--on-brand);
+  background: var(--lapis);
 }
 
 /* ---------- Chat ---------- */
@@ -754,11 +759,8 @@
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  color: white;
-  background:
-    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.55), transparent 50%),
-    conic-gradient(from 200deg, #245bd8, #7c4dff, #3fb6ff, #245bd8);
-  box-shadow: 0 6px 14px -6px rgb(36 91 216 / 0.7);
+  color: var(--on-brand);
+  background: var(--lapis);
 }
 
 .dc-chat-thread {
@@ -776,7 +778,7 @@
 .dc-chat-empty {
   padding: 18px 16px;
   border-radius: 18px;
-  background: linear-gradient(160deg, var(--color-brand-soft), rgb(255 255 255 / 0));
+  background: var(--lapis-pale);
 }
 
 .dc-answer {
@@ -798,8 +800,8 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  color: #92400e;
-  background: #fef3c7;
+  color: var(--sepia);
+  background: var(--warn-soft);
 }
 
 .dc-action {
@@ -809,11 +811,11 @@
   height: 30px;
   padding: 0 11px;
   border-radius: 999px;
-  border: 1px solid rgb(36 91 216 / 0.35);
+  border: 1px solid var(--line-strong);
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-brand);
-  background: white;
+  color: var(--brand-text);
+  background: var(--surface);
   transition:
     background 0.15s,
     color 0.15s,
@@ -826,13 +828,13 @@
 }
 
 .dc-action.is-primary {
-  border-color: var(--color-brand);
-  color: white;
-  background: var(--color-brand);
+  border-color: var(--lapis);
+  color: var(--on-brand);
+  background: var(--lapis);
 }
 
 .dc-action.is-primary:hover {
-  background: #1d4fc4;
+  background: var(--lapis);
 }
 
 .dc-chips {
@@ -896,8 +898,8 @@
   border: 1px solid var(--color-line);
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-ink-2);
-  background: white;
+  color: var(--ink-2);
+  background: var(--surface);
   transition:
     border-color 0.15s,
     color 0.15s,
@@ -961,7 +963,7 @@
 }
 
 .dc-table tbody tr:hover td {
-  background: rgb(243 247 252 / 0.7);
+  background: var(--surface-2);
 }
 
 /* ---------- Toast ---------- */
@@ -981,8 +983,9 @@
   gap: 12px;
   padding: 8px 8px 8px 10px;
   border-radius: 999px;
-  color: var(--color-ink);
-  background: rgb(255 255 255 / 0.96);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-lift);
   pointer-events: auto;
   animation: dc-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1053,12 +1056,15 @@
   .dc-climb,
   .dc-toast,
   .dc-typing span,
-  .dc-caret {
+  .dc-caret,
+  .dc-think-line,
+  .dc-step-mark.is-working,
+  .dc-ask,
+  .dc-road {
     animation: none;
   }
 
   .dc-think-line {
-    animation: none;
     opacity: 1;
   }
 
@@ -1068,13 +1074,21 @@
   .dc-option,
   .dc-progress-dot,
   .dc-goal-pill,
-  .dc-action {
+  .dc-action,
+  .dc-finder-toggle svg,
+  .dc-step-key,
+  .dc-steps-list li,
+  .dc-match,
+  .dc-soft,
+  .dc-chip,
+  .dc-road {
     transition: none;
   }
 
   .dc-option:hover,
   .dc-action:hover,
-  .dc-goal-pill:hover {
+  .dc-goal-pill:hover,
+  .dc-road:hover {
     transform: none;
   }
 }
@@ -1112,8 +1126,8 @@
   border: 1px dashed var(--color-line);
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-ink-2);
-  background: white;
+  color: var(--ink-2);
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -1149,11 +1163,17 @@
 
 .dc-learn-field:focus-within {
   border-color: var(--color-brand);
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .dc-learn-field input {
   flex: 1;
+  align-self: stretch;
+  height: auto;
   min-width: 0;
+  margin: 0;
+  padding: 0;
   font-size: 14px;
   color: var(--color-ink);
   background: transparent;
@@ -1284,10 +1304,10 @@
 }
 
 .dc-step.is-on {
-  color: var(--color-ink);
+  color: var(--ink);
   font-weight: 600;
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
+  background: var(--lapis-pale);
+  box-shadow: inset 3px 0 0 var(--lapis);
 }
 
 /* The number key shortcut, shown only on the chosen tab and on hover so the list stays quiet. */
@@ -1309,9 +1329,8 @@
   width: 24px;
   height: 24px;
   font-size: 20px;
-  color: var(--color-ink-3);
-  opacity: 0.5;
-  transition: color 0.15s, opacity 0.15s;
+  color: var(--sepia);
+  transition: color 0.15s;
 }
 
 .dc-part-icon,
@@ -1319,25 +1338,19 @@
   display: block;
 }
 
-.dc-step-mark.is-done {
-  color: var(--color-ink-2);
-  opacity: 1;
+.dc-step-mark.is-done,
+.dc-step.is-on .dc-step-mark,
+.dc-step-mark.is-working {
+  color: var(--lapis);
 }
 
 .dc-step-mark.is-working {
-  color: var(--brand-text);
-  opacity: 1;
   animation: dc-blink 1.2s ease-in-out infinite;
-}
-
-.dc-step.is-on .dc-step-mark {
-  color: var(--brand-text);
 }
 
 /* A part that did not finish: what stopped it, then the way to search it again. */
 .dc-step-mark.is-failed {
   color: var(--danger);
-  opacity: 1;
 }
 
 /* Where a part is, under its tab name, while it is not simply ready. */
@@ -1739,17 +1752,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Under 1024 px the tabs become one row above the part, scrolling sideways if they must. */
+  /* Under 1024 px the tabs sit above the part and wrap, so the page does not scroll sideways. */
   .dc-steps {
     position: static;
     display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
   }
 
   .dc-step {
     width: auto;
-    flex-shrink: 0;
+    flex: 1 1 160px;
   }
 
   .dc-step-key {
@@ -1855,8 +1867,8 @@
   background: var(--color-brand-soft);
 }
 
-.dc-steps-list li:focus {
-  outline: none;
+.dc-step {
+  min-height: 44px;
 }
 
 /* The "Add more" window. */
@@ -1874,7 +1886,8 @@
 }
 
 .dc-ask::backdrop {
-  background: rgb(21 43 67 / 0.45);
+  background: var(--ink);
+  opacity: 0.4;
 }
 
 .dc-ask-head {
@@ -1969,142 +1982,14 @@
   }
 }
 
-/* ---------- Dark theme ---------- */
-
-:root[data-theme='dark'] :is(.dc-panel, .dc-quiz, .dc-detail, .dc-chat) {
-  border-color: var(--color-line);
-  background: var(--surface);
-}
-:root[data-theme='dark'] .dc-mark {
-  background:
-    radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.25), transparent 55%),
-    var(--dc-hue);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
-}
-:root[data-theme='dark'] :is(.dc-option, .dc-soft, .dc-compare-toggle, .dc-chip, .dc-select) {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .dc-option:hover {
-  border-color: var(--line-strong);
-  box-shadow: none;
-}
-:root[data-theme='dark'] .dc-option.is-chosen {
-  border-color: var(--color-brand);
-  background: var(--color-brand-soft);
-  box-shadow: 0 0 0 3px rgb(110 155 255 / 0.14);
-}
-:root[data-theme='dark'] .dc-option.is-chosen .dc-key {
-  color: #fff;
-}
-:root[data-theme='dark'] .dc-soft.is-on {
-  color: var(--brand-text);
-  background: var(--color-brand-soft);
-}
-:root[data-theme='dark'] .dc-match:hover {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .dc-match.is-selected {
-  background: var(--surface-3);
-  box-shadow: none;
-}
-:root[data-theme='dark'] .dc-compare-toggle:hover:not(:disabled) {
-  color: var(--brand-text);
-}
-:root[data-theme='dark'] .dc-compare-toggle.is-on {
-  color: #fff;
-  background: var(--color-brand);
-}
-:root[data-theme='dark'] .dc-climb {
-  color: var(--ok);
-  background: var(--ok-soft);
-}
-:root[data-theme='dark'] .dc-goal-pill {
-  background: var(--surface-glass);
-  box-shadow: 0 0 0 1px var(--color-line), var(--shadow-card);
-}
-:root[data-theme='dark'] .dc-goal-pill:hover {
-  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-lift);
-}
-:root[data-theme='dark'] .dc-skill-tag {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .dc-skill-tag.is-core {
-  color: var(--brand-text);
-  background: var(--color-brand-soft);
-}
-:root[data-theme='dark'] .dc-overlap-expected {
-  background: color-mix(in srgb, var(--dc-hue) 10%, var(--surface-2));
-}
-:root[data-theme='dark'] .dc-overlap-you.is-planned {
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--dc-hue) 60%, var(--surface)) 0 4px,
-    color-mix(in srgb, var(--dc-hue) 25%, var(--surface)) 4px 8px
-  );
-}
-:root[data-theme='dark'] .dc-year > span {
-  background: color-mix(in srgb, var(--dc-hue) 35%, var(--surface-3));
-}
-:root[data-theme='dark'] .dc-year.is-you > span {
-  background: var(--dc-hue);
-}
-:root[data-theme='dark'] .dc-chat-orb {
-  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.7);
-}
-:root[data-theme='dark'] .dc-answer {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .dc-unknown {
-  color: var(--warn);
-  background: var(--warn-soft);
-}
-:root[data-theme='dark'] .dc-action {
-  border-color: rgb(110 155 255 / 0.3);
-  color: var(--brand-text);
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .dc-action:hover {
-  background: var(--color-brand-soft);
-}
-:root[data-theme='dark'] .dc-action.is-primary {
-  border-color: var(--color-brand);
-  color: #fff;
-  background: var(--color-brand);
-}
-:root[data-theme='dark'] .dc-action.is-primary:hover {
-  background: #5387f6;
-}
-:root[data-theme='dark'] :is(.dc-chip:hover:not(:disabled), .dc-select:hover, .dc-select:focus-visible) {
-  color: var(--brand-text);
-}
-:root[data-theme='dark'] .dc-chip.is-on {
-  color: var(--brand-text);
-  background: var(--color-brand-soft);
-}
-:root[data-theme='dark'] .dc-table tbody tr:hover td {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .dc-toast {
-  background: var(--surface-glass);
-  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-lift);
-}
-:root[data-theme='dark'] .dc-learn-field {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .dc-skel span {
-  background: var(--surface-3);
-}
-:root[data-theme='dark'] .dc-step.is-on {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .dc-ask-field {
-  background: var(--surface-2);
-}
+/* Dark colours come from the theme tokens. The scrim is the one exception:
+   light --ink is already dark, and dark --ink is light, so the dim uses the canvas. */
 :root[data-theme='dark'] .dc-ask::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background: var(--canvas);
+  opacity: 0.72;
 }
 
-/* How to start: the way over to the same steps as a road on the Roadmap page. */
+/* How to start: the same steps as a road on the Roadmap page. Paper, not a second solid. */
 .dc-road {
   display: flex;
   align-items: center;
@@ -2113,14 +1998,13 @@
   margin-bottom: 16px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: linear-gradient(120deg, var(--color-brand), #4aa8ff 70%, #37d6a0);
-  box-shadow: 0 12px 30px -14px rgb(36 91 216 / 0.7);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   text-align: left;
-  color: #fff;
-  transition: transform 0.2s;
+  color: var(--ink);
 }
 .dc-road:hover {
-  transform: translateY(-1px);
+  border-color: var(--lapis);
 }
 .dc-road > span:nth-child(2) {
   flex: 1;
@@ -2129,13 +2013,14 @@
 .dc-road strong {
   display: block;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dc-road small {
   display: block;
   margin-top: 2px;
-  font-size: 12.5px;
-  opacity: 0.9;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-2);
 }
 .dc-road-icon {
   display: grid;
@@ -2144,7 +2029,8 @@
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.2);
+  color: var(--on-brand);
+  background: var(--lapis);
 }
 .dc-road svg {
   flex-shrink: 0;
@@ -2152,7 +2038,196 @@
   height: 18px;
 }
 
+/* The one solid lapis action on a screen. Quiet buttons stay .dc-soft. */
+.dc-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--lapis);
+  color: var(--on-brand);
+  font-size: 14px;
+  font-weight: 600;
+}
+.dc-solid:hover:not(:disabled) {
+  background: var(--lapis);
+}
+.dc-solid:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.dc-ask-send {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+.dc-live {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--lapis);
+}
+
+.dc-toast-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--lapis);
+  color: var(--on-brand);
+}
+.dc-toast-dismiss {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--ink-3);
+}
+.dc-toast-dismiss:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.dc-level {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.dc-level.is-strong {
+  background: var(--lapis-pale);
+  color: var(--brand-text);
+}
+.dc-level.is-explore {
+  background: var(--warn-soft);
+  color: var(--sepia);
+}
+
+.dc-best,
+.dc-clear,
+.dc-have {
+  color: var(--brand-text);
+}
+
+.dc-ask-field:focus-visible {
+  border-color: var(--lapis);
+  box-shadow: 0 0 0 3px var(--lapis-pale);
+  outline: none;
+}
+.dc-steps-list li:focus {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+.dc-ask-scroll {
+  display: grid;
+  gap: 16px;
+  min-height: 0;
+  max-height: min(52dvh, 24rem);
+  overflow-y: auto;
+}
+
 /* The careers the student keeps in their career interests, under the quick picks. */
 .dc-interests .dc-eyebrow {
   margin: 0 4px 0 0;
+}
+
+@media (max-width: 639px) {
+  .dc-chip,
+  .dc-soft,
+  .dc-ghost,
+  .dc-action,
+  .dc-finder-toggle,
+  .dc-show-all,
+  .dc-select,
+  .dc-learn-field,
+  .dc-solid,
+  .dc-runner,
+  .dc-ask-close {
+    min-height: 44px;
+  }
+
+  .dc-compare-toggle,
+  .dc-ask-close,
+  .dc-toast-dismiss {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dc-progress-dot {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dc-progress-dot.is-current {
+    width: 56px;
+  }
+
+  .dc-chips .ask-chip {
+    min-height: 44px;
+  }
+
+  .dc-learn-field {
+    height: 44px;
+  }
+
+  .dc-learn-field .dc-kbd {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .dc-learn-field .dc-kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dc-panel,
+  .dc-quiz,
+  .dc-detail,
+  .dc-chat,
+  .dc-toast,
+  .dc-goal-pill,
+  .dc-ask,
+  .dc-option,
+  .dc-chip,
+  .dc-soft {
+    background: var(--canvas);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .dc-panel,
+  .dc-quiz,
+  .dc-detail,
+  .dc-chat,
+  .dc-option,
+  .dc-chip,
+  .dc-soft,
+  .dc-learn-field,
+  .dc-learn-field:focus-within,
+  .dc-ask,
+  .dc-ask-field,
+  .dc-toast,
+  .dc-goal-pill,
+  .dc-road,
+  .dc-match.is-selected {
+    border-color: var(--line-strong);
+  }
 }

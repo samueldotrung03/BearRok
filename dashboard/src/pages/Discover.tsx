@@ -138,7 +138,7 @@ export function Discover() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]');
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || typing) return;
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || typing || document.querySelector('dialog[open], [role="dialog"]')) return;
       e.preventDefault();
       inputRef.current?.focus();
     };
@@ -198,7 +198,7 @@ export function Discover() {
       aside={
         goal && (
           <button type="button" onClick={() => navigate('/roadmap')} className="dc-goal-pill">
-            <PathMark pathId={goal.id} hue={hues[goal.id] ?? '#245bd8'} size="sm" />
+            <PathMark pathId={goal.id} size="sm" />
             <span className="text-left">
               <span className="block text-[11px] font-medium text-ink-3">Your goal</span>
               <span className="block text-sm font-semibold text-ink">{goal.title}</span>
@@ -229,7 +229,7 @@ export function Discover() {
                 /
               </kbd>
             </div>
-            <button type="submit" className="btn-primary h-10 px-5 text-sm text-white disabled:opacity-60" disabled={draft.trim().length < 2 || busy}>
+            <button type="submit" className={finderOpen ? 'dc-soft' : 'dc-solid'} disabled={draft.trim().length < 2 || busy}>
               Learn
             </button>
           </form>
@@ -321,16 +321,16 @@ export function Discover() {
       <div className="dc-toast-region" aria-live="polite">
         {toast && (
           <div className="dc-toast">
-            <span className="grid size-7 place-items-center rounded-full bg-emerald-500 text-white">
-              <Check className="size-4" strokeWidth={3} aria-hidden="true" />
+            <span className="dc-toast-mark" aria-hidden="true">
+              <Check className="size-4" strokeWidth={3} />
             </span>
             <span className="text-sm">
               <span className="font-semibold">{titles[toast]}</span> is now your goal. Your roadmap has switched to it.
             </span>
-            <button type="button" onClick={() => navigate('/roadmap')} className="dc-action is-primary">
+            <button type="button" onClick={() => navigate('/roadmap')} className="dc-action">
               Open roadmap
             </button>
-            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="grid size-7 place-items-center rounded-full text-ink-3 hover:bg-canvas">
+            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="dc-toast-dismiss">
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>

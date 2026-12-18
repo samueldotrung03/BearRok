@@ -12,7 +12,16 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@/components/liquid-glass": ["./.types/liquid-glass/index.d.ts"],
+      "@/components/liquid-glass/glass-dialog": ["./src/types/liquid-glass-dialog.d.ts"],
+      "@/components/liquid-glass/glass-dialog.tsx": ["./src/types/liquid-glass-dialog.d.ts"],
+      "@/components/liquid-glass/*": ["./.types/liquid-glass/*"],
+      "@/*": ["./src/*"]
+    }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts"],
+  "exclude": ["src/components/liquid-glass"],
+  "references": [{ "path": "./tsconfig.kit.json" }]
 }

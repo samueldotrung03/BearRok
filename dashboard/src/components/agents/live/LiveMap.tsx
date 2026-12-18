@@ -302,10 +302,10 @@ export function LiveMap({ state, now, reduced, actions, hasHistory, tell, onRetr
     <section className="ag-hero ag-live" aria-labelledby="ag-live-title" data-stale={state.status === 'reconnecting'}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="ag-live-title" className="font-display text-3xl leading-none">
+          <h2 id="ag-live-title" className="text-xl font-semibold leading-none tracking-tight">
             {run ? (
               <>
-                Live run <span className="text-white/55">#{run.number}</span>
+                Live run <span className="text-ink-3">#{run.number}</span>
               </>
             ) : (
               'Live view'
@@ -365,7 +365,7 @@ export function LiveMap({ state, now, reduced, actions, hasHistory, tell, onRetr
       )}
 
       {!failedToLoad && (
-        <dl className="mt-5 grid grid-cols-3 gap-4 border-y border-white/10 py-4 sm:grid-cols-6">
+        <dl className="mt-5 grid grid-cols-3 gap-4 border-y border-line py-4 sm:grid-cols-6">
           {stats.map((stat) => (
             <div key={stat.label}>
               <dd className="ag-stat-num">

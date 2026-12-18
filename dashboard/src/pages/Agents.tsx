@@ -17,8 +17,6 @@ import { withToldNote } from '../lib/agents/tell.ts';
 import { anyConnected, useHarnesses } from '../lib/harnesses.ts';
 import { useLive } from '../state/live.tsx';
 import { useStore } from '../state/StoreProvider.tsx';
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
 import '../styles/agents.css';
 
 /** Shown instead of the agents while no model is connected. */
@@ -26,10 +24,10 @@ export function ConnectFirst({ offline }: { offline: boolean }) {
   return (
     <section className="ag-hero" aria-labelledby="ag-connect-title">
       <div className="mx-auto max-w-xl py-10 text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-white/10 text-white" aria-hidden="true">
+        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-lapis-pale text-brand" aria-hidden="true">
           <Plug className="size-6" />
         </span>
-        <h2 id="ag-connect-title" className="mt-5 font-display text-3xl leading-tight">
+        <h2 id="ag-connect-title" className="mt-5 text-xl font-semibold leading-tight tracking-tight">
           {offline ? 'The agent backend is not running' : 'Connect a model first'}
         </h2>
         <p className="ag-honest mt-3">

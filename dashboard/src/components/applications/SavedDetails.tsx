@@ -77,7 +77,7 @@ export function SavedDetails({ opportunity: o, application }: { opportunity: Opp
         <Fact icon={Clock} label="Deadline">
           {deadline ? (
             <>
-              <span className={`font-semibold ${days !== null && days >= 0 && days <= 7 ? 'text-orange-700' : ''}`}>{longDate(deadline)}</span>
+              <span className={`font-semibold ${days !== null && days >= 0 && days <= 7 ? 'ap-warn' : ''}`}>{longDate(deadline)}</span>
               <span className="block text-ink-2">{days === null ? '' : days < 0 ? 'Passed' : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `${days} days left`}</span>
               <span className="mt-1 block text-xs text-ink-3">
                 {o.deadline && o.deadlineSource === 'listing' && o.deadlineEvidence ? (
@@ -109,9 +109,9 @@ export function SavedDetails({ opportunity: o, application }: { opportunity: Opp
                   type="date"
                   value={deadlineInput}
                   onChange={(event) => setDeadlineInput(event.target.value)}
-                  className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm outline-none focus:border-brand"
+                  className="h-11 rounded-lg border border-line bg-surface px-2 text-sm outline-none focus:border-brand sm:h-9"
                 />
-                <button type="submit" disabled={!deadlineInput || saving} className="h-9 rounded-lg border border-line bg-white px-3 text-sm font-semibold disabled:opacity-50">
+                <button type="submit" disabled={!deadlineInput || saving} className="h-11 rounded-lg border border-line bg-surface px-3 text-sm font-semibold disabled:opacity-50 sm:h-9">
                   {saving ? 'Saving…' : 'Add deadline'}
                 </button>
               </form>
@@ -160,11 +160,11 @@ export function SavedDetails({ opportunity: o, application }: { opportunity: Opp
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
         {(application?.actionUrl ?? o.actionUrl) && (
-          <a href={application?.actionUrl ?? o.actionUrl ?? undefined} target="_blank" rel="noreferrer" className="btn-primary inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white">
+          <a href={application?.actionUrl ?? o.actionUrl ?? undefined} target="_blank" rel="noreferrer" className="btn-primary inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold sm:h-10">
             Apply <ArrowUpRight className="size-4" aria-hidden="true" />
           </a>
         )}
-        <a href={o.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink">
+        <a href={o.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink sm:h-10">
           <FileText className="size-4" aria-hidden="true" /> Official page
         </a>
         <span className="ml-auto text-xs text-ink-3">

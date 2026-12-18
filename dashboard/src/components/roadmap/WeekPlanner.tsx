@@ -44,7 +44,7 @@ export function WeekPlanner({
               Hours I have this week
             </label>
             <div className="flex items-center gap-3">
-              <span className="font-display text-4xl leading-none text-ink">{formatHours(hours)}</span>
+              <span className="text-4xl leading-none font-semibold tracking-tight text-ink">{formatHours(hours)}</span>
               <input
                 id={sliderId}
                 type="range"
@@ -86,7 +86,7 @@ export function WeekPlanner({
           <ol className="mt-4 space-y-2">
             {plan.picks.map((pick, index) => (
               <li key={pick.step.id} className="rm-pick">
-                <span className="rm-pick-num font-display">{index + 1}</span>
+                <span className="rm-pick-num font-semibold">{index + 1}</span>
                 <button
                   type="button"
                   role="checkbox"
@@ -98,7 +98,7 @@ export function WeekPlanner({
                   <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
                 </button>
                 <div className="min-w-0 flex-1">
-                  <button type="button" onClick={() => onShow(pick.step.id)} className="block max-w-full truncate text-left font-medium hover:text-brand">
+                  <button type="button" onClick={() => onShow(pick.step.id)} className="block min-h-11 max-w-full truncate text-left font-medium hover:text-brand sm:min-h-7">
                     {pick.partial ? 'Start: ' : ''}
                     {pick.step.title}
                   </button>
@@ -127,11 +127,11 @@ export function WeekPlanner({
 
         {plan.leftOut.length > 0 && (
           <div className="rm-leftout mt-4">
-            <p className="text-sm font-semibold text-orange-800">Did not fit this week</p>
+            <p className="text-sm font-semibold text-sepia">Did not fit this week</p>
             <ul className="mt-1 space-y-1">
               {plan.leftOut.map(({ step, reason }) => (
                 <li key={step.id} className="text-sm text-ink-2">
-                  <button type="button" onClick={() => onShow(step.id)} className="font-medium text-ink hover:text-brand">
+                  <button type="button" onClick={() => onShow(step.id)} className="inline-flex min-h-11 items-center font-medium text-ink hover:text-brand sm:min-h-7">
                     {step.title}
                   </button>
                   . {reason}

@@ -20,7 +20,7 @@ export function Workspace({ item, intent }: { item: Item; intent?: Intent }) {
 
         <h3 className="font-semibold tracking-tight">Questions</h3>
         {info?.requiresLogin && (
-          <p className="flex gap-2 rounded-xl bg-white p-3 text-sm leading-relaxed text-ink-2">
+          <p className="flex gap-2 rounded-xl bg-surface p-3 text-sm leading-relaxed text-ink-2">
             <Lock className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden="true" />
             The questions are behind a sign-in on the organizer's site, so the agents could not read them. Sign in there to see them.
           </p>
@@ -54,7 +54,7 @@ export function Workspace({ item, intent }: { item: Item; intent?: Intent }) {
             <ul className="mt-2 space-y-0.5">
               {info.materials.map((name) => (
                 <li key={name} data-flash className="rounded-lg">
-                  <label className="flex min-h-9 cursor-pointer items-center gap-2.5 px-1 text-sm text-ink-2">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2.5 px-1 text-sm text-ink-2 sm:min-h-9">
                     <input
                       id={materialDomId(o.id, name)}
                       type="checkbox"
@@ -75,7 +75,7 @@ export function Workspace({ item, intent }: { item: Item; intent?: Intent }) {
             target="_blank"
             rel="noreferrer"
             onClick={() => dispatch({ type: 'opened', id: o.id })}
-            className="btn-primary mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm text-white"
+            className="btn-primary mt-4 inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm sm:h-10"
           >
             Open the official application
             <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -85,7 +85,7 @@ export function Workspace({ item, intent }: { item: Item; intent?: Intent }) {
             <button
               type="button"
               onClick={() => dispatch({ type: 'setApplication', id: o.id, status: 'applied' })}
-              className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-brand hover:border-brand"
+              className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-brand hover:border-brand sm:h-9"
             >
               <Send className="size-4" aria-hidden="true" />
               I sent it, mark Applied
@@ -140,7 +140,7 @@ function AfterApplying({ item }: { item: Item }) {
       <ul className="mt-2 grid gap-0.5 sm:grid-cols-2">
         {steps.map((step) => (
           <li key={step.id}>
-            <label className="flex min-h-9 cursor-pointer items-start gap-2.5 py-1 text-sm text-ink-2">
+            <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-1 text-sm text-ink-2 sm:min-h-9">
               <input
                 type="checkbox"
                 checked={ticked.includes(step.id)}
@@ -161,7 +161,7 @@ function AfterApplying({ item }: { item: Item }) {
           <ol className="mt-2 space-y-2">
             {questions.map((q, i) => (
               <li key={q.question} className="flex gap-3 text-sm">
-                <span className="font-display text-lg leading-none text-ink-3">{i + 1}</span>
+                <span className="text-lg leading-none font-semibold text-ink-3">{i + 1}</span>
                 <div>
                   <p className="font-medium text-ink">{q.question}</p>
                   <p className="text-xs text-ink-3">{q.from}</p>

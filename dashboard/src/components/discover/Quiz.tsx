@@ -36,7 +36,7 @@ function firstStep(questions: QuizQuestion[], answers: QuizAnswers): Step {
 
 /** The "find my path" quiz: one quick question at a time, then the best fit with the reasons. */
 export function Quiz(props: QuizProps) {
-  const { questions, answers, onAnswer, onReset, ranked, titles, hues, goalId, hasFeedHistory, onAction, startSignal } = props;
+  const { questions, answers, onAnswer, onReset, ranked, titles, goalId, hasFeedHistory, onAction, startSignal } = props;
   const [step, setStep] = useState<Step>(() => firstStep(questions, answers));
   // The explanation streams in only right after the student finishes, not when the page reloads.
   const [fresh, setFresh] = useState(false);
@@ -127,13 +127,13 @@ export function Quiz(props: QuizProps) {
           <p className="dc-eyebrow mt-6">
             {numberWord(questions.length).replace(/^./, (c) => c.toUpperCase())} questions · about a minute
           </p>
-          <h3 className="mt-2 font-display text-[40px] leading-[1.05] text-ink">Not sure where your major could take you?</h3>
+          <h3 className="mt-2 max-w-xl text-3xl font-semibold leading-tight text-ink">Not sure where your major could take you?</h3>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-2">
             Tell us how you like to work, whatever your major. Your answers are weighed with the interests and skills on your profile
             {hasFeedHistory ? ' and what you saved in the feed' : ''}, and every match says why.
           </p>
           <div className="mt-auto flex flex-wrap items-center gap-3 pt-7">
-            <button type="button" onClick={() => setStep(0)} className="btn-primary flex h-11 items-center gap-2 px-5 text-sm text-white">
+            <button type="button" onClick={() => setStep(0)} className="dc-solid">
               Start the quiz <ArrowRight className="size-4" aria-hidden="true" />
             </button>
             <span className="text-xs text-ink-3">Tip: press 1 to 4 to answer</span>
@@ -146,7 +146,7 @@ export function Quiz(props: QuizProps) {
           <p className="dc-eyebrow mt-6">
             Question {step + 1} of {questions.length}
           </p>
-          <h3 ref={heading} tabIndex={-1} id={`dc-q-${current.id}`} className="mt-2 font-display text-[32px] leading-[1.1] text-ink outline-none">
+          <h3 ref={heading} tabIndex={-1} id={`dc-q-${current.id}`} className="mt-2 text-2xl font-semibold leading-snug text-ink outline-none">
             {current.prompt}
           </h3>
           <div role="group" aria-labelledby={`dc-q-${current.id}`} className="mt-5 grid gap-2.5 sm:grid-cols-2">
@@ -190,7 +190,6 @@ export function Quiz(props: QuizProps) {
         <Result
           ranked={ranked}
           titles={titles}
-          hues={hues}
           goalId={goalId}
           fresh={fresh}
           answered={answered}
@@ -216,7 +215,7 @@ function Thinking({ answered, hasFeedHistory }: { answered: number; hasFeedHisto
   ];
   return (
     <div className="dc-fade relative flex flex-1 flex-col justify-center py-8" role="status" aria-live="polite">
-      <p className="font-display text-[30px] leading-tight text-ink">Weighing your answers…</p>
+      <p className="text-2xl font-semibold leading-tight text-ink">Weighing your answers…</p>
       <ul className="mt-5 space-y-2.5">
         {lines.map((line, index) => (
           <li key={line} className="dc-think-line" style={{ animationDelay: `${index * 140}ms` }}>
@@ -232,7 +231,6 @@ function Thinking({ answered, hasFeedHistory }: { answered: number; hasFeedHisto
 function Result(props: {
   ranked: PathMatch[];
   titles: Record<string, string>;
-  hues: Record<string, string>;
   goalId: string;
   fresh: boolean;
   answered: number;
@@ -240,7 +238,7 @@ function Result(props: {
   onAction: (action: AnswerAction) => void;
   onRetake: () => void;
 }) {
-  const { ranked, titles, hues, goalId, fresh, answered, total, onAction, onRetake } = props;
+  const { ranked, titles, goalId, fresh, answered, total, onAction, onRetake } = props;
   const top = ranked[0]!;
   const runnerUp = ranked[1];
   const { shown, done } = useStreamedText(top.summary, fresh);
@@ -250,14 +248,14 @@ function Result(props: {
     <div className="dc-fade relative flex flex-1 flex-col" aria-live="polite">
       <p className="dc-eyebrow mt-6">Your best fit{answered < total ? ` · ${answered} of ${total} answered` : ''}</p>
       <div className="mt-2 flex items-center gap-4">
-        <PathMark pathId={top.pathId} hue={hues[top.pathId] ?? '#245bd8'} size="lg" />
+        <PathMark pathId={top.pathId} size="lg" />
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-[34px] leading-[1.05] text-ink">{titles[top.pathId]}</h3>
+          <h3 className="text-2xl font-semibold leading-tight text-ink">{titles[top.pathId]}</h3>
           <div className="mt-1">
             <LevelPill match={top} />
           </div>
         </div>
-        <Percent value={top.percent} className="text-[64px]" />
+        <Percent value={top.percent} className="text-5xl" />
       </div>
 
       <p className="dc-explain mt-4">
@@ -270,10 +268,10 @@ function Result(props: {
           <li key={m.pathId}>
             <button type="button" onClick={() => onAction({ kind: 'viewPath', pathId: m.pathId, label: '' })} className="dc-runner">
               <span className="w-4 text-xs text-ink-3">{index + 2}</span>
-              <PathMark pathId={m.pathId} hue={hues[m.pathId] ?? '#245bd8'} size="sm" />
+              <PathMark pathId={m.pathId} size="sm" />
               <span className="min-w-0 flex-1 truncate text-left">{titles[m.pathId]}</span>
               <span className="dc-runner-bar" aria-hidden="true">
-                <span style={{ width: `${m.percent}%`, background: hues[m.pathId] }} />
+                <span style={{ width: `${m.percent}%` }} />
               </span>
               <span className="w-10 text-right font-semibold tabular-nums text-ink">{m.percent}%</span>
             </button>
@@ -288,11 +286,11 @@ function Result(props: {
 
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
         {isGoal ? (
-          <button type="button" onClick={() => onAction({ kind: 'openRoadmap', label: '' })} className="btn-primary flex h-10 items-center gap-2 px-4 text-sm text-white">
+          <button type="button" onClick={() => onAction({ kind: 'openRoadmap', label: '' })} className="dc-solid">
             <Check className="size-4" aria-hidden="true" /> Already your goal · open roadmap
           </button>
         ) : (
-          <button type="button" onClick={() => onAction({ kind: 'setGoal', pathId: top.pathId, label: '' })} className="btn-primary flex h-10 items-center gap-2 px-4 text-sm text-white">
+          <button type="button" onClick={() => onAction({ kind: 'setGoal', pathId: top.pathId, label: '' })} className="dc-solid">
             <Target className="size-4" aria-hidden="true" /> Make it my goal
           </button>
         )}

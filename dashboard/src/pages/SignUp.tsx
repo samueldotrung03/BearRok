@@ -22,7 +22,7 @@ const stepNames = ['Account', 'About you', 'Interests', 'Goals'];
 
 function Steps({ current }: { current: number }) {
   return (
-    <ol className="sticky -top-6 z-10 -mx-6 -mt-6 mb-2 flex items-center gap-1.5 bg-white px-6 pt-6 pb-4 sm:-top-8 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8" aria-label={`Step ${current + 1} of ${stepNames.length}: ${stepNames[current]}`}>
+    <ol className="sticky top-0 z-10 -mx-6 -mt-6 mb-2 flex items-center gap-1.5 bg-surface px-6 py-4 sm:-mx-8 sm:-mt-8 sm:px-8" aria-label={`Step ${current + 1} of ${stepNames.length}: ${stepNames[current]}`}>
       {stepNames.map((name, i) => {
         const done = i < current;
         const active = i === current;
@@ -30,7 +30,7 @@ function Steps({ current }: { current: number }) {
           <li key={name} className={`flex items-center gap-1.5 ${i < stepNames.length - 1 ? 'flex-1' : ''}`} aria-current={active ? 'step' : undefined}>
             <span
               className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                done ? 'bg-brand text-white' : active ? 'bg-ink text-white' : 'bg-slate-100 text-ink-3'
+                done ? 'bg-brand text-[var(--on-brand)]' : active ? 'bg-ink text-canvas' : 'bg-surface-3 text-ink-3'
               }`}
             >
               {done ? <Check className="size-3.5" weight="bold" aria-hidden="true" /> : i + 1}
@@ -59,8 +59,8 @@ function Chips({ legend, hint, options, selected, onToggle }: { legend: string; 
               type="button"
               aria-pressed={on}
               onClick={() => onToggle(option)}
-              className={`min-h-9 rounded-full border px-3.5 text-sm font-medium transition ${
-                on ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-2 hover:border-slate-300'
+              className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm font-medium transition sm:min-h-7 ${
+                on ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-line bg-surface text-ink-2 hover:border-[var(--line-strong)]'
               }`}
             >
               {option}
@@ -229,8 +229,8 @@ export function SignUp() {
               <PasswordField id="signup-password" label="Password" name="new-password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={touched[0] ? accountErrors.password : null} />
               <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]" aria-label="Password requirements">
                 {checks.map((c) => (
-                  <li key={c.label} className={`flex items-center gap-1.5 ${c.ok ? 'font-medium text-emerald-700' : 'text-ink-3'}`}>
-                    <span className={`grid size-3.5 place-items-center rounded-full ${c.ok ? 'bg-emerald-600 text-white' : 'border border-slate-300'}`} aria-hidden="true">
+                  <li key={c.label} className={`flex items-center gap-1.5 ${c.ok ? 'font-medium text-ink' : 'text-ink-3'}`}>
+                    <span className={`grid size-3.5 place-items-center rounded-full ${c.ok ? 'bg-sepia text-canvas' : 'border border-line'}`} aria-hidden="true">
                       {c.ok && <Check className="size-2.5" weight="bold" />}
                     </span>
                     {c.label}
@@ -273,14 +273,14 @@ export function SignUp() {
             <TextField id="signup-major" label="Major or field of study" name="major" value={major} onChange={(e) => setMajor(e.target.value)} placeholder="Computer Science" icon={<GraduationCap />} />
             <fieldset>
               <legend className="text-sm font-semibold text-ink">Class year</legend>
-              <div className="mt-1.5 grid grid-cols-4 rounded-xl bg-slate-100 p-1">
+              <div className="mt-1.5 grid grid-cols-4 gap-1 rounded-xl bg-surface-3 p-1">
                 {years.map((y) => (
                   <button
                     key={y}
                     type="button"
                     aria-pressed={year === y}
                     onClick={() => setYear(y)}
-                    className={`h-9 rounded-lg text-[13px] font-semibold transition ${year === y ? 'bg-white text-ink shadow-card' : 'text-ink-2'}`}
+                    className={`min-h-11 rounded-lg px-1 text-[13px] leading-tight font-semibold transition sm:min-h-7 ${year === y ? 'bg-surface text-ink shadow-card' : 'text-ink-2'}`}
                   >
                     {y}
                   </button>

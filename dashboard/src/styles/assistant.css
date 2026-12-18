@@ -4,31 +4,14 @@
   right: 22px;
   bottom: 22px;
   z-index: 55;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 18px 0 16px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: white;
-  background: rgb(26 26 28 / 0.66);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-  backdrop-filter: blur(30px) saturate(170%);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.25) inset,
-    0 14px 30px -12px rgb(0 0 0 / 0.55);
-  transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.2s;
 }
 
-.assistant-launch:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.35) inset,
-    0 20px 36px -12px rgb(0 0 0 / 0.6);
+/* The phone launcher is a separate button, mounted in the header slot. It is not the corner button moved.
+   It stays positioned so its glass canvas (absolute, inset by a few pixels) sits on the button.
+   A static host would park that canvas at the top left of the page, over the mark. */
+.assistant-inline {
+  position: relative;
+  flex: none;
 }
 
 .assistant-launch kbd {
@@ -36,7 +19,7 @@
   border-radius: 6px;
   font-family: inherit;
   font-size: 11px;
-  background: rgb(255 255 255 / 0.2);
+  background: var(--surface-3);
 }
 
 .assistant {
@@ -50,10 +33,7 @@
   height: min(600px, calc(100dvh - 44px));
   overflow: hidden;
   border-radius: 24px;
-  background: white;
-  box-shadow:
-    0 0 0 1px var(--color-line),
-    var(--shadow-lift);
+  color: var(--color-ink);
   animation: assistant-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -69,8 +49,8 @@
   align-items: center;
   gap: 10px;
   padding: 14px 14px 14px 16px;
-  color: white;
-  background: linear-gradient(135deg, #1d3f9e 0%, #0f2147 100%);
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .assistant-mark {
@@ -80,16 +60,18 @@
   height: 32px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.16);
+  background: var(--surface-3);
+  color: var(--color-brand);
 }
 
 .assistant-close {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
+  color: var(--color-ink);
+  background: var(--surface-3);
 }
 
 .assistant-thread {
@@ -100,7 +82,7 @@
   min-height: 0;
   padding: 16px;
   overflow-y: auto;
-  background: var(--color-canvas);
+  background: transparent;
 }
 
 .assistant-empty {
@@ -114,7 +96,7 @@
   padding: 8px 12px;
   border-radius: 16px 16px 4px 16px;
   font-size: 14px;
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
 }
 
@@ -126,7 +108,7 @@
   font-size: 14px;
   line-height: 1.45;
   color: var(--color-ink);
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -145,12 +127,12 @@
 .assistant-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
 }
 
 .assistant-actions button {
-  height: 32px;
+  height: 40px;
   padding: 0 12px;
   border-radius: 10px;
   font-size: 13px;
@@ -161,13 +143,13 @@
 }
 
 .assistant-actions button:first-child:not(:disabled) {
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
 }
 
 .assistant-actions button:disabled {
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--color-ink-2);
+  background: var(--surface-3);
 }
 
 .assistant-thinking {
@@ -206,21 +188,21 @@
 
 .assistant-chips {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   padding: 10px 14px 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .assistant-chips button {
-  height: 30px;
+  height: 40px;
   flex-shrink: 0;
   padding: 0 11px;
   border: 1px solid var(--color-line);
   border-radius: 999px;
   font-size: 13px;
   color: var(--color-ink-2);
-  background: white;
+  background: var(--surface);
 }
 
 .assistant-chips button:hover {
@@ -240,7 +222,7 @@
 
 .assistant-form:focus-within {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgb(36 91 216 / 0.15);
+  box-shadow: 0 0 0 3px var(--color-brand-soft);
 }
 
 .assistant-form input {
@@ -254,11 +236,11 @@
 .assistant-form button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border-radius: 999px;
-  color: white;
+  color: var(--on-brand);
   background: var(--color-brand);
 }
 
@@ -287,111 +269,22 @@
   }
 
   .assistant-launch {
-    bottom: 96px;
-    padding: 0 14px;
+    padding: 0;
+  }
+
+  .assistant-close,
+  .assistant-actions button,
+  .assistant-chips button,
+  .assistant-form button {
+    min-width: 48px;
+    min-height: 48px;
   }
 }
 
-/* ---------- Dark glass ----------
-   The panel shares the sidebar's and the launcher's material: the page shows through, blurred
-   and dimmed, and the text on it is white. Only the student's own question and the primary
-   action keep the brand blue. */
-.assistant {
-  color: rgb(255 255 255 / 0.92);
-  background: rgb(24 24 26 / 0.74);
-  -webkit-backdrop-filter: blur(40px) saturate(170%);
-  backdrop-filter: blur(40px) saturate(170%);
-  box-shadow:
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.24),
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    0 30px 70px -20px rgb(0 0 0 / 0.6);
-}
-
-.assistant header {
-  background: none;
-  border-bottom: 0.5px solid rgb(255 255 255 / 0.12);
-}
-
-.assistant-mark,
-.assistant-close {
-  background: rgb(255 255 255 / 0.1);
-}
-
-.assistant-thread {
-  background: none;
-}
-
-.assistant .text-ink,
-.assistant .text-ink-2 {
-  color: rgb(255 255 255 / 0.92);
-}
-
-.assistant .text-ink-3,
-.assistant-note {
-  color: rgb(235 235 245 / 0.55);
-}
-
-.assistant .text-brand {
-  color: #8fb8ff;
-}
-
-.assistant-answer {
-  color: rgb(255 255 255 / 0.94);
-  background: rgb(255 255 255 / 0.09);
-  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
-}
-
-.assistant-answer ul {
-  color: rgb(235 235 245 / 0.8);
-}
-
-.assistant-answer li {
-  border-left-color: rgb(255 255 255 / 0.25);
-}
-
-.assistant-actions button {
-  color: white;
-  background: rgb(255 255 255 / 0.12);
-}
-
-.assistant-actions button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.2);
-}
-
-.assistant-actions button:disabled {
-  color: #6ee7b7;
-  background: rgb(52 211 153 / 0.14);
-}
-
-.assistant-thinking span {
-  background: rgb(235 235 245 / 0.6);
-}
-
-.assistant-chips button {
-  border-color: rgb(255 255 255 / 0.16);
-  color: rgb(255 255 255 / 0.86);
-  background: rgb(255 255 255 / 0.06);
-}
-
-.assistant-chips button:hover {
-  border-color: rgb(255 255 255 / 0.4);
-  color: white;
-}
-
-.assistant-form {
-  border-color: rgb(255 255 255 / 0.18);
-  background: rgb(255 255 255 / 0.06);
-}
-
-.assistant-form:focus-within {
-  border-color: rgb(255 255 255 / 0.5);
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.1);
-}
-
 .assistant-form input {
-  color: white;
+  color: var(--color-ink);
 }
 
 .assistant-form input::placeholder {
-  color: rgb(235 235 245 / 0.4);
+  color: var(--color-ink-3);
 }

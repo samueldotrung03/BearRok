@@ -27,8 +27,8 @@ function LikeButton({ id }: { id: string }) {
       type="button"
       aria-pressed={liked}
       onClick={() => dispatch({ type: 'toggleLiked', id })}
-      className={`relative z-10 flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium transition hover:bg-slate-100 ${
-        liked ? 'text-rose-600' : 'text-ink-3 hover:text-ink'
+      className={`relative z-10 flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium transition hover:bg-surface-2 ${
+        liked ? 'text-sepia' : 'text-ink-3 hover:text-ink'
       }`}
     >
       <Heart className="size-4" fill={liked ? 'currentColor' : 'none'} aria-hidden="true" />
@@ -67,7 +67,7 @@ export function Cover({
     const frame = /\babsolute\b/.test(className) ? '' : 'relative';
     return (
       <div className={`${frame} overflow-hidden ${className}`} style={{ background: edge?.kind === 'solid' ? edge.colour : posterFor(o).palette.background }}>
-        <img src={icon} alt="" aria-hidden="true" className="cover-icon absolute inset-0 m-auto aspect-square h-[78%] rounded-[22%] shadow-[0_10px_28px_-10px_rgb(0_0_0/0.45)]" />
+        <img src={icon} alt="" aria-hidden="true" className="cover-icon absolute inset-0 m-auto aspect-square h-[78%] rounded-[22%] shadow-lift" />
       </div>
     );
   }
@@ -103,7 +103,7 @@ export function Cover({
           <img src={o.image} alt="" loading="lazy" onError={() => setFailed(true)} className="cover-whole absolute inset-0 size-full object-cover" />
         )}
         {o.imageCredit && o.imageKind === 'stock' && (
-          <span className="absolute right-2 bottom-2 z-10 max-w-[80%] truncate rounded-full bg-black/45 px-2 py-0.5 text-[10px] text-white/90 backdrop-blur">
+          <span className="absolute right-2 bottom-2 z-10 max-w-[80%] truncate rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white/90 backdrop-blur">
             {o.imageCreditUrl ? (
               <a href={o.imageCreditUrl} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
                 {o.imageCredit}
@@ -123,7 +123,7 @@ export function Cover({
         <img src={o.image} alt={logo ? `${o.organizer} logo` : ''} loading="lazy" onError={() => setFailed(true)} className="cover-whole size-full object-contain" />
       </div>
       {o.imageCredit && (
-        <span className="absolute right-2 bottom-2 z-10 max-w-[80%] truncate rounded-full bg-black/45 px-2 py-0.5 text-[10px] text-white/90 backdrop-blur">
+        <span className="absolute right-2 bottom-2 z-10 max-w-[80%] truncate rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white/90 backdrop-blur">
           {o.imageCreditUrl ? (
             <a
               href={o.imageCreditUrl}
@@ -183,7 +183,7 @@ function MatchBreakdown({ opportunity: o }: { opportunity: Opportunity }) {
 
 function Fact({ icon: Icon, children, urgent = false }: { icon: typeof Clock; children: string; urgent?: boolean }) {
   return (
-    <span className={`flex items-center gap-1.5 ${urgent ? 'font-medium text-orange-700' : ''}`}>
+    <span className={`flex items-center gap-1.5 ${urgent ? 'font-medium text-sepia' : ''}`}>
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       {children}
     </span>
@@ -205,7 +205,7 @@ function SaveButton({ id, overlay = false }: { id: string; overlay?: boolean }) 
               saved ? 'bg-brand text-white' : 'bg-white/90 text-ink hover:bg-white'
             }`
           : `flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-medium transition ${
-              saved ? 'bg-brand-soft text-brand' : 'bg-slate-100 text-ink-2 hover:bg-slate-200'
+              saved ? 'bg-brand-soft text-brand' : 'bg-surface-2 text-ink-2 hover:bg-surface-3'
             }`
       }
     >
@@ -251,7 +251,7 @@ function KeyDates({ opportunity: o }: { opportunity: Opportunity }) {
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between gap-4 text-sm">
             <dt className="text-ink-3">{row.label}</dt>
-            <dd className={`text-right font-medium ${row.urgent ? 'text-orange-700' : ''}`}>{row.value}</dd>
+            <dd className={`text-right font-medium ${row.urgent ? 'text-sepia' : ''}`}>{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -353,8 +353,8 @@ function OpportunityRoadmap({ opportunity: o, onNavigate }: { opportunity: Oppor
                 aria-checked={done}
                 aria-label={`Mark "${step.title}" as done`}
                 onClick={() => dispatch({ type: 'toggleStep', id: step.id })}
-                className={`grid size-6 shrink-0 place-items-center rounded-full border-2 transition ${
-                  done ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white hover:border-brand'
+                className={`grid size-10 shrink-0 place-items-center rounded-full border-2 transition ${
+                  done ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface hover:border-brand'
                 }`}
               >
                 {done && <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />}
@@ -364,7 +364,7 @@ function OpportunityRoadmap({ opportunity: o, onNavigate }: { opportunity: Oppor
                   {step.title}
                 </p>
                 {step.due && !done && (
-                  <p className={`text-xs ${daysUntil(step.due) <= 3 ? 'font-medium text-orange-700' : 'text-ink-3'}`}>By {shortDate(step.due)}</p>
+                  <p className={`text-xs ${daysUntil(step.due) <= 3 ? 'font-medium text-sepia' : 'text-ink-3'}`}>By {shortDate(step.due)}</p>
                 )}
               </div>
             </li>
@@ -497,7 +497,7 @@ export function OpportunityCard({ opportunity: o, onDismiss }: { opportunity: Op
   return (
     <article
       aria-labelledby={`${o.id}-title`}
-      className="group relative overflow-hidden rounded-3xl bg-white shadow-card transition-shadow hover:shadow-lift"
+      className="group relative overflow-hidden rounded-3xl bg-surface shadow-card transition-shadow hover:shadow-lift"
     >
       <div className="relative" style={{ aspectRatio: o.imageAspect }}>
         <Cover opportunity={o} className="absolute inset-0 size-full" />
@@ -510,7 +510,7 @@ export function OpportunityCard({ opportunity: o, onDismiss }: { opportunity: Op
         {when && (
           <span
             className={`absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur ${
-              urgent ? 'bg-orange-600 text-white' : 'bg-black/45 text-white'
+              urgent ? 'bg-sepia text-on-photo' : 'bg-black/45 text-on-photo'
             }`}
           >
             <Clock className="size-3.5" aria-hidden="true" />
@@ -537,7 +537,7 @@ export function OpportunityCard({ opportunity: o, onDismiss }: { opportunity: Op
             <button
               type="button"
               onClick={() => onDismiss(o)}
-              className="relative z-10 flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink-3 transition hover:bg-slate-100 hover:text-ink"
+              className="relative z-10 flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink-3 transition hover:bg-surface-2 hover:text-ink"
             >
               <ThumbsDown className="size-4" aria-hidden="true" />
               Dislike
@@ -601,7 +601,7 @@ export function OpportunityRow({
           </span>
           <MatchChip opportunity={o} />
           {when && (
-            <span className={`flex items-center gap-1 ${urgent ? 'text-orange-700' : 'text-ink-3'}`}>
+            <span className={`flex items-center gap-1 ${urgent ? 'text-sepia' : 'text-ink-3'}`}>
               <Clock className="size-3.5" aria-hidden="true" />
               {when}
             </span>
@@ -625,7 +625,7 @@ export function OpportunityRow({
             <button
               type="button"
               onClick={() => onUndoDislike(o)}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
+              className="flex h-10 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
             >
               <Undo2 className="size-4" aria-hidden="true" />
               Undo dislike
@@ -634,7 +634,7 @@ export function OpportunityRow({
             <button
               type="button"
               onClick={() => onDismiss(o)}
-              className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink-3 transition hover:bg-slate-100 hover:text-ink"
+              className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-ink-3 transition hover:bg-surface-2 hover:text-ink"
             >
               <ThumbsDown className="size-4" aria-hidden="true" />
               Dislike
@@ -687,8 +687,8 @@ export function OpportunityTile({
 
       <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
         {onRoadmap && (
-          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#a9ccff] uppercase">
-            <span className="size-1.5 rounded-full bg-[#7fb2ff]" aria-hidden="true" />
+          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-on-photo uppercase">
+            <span className="size-1.5 rounded-full bg-on-photo" aria-hidden="true" />
             On your roadmap
           </p>
         )}
@@ -700,7 +700,7 @@ export function OpportunityTile({
         <p className="mt-0.5 truncate text-[13px] text-white/75">{o.organizer}</p>
         <div className="mt-2 flex items-center justify-between gap-2">
           {when ? (
-            <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${urgent ? 'bg-orange-600' : 'bg-white/20 backdrop-blur'}`}>
+            <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${urgent ? 'bg-sepia text-on-photo' : 'bg-white/20 backdrop-blur'}`}>
               <Clock className="size-3" aria-hidden="true" />
               {when}
             </span>

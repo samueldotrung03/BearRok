@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState } from '../../data/sample.ts';
-import { calendarItems } from '../calendar.ts';
+import { calendarItems, dayKey } from '../calendar.ts';
 import { effortContext } from './assistant.ts';
 import { addDays, dayRange, weekdayOf } from './days.ts';
 import { mergeItems, type CxItem } from './items.ts';
@@ -113,7 +113,11 @@ describe('planWeek', () => {
 });
 
 describe('targets from the sample calendar', () => {
-  const items = mergeItems(calendarItems(initialState, new Date(`${TODAY}T09:00:00`).getTime()), []);
+  // Sample deadlines follow the real clock (sample.ts). Plan from that same day.
+  // The synthetic tests above keep their pinned Wednesday; this one must not.
+  const now = Date.now();
+  const today = dayKey(now);
+  const items = mergeItems(calendarItems(initialState, now), []);
   const ctx = effortContext(initialState);
 
   it('plans the Northwind application once, not once for the deadline and again for its apply step', () => {
@@ -129,7 +133,7 @@ describe('targets from the sample calendar', () => {
   });
 
   it('only places blocks for real calendar items, on or before their own day', () => {
-    const plan = planWeek({ today: TODAY, days: 7, hoursByWeekday: [2, 2, 2, 2, 2, 2, 3], targets: targetsFrom(items, ctx), accepted: [] });
+    const plan = planWeek({ today, days: 7, hoursByWeekday: [2, 2, 2, 2, 2, 2, 3], targets: targetsFrom(items, ctx), accepted: [] });
     expect(plan.blocks.length).toBeGreaterThan(0);
     for (const block of plan.blocks) {
       const item = items.find((i) => i.id === block.targetId);

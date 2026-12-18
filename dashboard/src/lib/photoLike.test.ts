@@ -55,7 +55,7 @@ describe('photo double-click', () => {
 });
 
 describe('feed row layout', () => {
-  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../index.css'), 'utf8');
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../styles/feed-list.css'), 'utf8');
 
   it('stacks the text under the photo from the card\'s own width', () => {
     const block = css.slice(css.indexOf('@container feed-row (max-width: 560px)'));

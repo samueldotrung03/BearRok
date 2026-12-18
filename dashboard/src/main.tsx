@@ -1,11 +1,24 @@
-import '@fontsource-variable/dm-sans';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
+// Liquid glass atelier fonts: Inter for text, IM Fell English italic for notes and captions.
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/im-fell-english/400-italic.css';
 import './index.css';
+import './styles/feed-stage.css';
+import './styles/saved-board.css';
+import './styles/feed-list.css';
+import './styles/calendar-base.css';
+import './styles/roadmap-evidence.css';
+import './styles/applications-base.css';
+import './styles/opportunity-details.css';
+import './styles/desktop-chrome.css';
 import './styles/theme.css';
 import './styles/poster.css';
 import './styles/dark-shell.css';
-import './styles/dark-apps-cal.css';
+import './styles/dark-calendar.css';
+import './styles/dark-applications.css';
 import './styles/resume.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

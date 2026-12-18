@@ -67,7 +67,7 @@ export function TellBar({ onSend, standing = 0, live = false, status = null }: {
           autoComplete="off"
           maxLength={160}
         />
-        <button type="submit" disabled={!text.trim()} className="btn-primary flex h-10 shrink-0 items-center gap-2 rounded-xl px-4 text-sm text-white disabled:opacity-50">
+        <button type="submit" disabled={!text.trim()} className="ag-send shrink-0 disabled:opacity-50">
           <Send className="size-4" aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">Send to master agent</span>
         </button>
@@ -77,20 +77,20 @@ export function TellBar({ onSend, standing = 0, live = false, status = null }: {
           <span className="ag-tell-status" data-tone={status.tone}>{status.text}</span>
         ) : parsed ? (
           <>
-            <span className="text-white/60">The master agent reads this as</span>
-            <ArrowRight className="size-3.5 text-white/50" aria-hidden="true" />
+            <span className="text-ink-3">The master agent reads this as</span>
+            <ArrowRight className="size-3.5 text-ink-3" aria-hidden="true" />
             {parsed.directives.length === 0 && parsed.unknown.length === 0 ? null : <Directives parsed={parsed} />}
           </>
         ) : (
           <>
-            <span className="text-white/60">Try</span>
+            <span className="text-ink-3">Try</span>
             {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => send(s)} className="ag-chip-dark transition hover:bg-white/15">
+              <button key={s} type="button" onClick={() => send(s)} className="ag-chip-dark">
                 {s}
               </button>
             ))}
             {standing > 0 && (
-              <a href="#ag-brief" className="ml-auto text-white/60 underline-offset-2 hover:text-white hover:underline">
+              <a href="#ag-brief" className="ml-auto text-ink-3 underline-offset-2 hover:text-ink hover:underline">
                 {standing} standing instruction{standing === 1 ? '' : 's'}
               </a>
             )}
@@ -127,7 +127,7 @@ export function BriefCard({
           <p className="mt-0.5 text-sm text-ink-3">Your instructions, the brief the master agent writes from them, and how it fills the four manager slots.</p>
         </div>
         {stale && (
-          <button type="button" onClick={onApply} className="btn-primary h-9 shrink-0 rounded-lg px-3.5 text-sm text-white">
+          <button type="button" onClick={onApply} className="ag-btn shrink-0" data-primary="true">
             Run with this brief
           </button>
         )}
@@ -147,7 +147,7 @@ export function BriefCard({
         ) : (
           <ul className="mt-2 space-y-2">
             {instructions.map((instruction) => (
-              <li key={instruction.id} className="flex items-start gap-3 rounded-2xl border border-line bg-white px-3.5 py-2.5">
+              <li key={instruction.id} className="flex items-start gap-3 rounded-2xl border border-line bg-surface px-3.5 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">“{instruction.text}”</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -157,7 +157,7 @@ export function BriefCard({
                 <button
                   type="button"
                   onClick={() => onRemove(instruction.id)}
-                  className="grid size-7 shrink-0 place-items-center rounded-full text-ink-3 transition hover:bg-brand-soft hover:text-ink"
+                  className="ag-icon-btn"
                   aria-label={`Remove the instruction "${instruction.text}"`}
                 >
                   <X className="size-4" aria-hidden="true" />
@@ -170,7 +170,7 @@ export function BriefCard({
 
       <div className="mt-5">
         <h3 className="text-sm font-semibold">The brief</h3>
-        <dl className="mt-2 divide-y divide-line rounded-2xl border border-line bg-white">
+        <dl className="mt-2 divide-y divide-line rounded-2xl border border-line bg-surface">
           {brief.lines.map((line) => (
             <div key={line.label} className="flex items-baseline gap-3 px-3.5 py-2">
               <dt className="w-20 shrink-0 text-xs font-medium text-ink-3">{line.label}</dt>

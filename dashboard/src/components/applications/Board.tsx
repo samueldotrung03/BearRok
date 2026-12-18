@@ -79,7 +79,7 @@ export function Board({ items, onOpen }: { items: Item[]; onOpen: (id: string) =
                   </h3>
                   <p className="text-xs text-ink-3">{columnNote[status]}</p>
                 </div>
-                <span className="font-display text-2xl leading-none text-ink-3">{column.length}</span>
+                <span className="text-2xl leading-none font-semibold text-ink-3">{column.length}</span>
               </header>
               <ul className="flex min-h-24 flex-col gap-2.5">
                 {column.map((item) => (
@@ -147,7 +147,7 @@ function BoardCard({
             <Icon className="size-3.5" aria-hidden="true" />
             <span className="truncate">{o.organizer}</span>
           </p>
-          <button type="button" onClick={onOpen} className="mt-0.5 text-left text-sm leading-snug font-semibold text-ink hover:text-brand">
+          <button type="button" onClick={onOpen} className="mt-0.5 inline-flex min-h-11 items-center text-left text-sm leading-snug font-semibold text-ink hover:text-brand sm:min-h-0">
             {o.title}
           </button>
         </div>
@@ -159,7 +159,7 @@ function BoardCard({
         </div>
         <span className="text-xs text-ink-3 tabular-nums">{readiness.score}% ready</span>
       </div>
-      <p className={`mt-1.5 text-xs ${urgent ? 'font-semibold text-orange-700' : 'text-ink-3'}`}>{o.deadline ? dueLabel(o.deadline) : 'No deadline on the posting'}</p>
+      <p className={`mt-1.5 text-xs ${urgent ? 'ap-warn font-semibold' : 'text-ink-3'}`}>{o.deadline ? dueLabel(o.deadline) : 'No deadline on the posting'}</p>
       <p className="mt-1 line-clamp-2 text-xs text-ink-2">
         <span className="font-semibold text-ink">Next:</span> {readiness.next.label}
       </p>
@@ -175,7 +175,7 @@ function BoardCard({
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
         </button>
-        <button type="button" onClick={onOpen} className="text-xs font-semibold text-brand hover:underline">
+        <button type="button" onClick={onOpen} className="inline-flex min-h-11 items-center text-xs font-semibold text-brand hover:underline sm:min-h-7">
           Open
         </button>
         <button

@@ -1,0 +1,157 @@
+/* ---------- macOS desktop app: no title bar ---------- */
+
+/* The strip along the top where the window can be dragged. It sits above the page, so the
+   page's own controls start below it. */
+.window-drag {
+  display: none;
+}
+
+html.is-desktop .window-drag {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 34px;
+  /* Under the page and ignored by the pointer: it only marks the area as draggable. On top, it
+     would swallow clicks meant for the top bar. */
+  z-index: 0;
+  pointer-events: none;
+  -webkit-app-region: drag;
+}
+
+/* The top bar (logo, filters, profile) sits on the same line as the window buttons. Its left
+   end starts after them; its controls are carved out of the drag strip so they stay clickable. */
+html.is-desktop .reel-header {
+  padding-top: 11px;
+  padding-left: 104px;
+}
+
+html.is-desktop .page-header {
+  padding-top: 11px;
+}
+
+html.is-desktop .reel-header > *,
+html.is-desktop .page-header > * {
+  -webkit-app-region: no-drag;
+}
+
+@media (max-width: 1299px) {
+  html.is-desktop .page-header {
+    padding-left: 76px;
+  }
+}
+
+/* With the sidebar shown, the window buttons are inside it and the bar needs no extra room. */
+@media (min-width: 640px) {
+  html.is-desktop[data-dock-pinned='true'] .reel-header,
+  html.is-desktop[data-dock-shown='true'] .reel-header {
+    padding-left: 24px;
+  }
+
+  html.is-desktop[data-dock-pinned='true'] .page-header,
+  html.is-desktop[data-dock-shown='true'] .page-header {
+    padding-left: 0;
+  }
+}
+
+html.is-desktop .reel-slide {
+  padding-top: 70px;
+}
+
+html.is-desktop .feed-scroller {
+  top: 64px;
+}
+
+/* The sidebar starts below the window buttons. */
+html.is-desktop .dock-zone {
+  padding-top: 52px;
+}
+
+html.is-desktop .signin-page > :first-child {
+  padding-top: 52px;
+}
+
+/* Full screen: macOS hides the window buttons, so the sidebar runs the full height like its other
+   edges and the top bars start at the left edge. */
+html.is-desktop.is-fullscreen .dock-zone {
+  padding-top: 10px;
+}
+
+html.is-desktop.is-fullscreen .reel-header {
+  padding-left: 24px;
+}
+
+@media (max-width: 1299px) {
+  html.is-desktop.is-fullscreen .page-header {
+    padding-left: 0;
+  }
+}
+
+html.is-desktop.is-fullscreen .signin-page > :first-child {
+  padding-top: 12px;
+}
+
+@media (max-width: 639px) {
+  html.is-desktop .dock-zone {
+    padding-top: 12px;
+  }
+
+  html.is-desktop .reel-slide {
+    padding-top: 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--sepia);
+  }
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+.live-dot {
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-zone,
+  .dock-zone[data-open='true'],
+  .dock > :not(.dock-glass),
+  .dock-zone[data-open='true'] .dock > :not(.dock-glass),
+  .page-outer,
+  .dock-tile,
+  .dock-handle {
+    transition: none;
+  }
+
+  .dock-bar,
+  .feed-filter-panel,
+  .detail-dialog,
+  .usage-window,
+  .dock-tile::before {
+    animation: none;
+  }
+
+  .live-dot {
+    animation: none;
+  }
+}
+
+/* Account menu under the round button at the top right. */
+.profile-menu {
+  animation: profile-menu-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top right;
+}
+
+@keyframes profile-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-menu {
+    animation: none;
+  }
+}

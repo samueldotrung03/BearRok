@@ -144,7 +144,7 @@ export function Roadmap() {
 
   return (
     <Page title="Roadmap" subtitle="Written for you from your profile, the postings you are going for, and how people actually got in. Nothing to set up.">
-      <div className="rm3" style={{ '--rm3-accent': journey.accent } as CSSProperties}>
+      <div className="rm3">
         <div className="rm3-dests" role="tablist" aria-label="Your roadmaps">
           <div className="rm3-apps">
             {finding ? (
@@ -261,12 +261,14 @@ export function Roadmap() {
                 <strong>No applications in progress</strong>
                 Set a posting to To apply or Applying and its roadmap appears here.
               </span>
-              <Link to="/" className="rm3-noapps-go">
-                Explore the feed
-              </Link>
-              <Link to="/saved" className="rm3-noapps-go">
-                Go to Saved
-              </Link>
+              <div className="rm3-noapps-actions">
+                <Link to="/" className="rm3-noapps-go">
+                  Explore the feed
+                </Link>
+                <Link to="/saved" className="rm3-noapps-go">
+                  Go to Saved
+                </Link>
+              </div>
             </div>
           )}
         </div>
@@ -388,7 +390,7 @@ export function Roadmap() {
                       key={step.id}
                       type="button"
                       className={`${step.done ? 'is-done' : ''} ${step.index === journey.nextIndex ? 'is-next' : ''} ${step.index === at ? 'is-focus' : ''}`}
-                      aria-label={`Step ${step.index + 1}: ${step.title}`}
+                      aria-label={`${step.index === journey.nextIndex ? 'Next step' : 'Step'} ${step.index + 1}: ${step.title}${step.done ? ', done' : ''}`}
                       title={step.title}
                       onClick={() => setFocus(step.index)}
                     />

@@ -645,8 +645,8 @@ export function DataBadge() {
   });
   return (
     <span className="flex items-center gap-1.5">
-      <span className="flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur" title={live.status === 'offline' ? 'The agent backend is not reachable.' : isOutOfCredit(live.runError) ? `${live.runError}. Searches fail until the Grok usage balance is topped up.` : undefined}>
-        {live.searching && <span className="live-dot size-1.5 rounded-full bg-white" aria-hidden="true" />}
+      <span className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-medium text-ink shadow-card" title={live.status === 'offline' ? 'The agent backend is not reachable.' : isOutOfCredit(live.runError) ? `${live.runError}. Searches fail until the Grok usage balance is topped up.` : undefined}>
+        {live.searching && <span className="live-dot size-1.5 rounded-full bg-sepia" aria-hidden="true" />}
         <span className="sm:hidden">{short}</span>
         <span className="hidden sm:inline">{long}</span>
       </span>
@@ -654,7 +654,7 @@ export function DataBadge() {
         <button
           type="button"
           onClick={() => void live.stopRun()}
-          className="flex h-[26px] items-center gap-1 rounded-full bg-white/90 px-2.5 text-xs font-semibold text-ink shadow-card"
+          className="flex h-12 items-center gap-1 rounded-full bg-surface px-4 text-xs font-semibold text-ink shadow-card"
           title="Stop this search. What it already checked stays in your feed."
         >
           <span className="size-2 rounded-[2px] bg-current" aria-hidden="true" />

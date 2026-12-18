@@ -1,5 +1,6 @@
 // The bar above the portal: back to the list, where the application stands, its deadline, how
 // many parts are done, whether the work is saved, and the actions (export, view all, mark done).
+import { GlassButton } from '@/components/liquid-glass';
 import { ArrowLeft, Check, CloudCheck, CloudOff, Download, ExternalLink, Eye, LoaderCircle, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router';
 import { statusLabel } from '../../../lib/applications.ts';
@@ -26,7 +27,7 @@ export function SaveIndicator({ state }: { state: SaveState }) {
     );
   return (
     <span className="pt-save" data-state="saving" role="status">
-      <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+      <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
       Saving…
     </span>
   );
@@ -112,16 +113,23 @@ export function PortalHeader({
         </dl>
 
         <div className="pt-actions">
-          <button type="button" className="pt-btn" onClick={onExport} disabled={exporting}>
-            {exporting ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
+          <GlassButton
+            size="md"
+            onClick={onExport}
+            disabled={exporting}
+            icon={exporting ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
+            iconPosition="start"
+          >
             Export (.docx)
-          </button>
-          <Link to={`/applications/${encodeURIComponent(id)}/view`} className="pt-btn">
-            <Eye className="size-4" aria-hidden="true" />
-            View all
-          </Link>
+          </GlassButton>
+          <GlassButton size="md" asChild>
+            <Link to={`/applications/${encodeURIComponent(id)}/view`}>
+              <Eye className="size-4" aria-hidden="true" />
+              View all
+            </Link>
+          </GlassButton>
           {applied ? (
-            <button type="button" className="pt-btn" onClick={() => onStatus('applying')} disabled={statusBusy} title="Set it back to Applying">
+            <button type="button" className="pt-btn pt-btn-primary" onClick={() => onStatus('applying')} disabled={statusBusy} title="Set it back to Applying">
               <RotateCcw className="size-4" aria-hidden="true" />
               Reopen
             </button>

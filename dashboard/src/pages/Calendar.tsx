@@ -1,14 +1,15 @@
 // One calendar for everything with a date. The calendar comes first, and beside it the upcoming
 // application deadlines (To apply and Applying in Applications), which BearRok puts on the
-// student's Google Calendar by itself once it is connected. Orange is what the student has to do
-// (they committed to it), blue is what they should do (it moves them toward the goal).
+// student's Google Calendar by itself once it is connected. Have-to items are a solid sepia bar,
+// BearRok items are a lapis stripe, and Google events are a dashed border. The kind word is the
+// other signal.
 // On top of that: a brief of today, a week plan that places work before each deadline, clash
-// warnings, the student's own items, three views, filters and export. The planning rules live in
+// warnings, the student's own items, and month, week, day and agenda. The planning rules live in
 // src/lib/cal so a model can take their place later without touching this page.
-import { ChevronLeft, ChevronRight, Plus, Sparkles, TriangleExclamationPoint, Undo2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GlassCard } from '@/components/liquid-glass';
 import { AgendaView } from '../components/calendar/AgendaView.tsx';
-import { BriefCard } from '../components/calendar/BriefCard.tsx';
 import { ViewToggle, type CalendarView } from '../components/calendar/Controls.tsx';
 import { EventDialog, PersonalForm, type PersonalActions } from '../components/calendar/DayPanel.tsx';
 import { MonthGrid } from '../components/calendar/MonthGrid.tsx';
@@ -374,7 +375,7 @@ export function Calendar() {
                   </button>
                 </div>
                 <ViewToggle view={view} onChange={setView} />
-                <button type="button" onClick={() => setEditing('new')} aria-label="Add event" title="Add event" className="btn-primary grid size-9 shrink-0 place-items-center rounded-[10px] text-white">
+                <button type="button" onClick={() => setEditing('new')} aria-label="Add event" title="Add event" className="btn-primary cx-add-event grid shrink-0 place-items-center text-white">
                   <Plus className="size-5" aria-hidden="true" />
                 </button>
               </div>
@@ -484,7 +485,7 @@ export function Calendar() {
 
       <div className="cx-toast-zone" aria-live="polite">
         {toast && (
-          <div className="cx-toast" key={toast.text}>
+          <GlassCard key={toast.text} className="cx-toast relative" live>
             <span>{toast.text}</span>
             {toast.undo && (
               <button
@@ -497,7 +498,7 @@ export function Calendar() {
                 <Undo2 className="size-3.5" aria-hidden="true" /> Undo
               </button>
             )}
-          </div>
+          </GlassCard>
         )}
       </div>
 

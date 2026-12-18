@@ -1,0 +1,38 @@
+{
+  // The liquid glass kit is copied byte for byte from Samuel's local kit and is never edited.
+  // It is written for the kit's own compiler options, which lack this app's
+  // noUncheckedIndexedAccess and erasableSyntaxOnly, so it is checked here with the kit's
+  // options (from the kit's tsconfig.json) instead of the app's.
+  // This project emits declarations only. App code (tsconfig.json) references this project
+  // and resolves kit imports to those declarations, so the app's stricter options never
+  // typecheck the kit sources. Output stays outside the kit folder so the kit bytes,
+  // and the checksums design-check records, do not change.
+  "compilerOptions": {
+    "composite": true,
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "outDir": ".types/liquid-glass",
+    "rootDir": "src/components/liquid-glass",
+    "tsBuildInfoFile": ".types/liquid-glass.tsbuildinfo",
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
+  },
+  "include": ["src/components/liquid-glass"],
+  "exclude": ["src/components/liquid-glass/glass-dialog.tsx"]
+}

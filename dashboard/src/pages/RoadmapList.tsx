@@ -155,7 +155,7 @@ export function RoadmapList() {
               </button>
             ))}
           </div>
-          <Link to="/discover" className="ml-auto text-sm font-medium text-brand">
+          <Link to="/discover" className="ml-auto inline-flex min-h-11 items-center text-sm font-medium text-brand sm:min-h-7">
             Not sure? Explore career paths
           </Link>
         </div>
@@ -171,8 +171,8 @@ export function RoadmapList() {
                   dispatch({ type: 'setGoal', id: path.id });
                   setField(null);
                 }}
-                className={`h-9 rounded-full border px-4 text-sm font-medium transition ${
-                  path.id === roadmap.goalId ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-2 hover:border-slate-300'
+                className={`h-11 rounded-full border px-4 text-sm font-medium transition sm:h-9 ${
+                  path.id === roadmap.goalId ? 'border-brand bg-brand text-canvas' : 'border-line bg-surface text-ink-2 hover:bg-surface-2'
                 }`}
               >
                 {path.title}
@@ -218,11 +218,11 @@ export function RoadmapList() {
               {requirements.map((requirement) => (
                 <li key={requirement.id} className="flex gap-3">
                   {requirement.met ? (
-                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                    <span className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-full bg-surface-3 text-ink sm:size-7">
                       <Check className="size-3" strokeWidth={3} aria-hidden="true" />
                     </span>
                   ) : (
-                    <Circle className="mt-0.5 size-5 shrink-0 text-slate-300" aria-hidden="true" />
+                    <Circle className="mt-0.5 size-11 shrink-0 text-ink-3 sm:size-7" aria-hidden="true" />
                   )}
                   <div className="min-w-0">
                     <p className={`text-sm font-medium ${requirement.met ? 'text-ink' : 'text-ink-2'}`}>{requirement.label}</p>
@@ -230,7 +230,7 @@ export function RoadmapList() {
                       {requirement.met ? (
                         'You have this'
                       ) : requirement.step ? (
-                        <button type="button" onClick={() => reveal(stepDomId(requirement.step!.id))} className="text-left hover:text-brand">
+                        <button type="button" onClick={() => reveal(stepDomId(requirement.step!.id))} className="min-h-11 text-left hover:text-brand sm:min-h-7">
                           Step: {requirement.step.title}
                         </button>
                       ) : (
@@ -244,7 +244,7 @@ export function RoadmapList() {
           </Card>
 
           <div id="rm-plan" className="flex scroll-mt-6 flex-wrap items-center justify-between gap-3 px-1 pt-2">
-            <h2 className="font-display text-3xl leading-none">Your plan</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">Your plan</h2>
             <div className="flex flex-wrap items-center gap-2">
               <div className="rm-toggle" role="group" aria-label="How to show the plan">
                 <button type="button" aria-pressed={view === 'phases'} onClick={() => setView('phases')}>
@@ -271,7 +271,7 @@ export function RoadmapList() {
                   <li key={phase.id}>
                     <Card className="p-3 sm:p-4">
                       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 pt-3 pb-2">
-                        <span className="font-display text-3xl text-brand">{index + 1}</span>
+                        <span className="text-2xl font-semibold text-brand">{index + 1}</span>
                         <h2 className="text-lg font-semibold tracking-tight">{phase.title}</h2>
                         <span className="ml-auto text-sm text-ink-3">
                           {phase.window}
@@ -308,7 +308,7 @@ export function RoadmapList() {
                       <button
                         type="button"
                         onClick={() => dispatch({ type: 'removeStep', id: o.id })}
-                        className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-medium text-ink-2 hover:bg-slate-50"
+                        className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 sm:h-9"
                       >
                         <X className="size-4" aria-hidden="true" /> Remove
                       </button>
@@ -328,9 +328,9 @@ export function RoadmapList() {
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           <Card className="p-6">
             <h2 className="font-semibold tracking-tight">Progress</h2>
-            <p className="mt-3 font-display text-6xl leading-none">{percent}%</p>
+            <p className="mt-3 text-5xl leading-none font-semibold tracking-tight">{percent}%</p>
             <div
-              className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100"
+              className="mt-4 h-2 overflow-hidden rounded-full bg-surface-3"
               role="progressbar"
               aria-valuenow={percent}
               aria-valuemin={0}
@@ -361,7 +361,7 @@ export function RoadmapList() {
                     <button
                       type="button"
                       onClick={() => dispatch({ type: 'addStep', id: o.id })}
-                      className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-line px-2.5 text-sm font-semibold text-brand hover:border-brand"
+                      className="flex h-11 shrink-0 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-sm font-semibold text-brand hover:border-brand sm:h-8"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
                       Start roadmap
@@ -378,10 +378,10 @@ export function RoadmapList() {
               <ul className="mt-3 space-y-3">
                 {upcoming.map((step) => (
                   <li key={step.id}>
-                    <button type="button" onClick={() => reveal(stepDomId(step.id))} className="text-left text-sm font-medium hover:text-brand">
+                    <button type="button" onClick={() => reveal(stepDomId(step.id))} className="min-h-11 text-left text-sm font-medium hover:text-brand sm:min-h-7">
                       {step.title}
                     </button>
-                    <p className={`text-sm ${daysLeft(step.due!, ctx.now) <= 7 ? 'font-medium text-orange-700' : 'text-ink-3'}`}>{dueShort(step.due!, ctx.now)}</p>
+                    <p className={`text-sm ${daysLeft(step.due!, ctx.now) <= 7 ? 'font-medium text-sepia' : 'text-ink-3'}`}>{dueShort(step.due!, ctx.now)}</p>
                   </li>
                 ))}
               </ul>

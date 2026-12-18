@@ -74,6 +74,7 @@ export function WeekView({
                   {date.toLocaleDateString('en-US', { weekday: 'short' })}
                 </span>
                 <span className="cx-week-num">{date.getDate()}</span>
+                {day === today && <span className="cx-today-word">Today</span>}
                 <span className="cx-meter" aria-hidden="true">
                   <span data-level={load.level} style={{ width: `${Math.min(100, load.score * 18)}%` }} />
                 </span>
@@ -93,8 +94,9 @@ export function WeekView({
                 {list.map((item) => (
                   <li key={item.id}>
                     <button type="button" onClick={() => onSelect(day)} className="cx-week-item" data-kind={item.kind} data-priority={item.priority} data-done={item.done}>
-                      <span className="text-[10px] font-semibold tracking-wide uppercase opacity-70">
+                      <span className="cx-kind">
                         {item.hours ? `Work block · ${hoursLabel(item.hours)}` : cxKindLabel[item.kind]}
+                        {item.done ? ' · Done' : ''}
                       </span>
                       <span className="line-clamp-3">{item.title}</span>
                     </button>
@@ -102,7 +104,7 @@ export function WeekView({
                 ))}
                 {blocks.map((block) => (
                   <li key={block.id} className="cx-ghost" data-priority={block.priority}>
-                    <span className="text-[10px] font-semibold tracking-wide uppercase opacity-70">Suggested · {hoursLabel(block.hours)}</span>
+                    <span className="cx-kind">Suggested · {hoursLabel(block.hours)}</span>
                     <span className="line-clamp-2 text-[12px] leading-snug font-medium">{block.title}</span>
                     <button type="button" className="cx-accept-mini" onClick={() => onAccept(block)} aria-label={`Accept ${hoursLabel(block.hours)} on ${block.title}`}>
                       <Check className="size-3" strokeWidth={3} aria-hidden="true" /> Accept

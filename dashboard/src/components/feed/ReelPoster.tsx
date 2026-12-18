@@ -8,7 +8,7 @@ import '@fontsource-variable/oswald';
 import '@fontsource-variable/playfair-display';
 import '@fontsource-variable/space-grotesk';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { headlineSize, isLight, pitchParts, planArt, posterFor } from '../../lib/poster.ts';
+import { headlineSize, isLight, pitchParts, planArt, posterFor, textColumn } from '../../lib/poster.ts';
 import type { Opportunity } from '../../types.ts';
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -67,11 +67,16 @@ export function ReelPoster({
   // The frame's height in card widths, measured, so a taller frame is planned as one.
   const frameRef = useRef<HTMLDivElement>(null);
   const [frameHeight, setFrameHeight] = useState(160);
+  const [frameWidth, setFrameWidth] = useState(0);
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches);
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame || typeof ResizeObserver === 'undefined') return;
     const watch = new ResizeObserver(() => {
-      if (frame.clientWidth) setFrameHeight(Math.round((frame.clientHeight / frame.clientWidth) * 100));
+      if (!frame.clientWidth) return;
+      setFrameHeight(Math.round((frame.clientHeight / frame.clientWidth) * 100));
+      setFrameWidth(frame.clientWidth);
+      setPhone(typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches);
     });
     watch.observe(frame);
     return () => watch.disconnect();
@@ -82,8 +87,8 @@ export function ReelPoster({
   // not fit, it gives up room step by step (`trim`): chips after the first two, then all chips,
   // then the pitch's third line, then picture size. When a large gap is left, it grows (`grow`):
   // the picture first, then the headline, until the next step would no longer fit.
-  // A word too long for its line (a headline, a stat) never wraps mid-word: the type gets
-  // smaller step by step instead (`narrow`), and a picture beside the words moves above them.
+  // A headline too long for its line gets smaller (`narrow`) down to 11 px, then an ellipsis.
+  // The date stays at its own size. A picture beside the words moves above them.
   const [fit, setFit] = useState<Fit>({ trim: 0, grow: 0, narrow: 0, done: false });
   const { trim, grow, narrow } = fit;
   const p = { ...full, chips: trim >= 2 ? [] : trim >= 1 ? full.chips.slice(0, 2) : full.chips };
@@ -94,7 +99,9 @@ export function ReelPoster({
   const picture = o.image && !logo && size !== false ? o.image : null;
   const box = p.art ?? WHOLE;
   const aspect = size ? (box.w * size.w) / (box.h * size.h) : 1.4;
-  const planned = picture ? planArt(p, aspect, room, narrow < 3) : null;
+  // The phone rail insets the text 74px. Size the title for that narrower column.
+  const column = phone ? textColumn(frameWidth || 390) : undefined;
+  const planned = picture ? planArt(p, aspect, room, narrow < 3, column) : null;
   const shrink = trim >= 4 ? 0.8 ** (trim - 3) : 1;
   // Growing keeps the picture inside the poster's width (86) or, beside the words, under half of it.
   const widest = planned?.placement === 'side' ? 46 : 86;
@@ -115,8 +122,7 @@ export function ReelPoster({
     '--p-text': overlay ? '#ffffff' : p.palette.text,
     '--p-accent': p.palette.accent,
     '--p-focus': picture && p.art ? `${(box.x + box.w / 2) * 100}% ${(box.y + box.h / 2) * 100}%` : FOCUS[p.focus],
-    '--p-headline': `${headlineSize(headline, p.typeface) * scale}cqw`,
-    '--p-stat-scale': 0.9 ** narrow,
+    '--p-headline': `${headlineSize(headline, p.typeface, column) * scale}cqw`,
   } as CSSProperties;
 
   const words = (
@@ -214,7 +220,7 @@ export function ReelPoster({
     const next = fitPoster(body, fit, placement);
     if (next) setFit(next);
   });
-  useEffect(() => setFit({ trim: 0, grow: 0, narrow: 0, done: false }), [o.id, fontsReady, size, captionTick, frameHeight]);
+  useEffect(() => setFit({ trim: 0, grow: 0, narrow: 0, done: false }), [o.id, fontsReady, size, captionTick, frameHeight, frameWidth, phone]);
 
   return (
     <div
@@ -227,6 +233,7 @@ export function ReelPoster({
       data-details={p.details ?? (layout === 'formal' ? 'pill' : 'boxed')}
       data-light={!overlay && isLight(p.palette.background)}
       data-overlay={overlay}
+      data-clamp={fit.clamp ? 'true' : undefined}
       data-subject={(p.art ? p.art.y + p.art.h / 2 : p.focus === 'bottom' ? 0.8 : 0.4) > 0.6 ? 'low' : 'high'}
       data-video={overVideo}
       // The measuring steps taken (trim/grow/narrow), for checking a poster's layout.
@@ -262,13 +269,34 @@ export function ReelPoster({
   );
 }
 
-type Fit = { trim: number; grow: number; narrow: number; done: boolean };
+type Fit = { trim: number; grow: number; narrow: number; done: boolean; clamp?: boolean };
+
+/** The headline's used size in px, or null when this draw cannot be measured (tests). */
+function headlinePx(body: HTMLElement): number | null {
+  if (typeof body.querySelector !== 'function' || typeof getComputedStyle !== 'function') return null;
+  const head = body.querySelector('.poster-headline');
+  if (!head) return null;
+  try {
+    const px = parseFloat(getComputedStyle(head).fontSize);
+    return Number.isFinite(px) ? px : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A spilling line is the title. A line with no closest (the fitter's tests) counts as one. A date does not. */
+function titleLine(line: HTMLElement): boolean {
+  if (typeof line.closest !== 'function') return true;
+  return line.closest('.poster-headline') !== null;
+}
 
 /**
  * One measuring step after the poster is drawn. First the column is moved clear of the top row
  * (organizer, logo, badge) and of the card's caption, so nothing overlaps. Then: if the words and
- * picture run past the column, step back a grow or trim once more; if more than a tenth of the
- * column is left empty, grow once more. Returns the next fit, or null when it is settled.
+ * picture run past the column, step back a grow or trim once more (the picture shrinks before the
+ * title); the title may shrink only while it is still above 11 px, and then it clamps to an
+ * ellipsis. The date is never shrunk. If more than a tenth of the column is left empty, grow once
+ * more. Returns the next fit, or null when it is settled.
  */
 export function fitPoster(body: HTMLElement, fit: Fit, placement: string): Fit | null {
   const poster = body.parentElement!;
@@ -298,17 +326,32 @@ export function fitPoster(body: HTMLElement, fit: Fit, placement: string): Fit |
   const used = parts.reduce((sum, part) => sum + part.getBoundingClientRect().height, 0) + gap * (parts.length - 1);
   // A word wider than its line spills sideways, under the picture or off the edge.
   const lines = typeof body.querySelectorAll === 'function' ? [...body.querySelectorAll<HTMLElement>('.poster-headline > span, .poster-stats dd, .poster-kicker, .poster-chips li')] : [];
-  if (lines.some((line) => line.scrollWidth > line.clientWidth + 1)) {
+  const px = headlinePx(body);
+  // 11 px is the floor (G3). A hair over 11 still counts as the floor so rounding cannot shrink past it.
+  const atFloor = px !== null && px <= 11.5;
+  const spilling = lines.filter((line) => line.scrollWidth > line.clientWidth + 1);
+  if (spilling.length > 0) {
     if (fit.grow > 0) return { ...fit, grow: fit.grow - 1, done: true };
-    // Smaller type leaves the picture free to grow again afterwards.
-    return fit.narrow < 8 ? { ...fit, narrow: fit.narrow + 1 } : null;
+    // Smaller title type leaves the picture free to grow again afterwards. A date that spills is left alone.
+    const titleSpill = spilling.some((line) => titleLine(line));
+    if (titleSpill && !atFloor && fit.narrow < 8) return { ...fit, narrow: fit.narrow + 1 };
+    if (titleSpill && !fit.clamp) return { ...fit, clamp: true, done: true };
+    if (titleSpill) return null;
   }
+  // The deadline is the last block. A wrapped title can push it past the column without a
+  // single line being wider than the box, which is what the phone's 74px inset does.
+  const stats = typeof body.querySelector === 'function' ? body.querySelector<HTMLElement>('.poster-stats') : null;
+  const statsCut = stats ? stats.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom + 1 : false;
   // The parts' heights decide; the scroll height only counts beyond a small margin, since letters
   // that hang below their line (g, p, y in a big stat) add a few pixels without anything overlapping.
-  const overflow = used > body.clientHeight + 1 || body.scrollHeight > body.clientHeight + Math.max(8, 2 * unit);
+  const overflow = statsCut || used > body.clientHeight + 1 || body.scrollHeight > body.clientHeight + Math.max(8, 2 * unit);
   if (overflow) {
     if (fit.grow > 0) return { ...fit, grow: fit.grow - 1, done: true };
-    return fit.trim < 6 ? { ...fit, trim: fit.trim + 1, done: true } : null;
+    // Chips, then the pitch, then the picture, before the title gives up any size.
+    if (fit.trim < 6) return { ...fit, trim: fit.trim + 1, done: true };
+    if (!atFloor && fit.narrow < 8) return { ...fit, narrow: fit.narrow + 1 };
+    if (!fit.clamp) return { ...fit, clamp: true, done: true };
+    return null;
   }
   // A photo under the words is meant to show around them; only the other layouts fill gaps.
   if (!fit.done && placement !== 'overlay' && body.clientHeight - used > body.clientHeight * 0.1 && fit.grow < 12) return { ...fit, grow: fit.grow + 1 };

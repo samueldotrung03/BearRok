@@ -54,7 +54,7 @@ export function UpcomingDeadlines({
           {items.map(({ o, status, deadline }) => {
             const days = deadline ? daysUntil(deadline) : null;
             return (
-              <li key={o.id} className="rounded-xl border border-line bg-white p-3">
+              <li key={o.id} className="cx-deadline">
                 <div className="flex items-start justify-between gap-3">
                   <button type="button" onClick={() => onOpen(o)} className="min-w-0 text-left">
                     <span className="line-clamp-2 text-sm font-semibold text-ink hover:underline">{o.title}</span>
@@ -66,7 +66,8 @@ export function UpcomingDeadlines({
                     <button
                       type="button"
                       onClick={() => onSelect(dayKey(deadline))}
-                      className={`shrink-0 rounded-lg px-2 py-1 text-right text-xs font-semibold ${days !== null && days <= 7 ? 'bg-orange-50 text-orange-700' : 'bg-canvas text-ink-2'}`}
+                      className="cx-due shrink-0"
+                      data-soon={days !== null && days <= 7}
                       title="Show this day on the calendar"
                     >
                       {dueLabel(deadline)}

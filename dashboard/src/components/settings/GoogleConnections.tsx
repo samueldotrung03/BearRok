@@ -31,7 +31,7 @@ const accountStatus: Record<AccountState, { tone: 'on' | 'off' | 'wait' | 'warn'
   not_connected: { tone: 'off', text: 'Not connected' },
 };
 
-const Code = ({ children }: { children: string }) => <code className="rounded bg-slate-100 px-1 py-0.5 text-[13px]">{children}</code>;
+const Code = ({ children }: { children: string }) => <code className="rounded bg-surface-3 px-1 py-0.5 text-[13px] text-ink">{children}</code>;
 
 /** One action's outcome under its row: a short success line, or the error with Try again. */
 function Outcome({ result, onRetry, okText }: { result: GoogleResult | null; onRetry: () => void; okText: string }) {
@@ -267,7 +267,7 @@ export function GoogleConnections() {
           {sheets === 'not_granted' && <p className="text-sm text-ink-2">The Sheets box was left unticked on Google's screen. Press Allow Sheets and tick it.</p>}
           {sheet && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              <a href={sheet.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+              <a href={sheet.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:underline sm:min-h-7">
                 {sheet.title || 'Your Google Sheet'} <ArrowSquareOut className="size-3.5" aria-hidden="true" />
               </a>
               <span className="text-[13px] text-ink-3">
@@ -280,19 +280,19 @@ export function GoogleConnections() {
           {sheets === 'ready' && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               {!picking && (
-                <button type="button" className="font-semibold text-brand hover:underline" onClick={() => setPicking(true)}>
+                <button type="button" className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline sm:min-h-7" onClick={() => setPicking(true)}>
                   Use a sheet I already have
                 </button>
               )}
               {sheet && (
-                <button type="button" className="font-semibold text-brand hover:underline disabled:opacity-60" disabled={sheetBusy !== null} onClick={() => void runSheet('create', 'A new sheet is made in your Drive and linked.')}>
+                <button type="button" className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline disabled:opacity-60 sm:min-h-7" disabled={sheetBusy !== null} onClick={() => void runSheet('create', 'A new sheet is made in your Drive and linked.')}>
                   {sheetBusy === 'create' ? 'Creating…' : 'Create a new sheet instead'}
                 </button>
               )}
               {sheet && (
                 <button
                   type="button"
-                  className="font-semibold text-ink-3 hover:text-ink disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center font-semibold text-ink-3 hover:text-ink disabled:opacity-60 sm:min-h-7"
                   disabled={sheetBusy !== null}
                   title="Stop writing to this sheet. The file stays in your Drive."
                   onClick={() => void runSheet('unlink', 'Unlinked. The sheet stays in your Drive.')}
@@ -317,12 +317,12 @@ export function GoogleConnections() {
                 placeholder="Paste the sheet's address (docs.google.com/spreadsheets/d/…)"
                 aria-label="Address of your Google Sheet"
                 autoComplete="off"
-                className="h-10 min-w-0 flex-1 basis-64 rounded-xl border border-line bg-white px-3 text-sm outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+                className="h-11 min-w-0 flex-1 basis-64 rounded-xl border border-line bg-surface px-3 text-sm text-ink"
               />
               <ActionButton type="submit" disabled={sheetBusy !== null || address.trim().length < 20}>
                 {sheetBusy === 'link' ? 'Linking…' : 'Link this sheet'}
               </ActionButton>
-              <button type="button" className="text-sm font-semibold text-ink-3 hover:text-ink" onClick={() => setPicking(false)}>
+              <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-3 hover:text-ink sm:min-h-7" onClick={() => setPicking(false)}>
                 Cancel
               </button>
             </form>

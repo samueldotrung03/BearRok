@@ -23,9 +23,8 @@ export function BriefCard({
   onJump: (day: string) => void;
 }) {
   return (
-    <Card className="cx-brief relative overflow-hidden p-6">
-      <div className="cx-brief-glow" aria-hidden="true" />
-      <div className="relative">
+    <Card className="cx-brief p-6">
+      <div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="cx-ai-chip">
             <Sparkles className="size-3.5" aria-hidden="true" />
@@ -33,7 +32,7 @@ export function BriefCard({
           </span>
           <span className="text-sm text-ink-3">{longDay(today)}</span>
         </div>
-        <h2 className="mt-3 font-display text-[30px] leading-[1.12] text-ink">{brief.headline}</h2>
+        <h2 className="mt-3 text-2xl leading-tight font-semibold text-ink">{brief.headline}</h2>
         <ul className="mt-4 grid gap-2">
           {brief.lines.map((line, index) => (
             <li key={`${line.tone}-${index}`} className="cx-brief-line" data-tone={line.tone} style={{ ['--cx-i' as string]: index }}>
@@ -53,7 +52,7 @@ export function BriefCard({
             onClick={onTogglePlan}
             aria-expanded={planOpen}
             aria-controls="cx-plan"
-            className="btn-primary flex items-center gap-2 px-4 py-2.5 text-sm text-white"
+            className="cx-secondary text-sm"
           >
             <WandSparkles className="size-4" aria-hidden="true" />
             {planOpen ? 'Hide my week plan' : 'Plan my week'}

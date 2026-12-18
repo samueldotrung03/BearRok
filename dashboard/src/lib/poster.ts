@@ -111,9 +111,19 @@ export interface ArtPlan {
 export const ROOM = 104;
 const INNER_WIDTH = 86;
 
+/**
+ * Text column in card widths. On a phone the reel insets the right edge by 74px so the
+ * action rail does not cover the title. `cardPx` is the card's width.
+ */
+export function textColumn(cardPx: number): number {
+  if (cardPx <= 0) return INNER_WIDTH;
+  const right = (74 / cardPx) * 100;
+  return Math.max(36, 100 - 7 - right);
+}
+
 /** About how tall the poster's words will be, in card widths. */
 export function wordsHeight(p: Poster, columnWidth = INNER_WIDTH): number {
-  const size = headlineSize([p.headline, p.headlineAccent].filter(Boolean).join(' '), p.typeface) * 0.9;
+  const size = headlineSize([p.headline, p.headlineAccent].filter(Boolean).join(' '), p.typeface, columnWidth) * 0.9;
   const perLine = Math.max(6, Math.floor(columnWidth / (size * (p.uppercase || p.typeface === 'condensed' ? 0.5 : 0.56))));
   const lines = [p.headline, p.headlineAccent].filter((t): t is string => Boolean(t)).reduce((n, t) => n + Math.ceil(t.length / perLine), 0);
   const pitchLines = p.pitch ? Math.min(3, Math.ceil(p.pitch.length / Math.floor(columnWidth / 2.1))) : 0;
@@ -126,7 +136,7 @@ export function wordsHeight(p: Poster, columnWidth = INNER_WIDTH): number {
  * wide one is a band above, between or below them, as large as the words leave room for.
  * `aspect` is the shown part's width over its height.
  */
-export function planArt(p: Poster, aspect: number, room = ROOM, allowSide = true): ArtPlan {
+export function planArt(p: Poster, aspect: number, room = ROOM, allowSide = true, column = INNER_WIDTH): ArtPlan {
   if (p.arrangement === 'overlay') return { placement: 'overlay', width: 0, height: 0 };
   // A taller frame (the details window) gives the picture proportionally more room.
   const tall = room / ROOM;
@@ -136,16 +146,27 @@ export function planArt(p: Poster, aspect: number, room = ROOM, allowSide = true
   const side: ArtPlan = { placement: 'side', width: sideWidth, height: sideWidth / aspect };
   // Above, between or below the words: as tall as the words leave room for.
   const placement: Placement = p.arrangement === 'image-bottom' ? 'bottom' : p.arrangement === 'image-middle' ? 'middle' : 'top';
-  const bandHeight = Math.max(22, Math.min((placement === 'middle' ? 48 : 58) * tall, room - wordsHeight(p)));
-  const bandWidth = Math.min(INNER_WIDTH, bandHeight * aspect);
+  const bandHeight = Math.max(22, Math.min((placement === 'middle' ? 48 : 58) * tall, room - wordsHeight(p, column)));
+  const bandWidth = Math.min(column, bandHeight * aspect);
   const band: ArtPlan = { placement, width: bandWidth, height: bandWidth / aspect };
   // The agent's arrangement unless the picture would come out much bigger beside the words.
   return allowSide && side.width * side.height > 1.4 * band.width * band.height ? side : band;
 }
 
-/** Headline size in card widths, by length, so a long name still fits in a few lines. */
-export function headlineSize(text: string, typeface: Poster['typeface']): number {
+/**
+ * Headline size in card widths, by length, so a long name still fits in a few lines.
+ * `column` is the text column in card widths (86 when each side is inset 7). A narrower
+ * column, such as the phone rail's 74px inset, uses a smaller size so the title stays
+ * within four lines and the deadline under it stays on the card.
+ */
+export function headlineSize(text: string, typeface: Poster['typeface'], column = INNER_WIDTH): number {
   const n = text.length;
   const base = n <= 14 ? 12.5 : n <= 22 ? 10 : n <= 32 ? 8.4 : 7;
-  return typeface === 'serif' ? base * 1.1 : typeface === 'condensed' ? base * 1.05 : base;
+  const face = typeface === 'serif' ? base * 1.1 : typeface === 'condensed' ? base * 1.05 : base;
+  if (column >= INNER_WIDTH) return face;
+  const width = Math.max(36, column);
+  const shrunk = face * (width / INNER_WIDTH);
+  const perLine = Math.max(4, width / (shrunk * (typeface === 'condensed' ? 0.5 : 0.56)));
+  const lines = Math.ceil(Math.max(n, 1) / perLine);
+  return lines > 4 ? shrunk * (4 / lines) : shrunk;
 }

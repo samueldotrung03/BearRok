@@ -15,10 +15,16 @@ import {
   Stethoscope,
   type LucideIcon,
 } from 'lucide-react';
-import type { CSSProperties } from 'react';
 import { matchMeta } from '../meta.ts';
 import type { PathMatch } from '../../lib/discover/match.ts';
 import { useCountUp } from './motion.ts';
+
+/** Two tones in the lapis and sepia family, stable for a path, so the marks stay easy to tell apart. */
+function markTone(pathId: string): 'lapis' | 'sepia' {
+  let n = 0;
+  for (const c of pathId) n += c.charCodeAt(0);
+  return n % 2 === 0 ? 'lapis' : 'sepia';
+}
 
 const icons: Record<string, LucideIcon> = {
   'path-swe': Code,
@@ -37,11 +43,11 @@ const icons: Record<string, LucideIcon> = {
   'path-mecheng': Cog,
 };
 
-/** A small tile in the path's own colour, so the paths are easy to tell apart everywhere. */
-export function PathMark({ pathId, hue, size = 'md' }: { pathId: string; hue: string; size?: 'sm' | 'md' | 'lg' }) {
+/** A small tile in lapis or sepia. The icon is what tells the paths apart. `hue` stays on the props so callers keep their data. */
+export function PathMark({ pathId, size = 'md' }: { pathId: string; hue?: string; size?: 'sm' | 'md' | 'lg' }) {
   const Icon = icons[pathId] ?? Compass;
   return (
-    <span className={`dc-mark dc-mark-${size}`} style={{ '--dc-hue': hue } as CSSProperties} aria-hidden="true">
+    <span className={`dc-mark dc-mark-${size} is-${markTone(pathId)}`} aria-hidden="true">
       <Icon strokeWidth={2} />
     </span>
   );
@@ -60,5 +66,5 @@ export function Percent({ value, className = '' }: { value: number; className?: 
 
 export function LevelPill({ match }: { match: PathMatch }) {
   const meta = matchMeta[match.level];
-  return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.tint}`}>{meta.label}</span>;
+  return <span className={`dc-level is-${match.level}`}>{meta.label}</span>;
 }

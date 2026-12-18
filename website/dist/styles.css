@@ -29,7 +29,7 @@
   --serif: "IM Fell English", Palatino, "Palatino Linotype", serif;
 }
 
-html { color-scheme: light; background: var(--canvas); overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 104px; }
+html { color-scheme: light; background: var(--canvas); overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 104px; overflow-anchor: none; }
 body {
   margin: 0;
   background: transparent;
@@ -38,7 +38,9 @@ body {
   font-size: 18px;
   line-height: 1.6;
   overflow-x: clip;
+  overflow-anchor: none;
 }
+body * { overflow-anchor: none; }
 *, *::before, *::after { box-sizing: border-box; }
 img, svg, video { max-width: 100%; }
 h1, h2, h3, h4, p, figure, dl, dd { margin: 0; }
@@ -235,7 +237,7 @@ video:focus-visible {
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .hero-proof { min-width: 0; }
 .hero-figure { display: grid; gap: 10px; margin: 0; }
-.hero-stage { position: relative; min-width: 0; }
+.hero-stage { position: relative; min-width: 0; overflow-anchor: none; }
 .app-shell {
   background: var(--canvas);
   border: 1px solid var(--line);
@@ -289,7 +291,7 @@ video:focus-visible {
 .app-row-copy { display: grid; gap: 2px; min-width: 0; font-size: 14px; }
 .app-row-copy strong { font-size: 16px; }
 .app-kicker, .app-actions { color: var(--sepia); font-size: 12px; }
-.focal { display: grid; gap: 10px; padding: 20px; color: var(--ink); }
+.focal { display: grid; gap: 10px; padding: 20px; color: var(--ink); overflow-anchor: none; }
 .focal p, .focal dd { font-size: 16px; }
 .focal-facts { display: grid; gap: 8px; }
 .focal-facts div { display: grid; gap: 2px; }
@@ -552,8 +554,9 @@ dialog::backdrop { background: var(--scrim); }
   .focal {
     position: relative;
     width: min(300px, 86%);
-    margin-top: -28px;
+    margin-top: 0;
     margin-left: 18px;
+    transform: translateY(-28px);
     z-index: 2;
   }
 }
@@ -621,29 +624,52 @@ html{color-scheme:only light;}
   .capability-deck .capability.is-active{flex-basis:var(--expanded-card);}
 }
 
-/* Horizontal tabs. The compact rules above stay so the route test can find them. */
+/* Horizontal tabs. The compact rules above stay so the route test can find them.
+   Subgrid, not display:contents: contents boxes were feeding the layout loop. */
 .capability-deck{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:8px;
+  grid-template-rows:auto auto;
+  column-gap:8px;
+  row-gap:8px;
   align-items:stretch;
   overflow:visible;
   min-height:0;
+  overflow-anchor:none;
 }
 .capability-deck .capability,
 .capability-deck .capability.is-active{
-  display:contents;
+  display:grid;
+  grid-template-columns:subgrid;
+  grid-template-rows:subgrid;
+  grid-column:1 / -1;
+  grid-row:1 / span 2;
   flex:1 1 auto;
-  margin-left:0;
+  margin:0;
   min-height:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  position:static;
+  z-index:auto;
+  pointer-events:none;
 }
 .capability-deck .capability+.capability{margin-left:0;}
-.capability-face{display:contents;}
+.capability-face{
+  display:grid;
+  grid-template-columns:subgrid;
+  grid-template-rows:subgrid;
+  grid-column:1 / -1;
+  grid-row:1 / span 2;
+  min-height:0;
+  pointer-events:none;
+}
 .capability[data-capability="discover"] .capability-toggle{grid-column:1;grid-row:1;}
 .capability[data-capability="evidence"] .capability-toggle{grid-column:2;grid-row:1;}
 .capability[data-capability="internships"] .capability-toggle{grid-column:3;grid-row:1;}
 .capability[data-capability="scholarships"] .capability-toggle{grid-column:4;grid-row:1;}
 .capability-toggle{
+  pointer-events:auto;
   flex-direction:row;
   align-items:center;
   justify-content:center;
@@ -662,6 +688,7 @@ html{color-scheme:only light;}
 .capability:not(.is-active) .cap-number,
 .capability.is-active .cap-number{writing-mode:horizontal-tb;}
 .capability.is-active .capability-detail{
+  pointer-events:auto;
   grid-column:1 / -1;
   grid-row:2;
   margin-top:8px;
@@ -676,7 +703,10 @@ html{color-scheme:only light;}
   .nav-cluster{gap:2px;padding:2px;}
   .nav-cluster a{padding:0 8px;font-size:14px;}
   .button-primary{justify-self:stretch;width:100%;}
-  .capability-deck{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .capability-deck{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;}
+  .capability-deck .capability,
+  .capability-deck .capability.is-active,
+  .capability-face{grid-row:1 / span 3;}
   .capability[data-capability="internships"] .capability-toggle{grid-column:1;grid-row:2;}
   .capability[data-capability="scholarships"] .capability-toggle{grid-column:2;grid-row:2;}
   .capability.is-active .capability-detail{grid-row:3;}

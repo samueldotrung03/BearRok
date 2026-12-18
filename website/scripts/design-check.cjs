@@ -73,7 +73,7 @@ function checkColorLiterals() {
     problems.push(match[0]);
     match = hex.exec(rest);
   }
-  const words = /\b(?:white|black)\b/gi;
+  const words = /(?<![\w-])(?:white|black)(?![\w-])/gi;
   match = words.exec(rest);
   while (match) {
     problems.push(match[0]);

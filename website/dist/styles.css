@@ -29,7 +29,7 @@
   --serif: "IM Fell English", Palatino, "Palatino Linotype", serif;
 }
 
-html { color-scheme: light; background: var(--canvas); overflow-x: clip; scroll-behavior: smooth; }
+html { color-scheme: light; background: var(--canvas); overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 104px; }
 body {
   margin: 0;
   background: transparent;
@@ -52,14 +52,14 @@ a { color: var(--ink); }
 button, input { font: inherit; color: inherit; }
 button { background: transparent; border: 0; }
 small { font-size: 14px; }
-:focus-visible,
-h1:focus,
-h2:focus,
-[id="workflow"]:focus,
-[id="about-view"]:focus,
-[id="demo-preview-view"]:focus {
+:focus-visible {
   outline: 2px solid var(--lapis);
   outline-offset: 2px;
+}
+h1[tabindex="-1"]:focus { outline: none; }
+video:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 4px;
 }
 [hidden] { display: none !important; }
 .sr-only {
@@ -140,12 +140,18 @@ h2:focus,
 .site-nav {
   position: sticky;
   top: 0;
-  z-index: 4;
+  z-index: 5;
+  width: 100%;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
+}
+.site-nav-inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
-  padding-block: 12px;
+  min-height: 64px;
+  padding-block: 8px;
 }
 .brand {
   display: inline-flex;
@@ -159,15 +165,16 @@ h2:focus,
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
 }
 .nav-cluster {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
   padding: 4px;
   margin-left: auto;
 }
-.nav-cluster a, .header-cta, .text-link, .text-button, .button-primary, .icon-button, .back-to-top, .capability-toggle, .agent-role, .result-select, .source-notes-trigger, .demo-download {
+.nav-cluster a, .header-cta, .text-link, .text-button, .button-primary, .icon-button, .back-to-top, .capability-toggle, .agent-role, .result-select, .source-notes-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -179,6 +186,7 @@ h2:focus,
   padding: 0 12px;
   border-radius: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 .nav-cluster a:hover { background: var(--lapis-pale); }
 .nav-cluster a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
@@ -197,6 +205,9 @@ h2:focus,
   border-color: var(--glass-border);
 }
 .button-primary {
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
   padding: 0 18px;
   border-radius: 14px;
   border: 1px solid var(--lapis);
@@ -213,7 +224,7 @@ h2:focus,
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.hero { display: grid; gap: 28px; padding-block: 12px 48px; }
+.hero { display: grid; gap: 28px; padding-block: 40px 48px; scroll-margin-top: 104px; }
 .hero-copy, .closing-copy, .about-copy, .section-heading {
   display: grid;
   gap: 16px;
@@ -460,17 +471,6 @@ h2:focus,
   border-radius: 16px;
   border: 1px solid var(--line);
 }
-.demo-page-actions { max-width: 320px; }
-.demo-download:disabled {
-  width: 100%;
-  padding: 0 18px;
-  border-radius: 14px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-weight: 600;
-  cursor: not-allowed;
-}
 .grok-walkthrough { display: grid; gap: 16px; padding-top: 8px; }
 .walkthrough-disclosure, .walkthrough-example, .walkthrough-steps p { font-size: 16px; }
 .grok-spotlight { display: grid; gap: 12px; padding: 24px; color: var(--ink); }
@@ -526,7 +526,7 @@ dialog::backdrop { background: var(--scrim); }
 }
 .viewport-edge { mask-image: var(--edge-mask); -webkit-mask-image: var(--edge-mask); }
 
-.is-entering { animation: view-in 600ms var(--ease-out); }
+.is-entering { animation: view-in 600ms var(--ease-out); transform-origin: top center; }
 @keyframes view-in {
   from { opacity: 0; transform: scale(1.015); }
   to { opacity: 1; transform: scale(1); }
@@ -545,11 +545,17 @@ dialog::backdrop { background: var(--scrim); }
   .walkthrough-steps > li:last-child { grid-column: 1 / -1; }
 }
 @media (min-width: 1024px) {
-  .hero { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); align-items: end; gap: 36px; }
+  .hero { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); align-items: start; gap: 40px; padding-top: 40px; }
   .agent-topology { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .result-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .focal { position: absolute; left: 16px; bottom: 16px; width: min(300px, 70%); z-index: 2; }
-  .app-shell { min-height: 440px; }
+  .app-shell { padding-bottom: 40px; }
+  .focal {
+    position: relative;
+    width: min(300px, 86%);
+    margin-top: -28px;
+    margin-left: 18px;
+    z-index: 2;
+  }
 }
 @media (max-width: 767px) {
   .sketch, .mirror-note { display: none; }
@@ -613,4 +619,65 @@ html{color-scheme:only light;}
   .capability-deck .capability,.capability-deck .capability.is-active{flex:0 0 72px;min-height:0;}
   .capability-deck .capability+.capability{margin-left:-8px;}
   .capability-deck .capability.is-active{flex-basis:var(--expanded-card);}
+}
+
+/* Horizontal tabs. The compact rules above stay so the route test can find them. */
+.capability-deck{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  align-items:stretch;
+  overflow:visible;
+  min-height:0;
+}
+.capability-deck .capability,
+.capability-deck .capability.is-active{
+  display:contents;
+  flex:1 1 auto;
+  margin-left:0;
+  min-height:0;
+}
+.capability-deck .capability+.capability{margin-left:0;}
+.capability-face{display:contents;}
+.capability[data-capability="discover"] .capability-toggle{grid-column:1;grid-row:1;}
+.capability[data-capability="evidence"] .capability-toggle{grid-column:2;grid-row:1;}
+.capability[data-capability="internships"] .capability-toggle{grid-column:3;grid-row:1;}
+.capability[data-capability="scholarships"] .capability-toggle{grid-column:4;grid-row:1;}
+.capability-toggle{
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  text-align:center;
+  line-height:1.2;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface);
+}
+.capability.is-active .capability-toggle{
+  border-color:var(--ink);
+  font-weight:700;
+  box-shadow:inset 0 -3px 0 var(--lapis);
+}
+.capability:not(.is-active) .cap-number,
+.capability.is-active .cap-number{writing-mode:horizontal-tb;}
+.capability.is-active .capability-detail{
+  grid-column:1 / -1;
+  grid-row:2;
+  margin-top:8px;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:var(--canvas);
+}
+@media (max-width:639px){
+  .header-cta{display:none;}
+  .brand{font-size:16px;}
+  .nav-cluster{gap:2px;padding:2px;}
+  .nav-cluster a{padding:0 8px;font-size:14px;}
+  .button-primary{justify-self:stretch;width:100%;}
+  .capability-deck{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .capability[data-capability="internships"] .capability-toggle{grid-column:1;grid-row:2;}
+  .capability[data-capability="scholarships"] .capability-toggle{grid-column:2;grid-row:2;}
+  .capability.is-active .capability-detail{grid-row:3;}
 }

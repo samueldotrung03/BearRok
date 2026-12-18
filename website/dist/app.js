@@ -49,8 +49,9 @@ function route() {
   if(skip)skip.href=isAbout?'#about-view':isPreview?'#demo-preview-view':'#main';
   const cta=document.querySelector('.header-cta');
   if(cta && cta.classList && typeof cta.classList.toggle==='function'){
-    cta.classList.toggle('button-primary',!isPreview);
-    cta.classList.toggle('glass',isPreview);
+    const headerIsMain=!isAbout && !isPreview;
+    cta.classList.toggle('button-primary',headerIsMain);
+    cta.classList.toggle('glass',!headerIsMain);
   }
   document.querySelectorAll('.nav-cluster>a').forEach(link=>{
     const active=link.getAttribute('href')===(isPreview?'#demo-preview':isAbout?'#about-us':'#home');

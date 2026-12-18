@@ -45,7 +45,6 @@ assert.match(element('dialog-body').innerHTML,/May 10.*sample UI data/);
 const html=fs.readFileSync(__dirname+'/dist/index.html','utf8');
 assert.doesNotMatch(html,/id="dashboard"|id="search-form"|id="results-grid"|Test the prototype|id="demo-download-note"/);
 assert.doesNotMatch(html,/href="#(?:demo|app-main|demo-cosmo)"/);
-assert.match(html,/class="button demo-download"[^>]*disabled/);
 assert.match(html,/X search is enabled/);
 assert.match(html,/video[\s\S]*controls playsinline preload="metadata"/);
 assert.match(html,/rel="icon"[^>]*assets\/bearrok-mark\.svg/);
@@ -70,7 +69,7 @@ assert.match(html,/href="#workflow">\s*Read the agent design/);
 context.window.requestAnimationFrame=callback=>callback();
 location.hash='#workflow';vm.runInContext('route()',context);
 assert.equal(element('landing').hidden,false);assert.equal(element('workflow').scrolled,true);
-console.log('Passed: retired deep links redirect to guided Demo; Home/About/video/edges; source notes; disabled download; original smooth vector logo/favicon; prototype UI removed.');
+console.log('Passed: retired deep links redirect to guided Demo; Home/About/video/edges; source notes; original smooth vector logo/favicon; prototype UI removed.');
 
 // Exercise the actual deck controller independently of browser layout.
 function deckTarget(){return {style:{setProperty(name,value){this[name]=value;}},handlers:{},dataset:{},classList:{toggle(){},add(){},remove(){}},addEventListener(type,fn){this.handlers[type]=fn;},setAttribute(name,value){this[name]=value;},focus(){this.focused=true;}};}

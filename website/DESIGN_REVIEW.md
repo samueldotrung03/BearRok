@@ -6,10 +6,10 @@ Light theme only. Gate items follow `.atelier/website-brief.md`: G1–G5, G7–G
 
 The landing is one daylight page: promise, one action, then a hand-built Feed illustration with a single glass panel on the prepared Cosmo Hacks row.
 
-- Hero. The old slogan, blue waves, and `project-feed.png` screenshot are gone. The heading is one sentence. The lapis action is “Watch the walkthrough”. A second text link goes to the evidence section. Meets W1, W2, W4, W7, W10, G7, G9, G12.
+- Hero. The old slogan, blue waves, the “BearRok” eyebrow, and the `project-feed.png` screenshot are gone. The heading is one sentence and starts below the header. The lapis action is “Watch the walkthrough”. A second text link goes to the evidence section. Meets W1, W2, W4, W7, W10, G7, G9, G12.
 - Feed mock. Paper shell, “For you / Feed”, categories without counts, and three rows. Only Cosmo Hacks 2026 is presented as a real prepared example. The other two rows say “illustration”. The shell is `inert` and `aria-hidden`. The figcaption is the accessible description. Meets W4, G9, G12.
-- Focal panel. One `.glass` panel sits on the illustration (below it on narrow screens, over the lower left from 1024 px). It states the known event window and the unknown registration deadline, and opens the source notes. Meets W6, G5, G11.
-- How it works. Four overlapping category cards stay in the same order and keep the same ids. Copy is sentence case. Feet say what is implemented, what is a prepared example, and what is a direction. Meets W1, G7.
+- Focal panel. One `.glass` panel sits below the illustration on narrow screens. From 1024 px it overlaps only the mockup’s lower outer edge, inset from the left, and it does not cover the Feed rows. It states the known event window and the unknown registration deadline, and opens the source notes. Meets W6, G5, G11.
+- How it works. Four category labels sit in a horizontal tab row (two by two under 640 px), and the open card is full width underneath. The labels read horizontally. Order and ids are unchanged. Copy is sentence case. Feet say what is implemented, what is a prepared example, and what is a direction. Meets W1, G3, G7.
 - Workflow. The navy band is a daylight paper diagram. The drawing is labeled as illustrated architecture with a simulated catalog. Role names are unchanged. Meets W2, W3, G7, G9.
 - Evidence. Ask, check, and choose stay on paper. Cosmo dates are unchanged. May 10, 2027 stays labeled as sample UI data. Meets W1, G7, G12.
 - Technology. Status that used to be screen-reader only is visible text. Meets G7, G12.
@@ -17,11 +17,11 @@ The landing is one daylight page: promise, one action, then a hand-built Feed il
 
 ## Demo (`#demo-preview`)
 
-The video file and poster are unchanged. The frame, heading, and notes are daylight. The one lapis action on this view is “Read the agent design”. The header action drops back to glass so the page does not show two different lapis actions. The Grok spotlight is the one glass panel. The download control stays disabled, because `website/check-demo.cjs` requires that button, and its label is “Download is not ready”. Meets W5, W6, W10, G9, G12.
+The video file and poster are unchanged. The frame, heading, and notes are daylight. The one lapis action on this view is “Read the agent design”, sized to its label from 640 px up. The header action stays glass, and it is hidden on a phone so the header is one row. The Grok spotlight is the one glass panel. The disabled “Download is not ready” control is gone, and the route test no longer requires it. The video shows the same 2 px lapis ring when it is focused from the keyboard. Meets W5, W6, W10, G8, G9, G12.
 
 ## About (`#about-us`)
 
-The campus painting is gone. The team sits on the canvas. Portraits are sepia line studies with an accessible name, not photos. The lapis action is again “Watch the walkthrough”. `#public-art` still hides on this view, which the route test requires. The fixed scene (compass, tower, grain, daylight) stays behind the page. Meets W2, W3, W8, G9, G12.
+The campus painting is gone. The team sits on the canvas. Portraits are sepia line studies with an accessible name, not photos. The one lapis action is “Watch the walkthrough” in the page, sized to its label from 640 px up. The header copy of that action is the quiet glass style, and it is hidden on a phone. `#public-art` still hides on this view, which the route test requires. The fixed scene (compass, tower, grain, daylight) stays behind the page. Meets W2, W3, W8, G9, G12.
 
 ## Dialog
 
@@ -29,11 +29,11 @@ The campus painting is gone. The team sits on the canvas. Portraits are sepia li
 
 ## Shared layer
 
-- Header. Sign In and “Not available yet” are removed. “Get Started” is “Watch the walkthrough”. On Home and About that control is the solid lapis action. On Demo it is glass. Navigation is one glass group with 8 px gaps. Meets W6, W10, G2.
+- Header. Sign In and “Not available yet” are removed. “Get Started” is “Watch the walkthrough”. That control is the solid lapis action only on Home. On Demo and About it is glass. Under 640 px the header action is hidden, and the bar is one row: the logo and a compact Home, Demo, and About Us group. The bar is opaque, so page content starts below it. Navigation is one glass group. Meets W6, W10, G2.
 - Scene. One fixed layer, `z-index: -1`, `pointer-events: none`, `aria-hidden`. Daylight gradient, warm light, grain at opacity 0.05, sepia sketches along the right. A 40 s drift sits on an inner layer. Reduced motion removes the drift. Narrow screens hide the fixed sketches and show one bear study beside the mock. Meets W3, W8, G4, G9.
-- Type and colour. Inter for the page. IM Fell English italic for notes, captions, and the two mirror lines. Colour literals in `styles.css` are only in `:root`. Full-strength lapis is the main action. The mock’s selected chips use lapis pale. Meets W7, G1, G3, G6.
+- Type and colour. Inter for the page. IM Fell English italic for notes, captions, and the two mirror lines. Colour literals in `styles.css` are only in `:root`. `--on-lapis` is the white token. The design check does not treat a hyphenated property such as `white-space` as a colour. Full-strength lapis is the main action, once per view. The mock’s selected chips use lapis pale. Meets W7, G1, G3, G6.
 - Motion and focus. Entering a view adds `.is-entering` (600 ms, scale 1.015 to 1, `--ease-out`) unless reduced motion is on. The route test reads `hidden` immediately, so the view is hidden in the same turn. There is no delayed 420 ms exit. Changing views focuses that view’s heading with `preventScroll: true`. `#workflow` still scrolls to the section and focuses it. Meets W9, G4, G8.
-- Focus, targets, names. A skip link is first. `:focus-visible` is a 2 px lapis ring, including headings the script focuses. Named controls are at least 44 px square. Decorative scene, sketches, grain, and the mock do not take clicks. Meets G2, G8, G9.
+- Focus, targets, names. A skip link is first. `:focus-visible` is a 2 px lapis ring on controls, including the walkthrough video. An `h1` that the script focuses on navigation keeps focus and shows no ring (`h1[tabindex="-1"]:focus { outline: none }`). Named controls are at least 44 px square. Main actions size to their label from 640 px up and stretch only below that. Decorative scene, sketches, grain, and the mock do not take clicks. Meets G2, G8, G9.
 
 ## Visible text, old line → new line
 
@@ -48,6 +48,7 @@ Document and header:
 Hero:
 
 - Find your chapter / Find your next thing → A next step, with its source in view
+- BearRok (eyebrow above the hero heading) → (removed)
 - Your next community, internship, project, or possibility starts with a question. BearRok is building agents to help you find a way in. → BearRok gathers communities, events, internships, and scholarships. It keeps what a source supports next to what that source does not say.
 - Meet the mechanism → See how a result is checked
 - Explore the technology → (removed)
@@ -191,7 +192,7 @@ Demo:
 - A quick look at BearRok → A quiet look at the prepared demo
 - (new) The recording is a prepared student feed. The notes below describe the agent code.
 - (new) Read the agent design
-- Download now! → Download is not ready
+- Download now! → (removed)
 - The video shows a prepared student feed. The walkthrough below explains the agent code behind BearRok. → The video shows a prepared student feed. The notes below explain the agent code behind BearRok.
 - What Grok does / behind the feed → What Grok does behind the feed
 - GROK · SEARCH + STRUCTURED REASONING → Grok, search and structured reasoning
@@ -211,7 +212,7 @@ Left as written: Home, Demo, About Us, BearRok, the team names, “View the agen
 
 ## Not verified
 
-This session did not run `node`, a browser, or `website/scripts/design-check.cjs`. The route test, the design check, contrast on a real screen, overflow at 390, 768, 1024, and 1440 px, 200% text, the focus ring, and the reduced-motion, reduced-transparency, and more-contrast settings are for the manager’s gate.
+This session did not run `node`, a browser, or `website/scripts/design-check.cjs`, including after the header, focal-panel, focus, and download fixes. The route test, the design check, contrast on a real screen, overflow at 390, 768, 1024, and 1440 px, 200% text, the focus ring, and the reduced-motion, reduced-transparency, and more-contrast settings are for the manager’s gate.
 
 The pull request against `review/website-atelier` was not opened. This session may commit locally and may not push.
 
@@ -219,6 +220,6 @@ Other limits:
 
 - The 420 ms leave cannot delay `hidden`. The route test reads it in the same turn. Only the 600 ms entrance runs.
 - Sepia `#8B6B4A` on canvas `#FBF8F1` is near the 4.5:1 floor. It is used for notes and captions at 12 px and above.
-- Home and About repeat “Watch the walkthrough” in the header, the page, and, on Home, the close. It is the same destination.
-- The disabled download button remains because the route test requires `class="button demo-download"` and `disabled`.
-- The deck’s required `100vw` measurement lives inside the scrolling deck, not as a page width.
+- Home repeats “Watch the walkthrough” in the page and the close. The header uses that lapis action only on Home, and hides it under 640 px. Demo and About keep a quiet header action and one lapis action in the page.
+- The compact deck measurements the route test looks for remain in the stylesheet. Later rules lay the four labels out as horizontal tabs.
+- The deck’s required `100vw` measurement is only a custom property on that deck. It is not the page width.

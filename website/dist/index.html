@@ -43,17 +43,19 @@
       <p class="mirror-note mirror-note-bear">check the source</p>
     </div>
 
-    <header class="site-nav wrap" id="public-header">
-      <a class="brand" href="#home" aria-label="BearRok home">
-        <img class="brand-logo" src="assets/bearrok-mark.svg" width="48" height="44" alt="">
-        BearRok
-      </a>
-      <nav class="nav-cluster glass" aria-label="Main navigation">
-        <a href="#home">Home</a>
-        <a href="#demo-preview">Demo</a>
-        <a href="#about-us">About Us</a>
-      </nav>
-      <a class="glass header-cta" href="#demo-preview">Watch the walkthrough</a>
+    <header class="site-nav" id="public-header">
+      <div class="wrap site-nav-inner">
+        <a class="brand" href="#home" aria-label="BearRok home">
+          <img class="brand-logo" src="assets/bearrok-mark.svg" width="48" height="44" alt="">
+          BearRok
+        </a>
+        <nav class="nav-cluster glass" aria-label="Main navigation">
+          <a href="#home">Home</a>
+          <a href="#demo-preview">Demo</a>
+          <a href="#about-us">About Us</a>
+        </nav>
+        <a class="glass header-cta" href="#demo-preview">Watch the walkthrough</a>
+      </div>
     </header>
 
     <div id="home-edge-lenses" class="edge-lenses" aria-hidden="true" hidden>
@@ -65,7 +67,6 @@
       <main id="main">
         <section class="hero wrap" id="home" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <p class="eyebrow">BearRok</p>
             <h1 id="hero-title" tabindex="-1">A next step, with its source in view</h1>
             <p class="lede">BearRok gathers communities, events, internships, and scholarships. It keeps what a source supports next to what that source does not say.</p>
             <div class="hero-actions">
@@ -156,9 +157,9 @@
               <div class="capability-face">
                 <button type="button" class="capability-toggle" aria-expanded="true" aria-controls="discover-detail">
                   <span class="cap-number">Communities</span>
-                  <span class="cap-title">A community you can join</span>
                 </button>
                 <div class="capability-detail" id="discover-detail">
+                  <p class="cap-title">A community you can join</p>
                   <p>Your profile and interests give the master, the search managers, and the shared workers a place to start.</p>
                   <div class="question-chip">“I’m new to coding. Where can I start?”</div>
                   <span class="cap-foot">Implemented in the backend</span>
@@ -169,9 +170,9 @@
               <div class="capability-face">
                 <button type="button" class="capability-toggle" aria-expanded="false" aria-controls="evidence-detail">
                   <span class="cap-number">Events</span>
-                  <span class="cap-title">An event, with the gap kept visible</span>
                 </button>
                 <div class="capability-detail" id="evidence-detail">
+                  <p class="cap-title">An event, with the gap kept visible</p>
                   <p>In the prepared Cosmo Hacks example, the event date is clear and the registration deadline stays unknown.</p>
                   <div class="evidence-mini">
                     <button type="button" class="source-notes-trigger" data-source-notes aria-haspopup="dialog">Cosmo Hacks 2026 source notes</button>
@@ -186,9 +187,9 @@
               <div class="capability-face">
                 <button type="button" class="capability-toggle" aria-expanded="false" aria-controls="internships-detail">
                   <span class="cap-number">Internships</span>
-                  <span class="cap-title">An internship you can check</span>
                 </button>
                 <div class="capability-detail" id="internships-detail">
+                  <p class="cap-title">An internship you can check</p>
                   <p>Search managers divide the discovery work. Separate checks review fit, and they review the details a source actually states.</p>
                   <div class="question-chip">“Where can I practice what I am learning?”</div>
                   <span class="cap-foot">Personal criteria, with source-backed details</span>
@@ -199,9 +200,9 @@
               <div class="capability-face">
                 <button type="button" class="capability-toggle" aria-expanded="false" aria-controls="scholarships-detail">
                   <span class="cap-number">Scholarships</span>
-                  <span class="cap-title">A scholarship, with the requirements in view</span>
                 </button>
                 <div class="capability-detail" id="scholarships-detail">
+                  <p class="cap-title">A scholarship, with the requirements in view</p>
                   <p>Start from your background and goals. Eligibility, requirements, and deadlines stay attached, and a missing detail stays visible.</p>
                   <div class="question-chip">“What support could help me take the next step?”</div>
                   <span class="cap-foot">A discovery direction. Check each source</span>
@@ -536,11 +537,6 @@
             Your browser cannot play this video. Read the guided walkthrough below.
           </video>
         </div>
-        <footer class="screening-footer">
-          <div class="demo-page-actions">
-            <button class="button demo-download" type="button" disabled>Download is not ready</button>
-          </div>
-        </footer>
         <section class="grok-walkthrough" id="grok-walkthrough" aria-labelledby="grok-walkthrough-title">
           <p class="walkthrough-disclosure">The video shows a prepared student feed. The notes below explain the agent code behind BearRok.</p>
           <h2 id="grok-walkthrough-title">What <strong>Grok</strong> does behind the feed</h2>

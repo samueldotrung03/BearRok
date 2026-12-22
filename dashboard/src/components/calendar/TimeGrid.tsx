@@ -129,13 +129,13 @@ export function TimeGrid({
                 {items.filter((item) => !item.timed).map((item) => (
                   <button key={item.id} type="button" className="cx-tg-chip" data-priority={item.priority} data-kind={item.kind} data-done={item.done} onClick={() => onOpen(item)} title={item.title}>
                     <span className="cx-kind">{kindOf(item)}</span>
-                    {item.title}
+                    <span className="cx-name">{item.title}</span>
                   </button>
                 ))}
                 {blocks.map((b) => (
                   <span key={b.id} className="cx-tg-chip cx-tg-ghost" data-priority={b.priority} title={b.why}>
                     <span className="cx-kind">Suggested</span>
-                    {hoursLabel(b.hours)} · {b.title}
+                    <span className="cx-name">{hoursLabel(b.hours)} · {b.title}</span>
                   </span>
                 ))}
               </div>
@@ -185,13 +185,13 @@ export function TimeGrid({
             {items.slice(0, single ? 8 : 3).map((item) => (
               <button key={item.id} type="button" className="cx-tg-chip" data-priority={item.priority} data-kind={item.kind} data-done={item.done} onClick={() => onOpen(item)} title={item.title}>
                 <span className="cx-kind">{kindOf(item)}</span>
-                {item.title}
+                <span className="cx-name">{item.title}</span>
               </button>
             ))}
             {blocks.slice(0, single ? 3 : 1).map((b) => (
               <span key={b.id} className="cx-tg-chip cx-tg-ghost" data-priority={b.priority} title={b.why}>
                 <span className="cx-kind">Suggested</span>
-                {hoursLabel(b.hours)} · {b.title}
+                <span className="cx-name">{hoursLabel(b.hours)} · {b.title}</span>
               </span>
             ))}
             {items.length > (single ? 8 : 3) && (

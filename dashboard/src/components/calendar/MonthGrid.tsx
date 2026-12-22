@@ -122,13 +122,13 @@ export function MonthGrid({
                 {shown.map((item) => (
                   <span key={item.id} className="cal-pill" data-priority={item.priority} data-done={item.done} data-kind={item.kind} title={item.title}>
                     <span className="cx-kind">{cxKindLabel[item.kind]}{item.done ? ' · Done' : ''}</span>
-                    {item.title}
+                    <span className="cx-name">{item.title}</span>
                   </span>
                 ))}
                 {ghosts.map((block) => (
                   <span key={block.id} className="cx-ghost-pill" data-priority={block.priority}>
                     <span className="cx-kind">Suggested</span>
-                    {hoursLabel(block.hours)} · {block.title}
+                    <span className="cx-name">{hoursLabel(block.hours)} · {block.title}</span>
                   </span>
                 ))}
                 {load.level > 0 && <span className="cx-load" data-level={load.level} aria-hidden="true" />}

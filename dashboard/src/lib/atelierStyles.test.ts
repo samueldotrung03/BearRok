@@ -53,6 +53,19 @@ describe('atelier styles', () => {
     expect(read('styles/calendar.css')).toMatch(/\.cx-view-box > \.cx-month-wrap[^{]*\{[^}]*overflow-y: auto/);
   });
 
+  it('gives a calendar title its own lines, so the kind word cannot use them up', () => {
+    const css = read('styles/calendar.css');
+    expect(css).toMatch(/:is\(\.cal-pill, \.cx-ghost-pill, \.cx-tg-chip, \.cx-tg-event\) > \.cx-kind \{[^}]*white-space: nowrap/);
+    expect(css).toMatch(/\n\.cx-name \{[^}]*-webkit-line-clamp: 2/);
+    for (const file of ['MonthGrid', 'TimeGrid']) {
+      const source = read(`components/calendar/${file}.tsx`);
+      // Every all-day chip and month pill puts its title in .cx-name, right after the kind.
+      const bare = source.match(/className="cx-kind">.*<\/span>\s*\{(item\.title|hoursLabel)/g);
+      expect(bare, file).toBeNull();
+      expect(source).toContain('<span className="cx-name">');
+    }
+  });
+
   it.each(['.poster-kicker', '.poster-stats dd', '.poster-chips li'])('breaks a long word in %s instead of cutting it off', (selector) => {
     const css = read('styles/poster.css');
     const rule = css.slice(css.indexOf(`\n${selector} {`)).split('}')[0];

@@ -295,6 +295,20 @@
   display: none;
 }
 
+/* Where the word would be cut off, the ring around the date marks today by itself, as on a phone. */
+@container cal-cell (max-width: 72px) {
+  .cx-today-word {
+    display: none;
+  }
+}
+
+/* A count or a clash mark on the same line needs its room too. */
+@container cal-cell (max-width: 100px) {
+  :has(> :is(.cal-more, .cx-clash)) .cx-today-word {
+    display: none;
+  }
+}
+
 .cx-month-wrap {
   min-width: 0;
   max-width: 100%;

@@ -89,6 +89,7 @@
 }
 
 .cal-cell {
+  container: cal-cell / inline-size;
   display: flex;
   flex-direction: column;
   gap: 3px;

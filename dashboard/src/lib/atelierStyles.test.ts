@@ -66,6 +66,11 @@ describe('atelier styles', () => {
     }
   });
 
+  it('drops the word Today, not half of it, from a month cell too narrow for it', () => {
+    expect(read('styles/calendar-base.css')).toMatch(/\n\.cal-cell \{[^}]*container: cal-cell \/ inline-size/);
+    expect(read('styles/calendar.css')).toMatch(/@container cal-cell \(max-width: \d+px\) \{\s*\.cx-today-word \{\s*display: none/);
+  });
+
   it.each(['.poster-kicker', '.poster-stats dd', '.poster-chips li'])('breaks a long word in %s instead of cutting it off', (selector) => {
     const css = read('styles/poster.css');
     const rule = css.slice(css.indexOf(`\n${selector} {`)).split('}')[0];

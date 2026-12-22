@@ -30,6 +30,7 @@
   --line-strong: #7c776e;
   --brand-text: #1f4fb8;
   --on-brand: #fbf8f1;
+  --on-sepia: #fbf8f1;
   --ok: var(--ink);
   --ok-soft: #f4efe4;
   --warn: var(--sepia);
@@ -73,6 +74,7 @@
   --line-strong: #b8b0a0;
   --brand-text: #93adf0;
   --on-brand: #16140f;
+  --on-sepia: #16140f;
   --ok: var(--ink);
   --ok-soft: #2a261c;
   --warn: var(--sepia);

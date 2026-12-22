@@ -42,7 +42,7 @@ export function ReelCaption({ opportunity: o, chips }: { opportunity: Opportunit
           </span>
         )}
         {o.deadline && (
-          <span className={`flex items-center gap-1.5 ${urgent ? 'rounded-full bg-sepia px-2 py-0.5 text-on-photo' : ''}`}>
+          <span className={`flex items-center gap-1.5 ${urgent ? 'rounded-full bg-sepia px-2 py-0.5 text-on-sepia' : ''}`}>
             <Clock weight="fill" className="size-3.5" aria-hidden="true" />
             {dueLabel(o.deadline)}
           </span>

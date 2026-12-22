@@ -88,7 +88,7 @@ export function AskAgents({
 
   return (
     <GlassDialog open onOpenChange={(next) => { if (!next) onClose(); }}>
-      <GlassDialogContent initialFocus="#dc-ask-prompt" finalFocus={finalFocus} className="relative">
+      <GlassDialogContent initialFocus="#dc-ask-prompt" finalFocus={finalFocus}>
         <GlassDialogTitle>{`Add more to ${SECTION_TITLES[section].toLowerCase()}`}</GlassDialogTitle>
         <p className="dc-eyebrow">{guide.title}</p>
         <div className="dc-ask-scroll">

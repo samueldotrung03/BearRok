@@ -256,6 +256,7 @@
   font-size: 3cqw;
   font-weight: 500;
   letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
   opacity: 0.85;
 }
 
@@ -322,18 +323,20 @@
   gap: 4cqw 8cqw;
 }
 
+/* Wide enough for a word like "Jan", so a long neighbour cannot squeeze it into single letters. */
 .poster-stats div {
   display: flex;
-  min-width: 0;
+  min-width: 14cqw;
   flex-direction: column-reverse;
 }
 
 .poster-stats dd {
   font-family: var(--p-head-font);
-  font-size: calc(8cqw * var(--p-stat-scale, 1));
+  font-size: 8cqw;
   font-weight: var(--p-head-weight);
   line-height: 1;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .poster[data-typeface='serif'] .poster-stats dd {
@@ -351,7 +354,7 @@
 }
 
 .poster-stats:has(div:nth-child(3)) dd {
-  font-size: calc(6cqw * var(--p-stat-scale, 1));
+  font-size: 6cqw;
 }
 
 .poster-stats dt {
@@ -370,6 +373,8 @@
 }
 
 .poster-chips li {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 1.5cqw 2.8cqw;
   font-size: 3cqw;
   font-weight: 600;

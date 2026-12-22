@@ -20,14 +20,15 @@ const minutesOf = (iso: string) => {
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 /**
- * How a timed event of this height (in pixels) uses its room: as many 16px lines of title as fit,
- * and the time underneath only once the title still has two lines left beside it. A one-hour event
- * gives its name two lines; its time is already shown by where it sits on the grid.
+ * How a timed event of this height (in pixels) uses its room, in 16px lines. The title comes first;
+ * the kind, then the time, get a line only once the title still has two. A one-hour event gives its
+ * name two lines; its time is already shown by where it sits on the grid.
  */
-export function eventLines(height: number): { title: number; time: boolean } {
+export function eventLines(height: number): { kind: boolean; title: number; time: boolean } {
   const lines = Math.floor((height - 2 - 6) / 16);
-  if (lines >= 3) return { title: lines - 1, time: true };
-  return { title: Math.max(1, lines), time: false };
+  if (lines >= 4) return { kind: true, title: lines - 2, time: true };
+  if (lines === 3) return { kind: true, title: 2, time: false };
+  return { kind: false, title: Math.max(1, lines), time: false };
 }
 
 interface Placed {
@@ -223,9 +224,10 @@ export function TimeGrid({
                   data-done={item.done}
                   style={{ top, height: Math.max(28, height - 2), left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)` }}
                   onClick={() => onOpen(item)}
-                  title={`${item.title} · ${clock(item.date)}`}
+                  title={`${item.title} · ${clock(item.date)} · ${kindOf(item)}`}
                 >
-                  <span className="cx-kind">{kindOf(item)}</span>
+                  {/* A short event keeps its room for the name; the kind is still read out and in the tooltip. */}
+                  <span className={eventLines(height).kind ? 'cx-kind' : 'sr-only'}>{kindOf(item)}</span>
                   <span className="cx-tg-ev-title" style={{ '--cx-lines': eventLines(height).title } as CSSProperties}>
                     {item.title}
                   </span>

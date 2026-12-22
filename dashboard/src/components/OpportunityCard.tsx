@@ -510,7 +510,7 @@ export function OpportunityCard({ opportunity: o, onDismiss }: { opportunity: Op
         {when && (
           <span
             className={`absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur ${
-              urgent ? 'bg-sepia text-on-photo' : 'bg-black/45 text-on-photo'
+              urgent ? 'bg-sepia text-on-sepia' : 'bg-black/45 text-on-photo'
             }`}
           >
             <Clock className="size-3.5" aria-hidden="true" />
@@ -625,7 +625,7 @@ export function OpportunityRow({
             <button
               type="button"
               onClick={() => onUndoDislike(o)}
-              className="flex h-10 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
+              className="flex h-10 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-sm font-semibold text-brand transition hover:bg-brand hover:text-on-brand"
             >
               <Undo2 className="size-4" aria-hidden="true" />
               Undo dislike
@@ -700,7 +700,7 @@ export function OpportunityTile({
         <p className="mt-0.5 truncate text-[13px] text-white/75">{o.organizer}</p>
         <div className="mt-2 flex items-center justify-between gap-2">
           {when ? (
-            <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${urgent ? 'bg-sepia text-on-photo' : 'bg-white/20 backdrop-blur'}`}>
+            <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${urgent ? 'bg-sepia text-on-sepia' : 'bg-white/20 backdrop-blur'}`}>
               <Clock className="size-3" aria-hidden="true" />
               {when}
             </span>

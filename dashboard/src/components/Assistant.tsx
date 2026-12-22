@@ -12,6 +12,7 @@ import { useStore } from '../state/StoreProvider.tsx';
 import type { Opportunity } from '../types.ts';
 import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { Details } from './OpportunityCard.tsx';
+import { tabTarget } from './assistantTab.ts';
 
 /** Opens the assistant from anywhere in the app and asks it a question. */
 export function askAssistant(question: string) {
@@ -138,20 +139,14 @@ export function Assistant() {
       if (event.key !== 'Tab') return;
       const root = document.getElementById('assistant-panel');
       if (!root) return;
-      const items = focusables(root);
-      if (!items.length) {
-        event.preventDefault();
-        return;
-      }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) return;
-      const active = document.activeElement;
-      const inside = active instanceof Node && root.contains(active);
-      if (event.shiftKey ? !inside || active === first : !inside || active === last) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      }
+      const focused = document.activeElement;
+      const active = focused instanceof HTMLElement && root.contains(focused) ? focused : null;
+      // Details and Spotlight open over the panel and keep Tab to themselves.
+      const otherWindow = document.querySelector('dialog[open]') !== null || (!active && Boolean(focused?.closest('[role="dialog"], [role="alertdialog"]')));
+      const target = tabTarget({ items: focusables(root), active, shift: event.shiftKey, otherWindow });
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
     };
     document.addEventListener('keydown', onTab);
     return () => document.removeEventListener('keydown', onTab);

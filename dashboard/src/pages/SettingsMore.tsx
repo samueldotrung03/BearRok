@@ -204,7 +204,12 @@ export function MoreSettings() {
                 )}
                 {usesPassword && email && <ActionButton onClick={() => void withNote(() => auth.resetPassword(email), `Password reset link sent to ${email}.`)}>Change password</ActionButton>}
                 {auth.user ? (
-                  <GlassDialog alert>
+                  <GlassDialog
+                    alert
+                    onOpenChange={(open) => {
+                      if (open) setAccountNote(null);
+                    }}
+                  >
                     <GlassDialogTrigger asChild>
                       <ActionButton>
                         <span className="flex items-center gap-2">

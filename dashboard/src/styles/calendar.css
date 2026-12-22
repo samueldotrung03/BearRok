@@ -209,6 +209,7 @@
     overflow: hidden;
   }
 
+  .cx-view-box > .cx-month-wrap,
   .cx-view-box > .cx-agenda,
   .cx-view-box > .cx-dayview {
     height: 100%;
@@ -615,6 +616,15 @@
   flex-direction: column;
   min-height: 28px;
   padding: 4px 7px;
+}
+
+/* One 16px line, as eventLines counts it. */
+.cx-tg-event > .cx-kind {
+  flex-shrink: 0;
+  overflow: hidden;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cx-tg-ev-title {

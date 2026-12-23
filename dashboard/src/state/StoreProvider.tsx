@@ -53,6 +53,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           topField: own.preferences?.topField,
           fields: own.preferences?.fields,
           careerInterests: own.profile.careerInterests,
+          interests: own.profile.interests,
         });
         dispatch({ type: 'adoptProfile', ...own, goalId });
       } catch {

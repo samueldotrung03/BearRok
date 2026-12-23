@@ -439,8 +439,8 @@ export function Profile() {
     dispatch({ type: 'setPreferences', preferences: next });
     // The roadmap follows the fields the student cares about, unless they picked a goal themselves.
     if (next.topField !== prefs.topField || next.fields.join('\n') !== prefs.fields.join('\n')) {
-      const { major, careerInterests } = state.profile;
-      dispatch({ type: 'suggestGoal', id: goalForProfile({ major, careerInterests, topField: next.topField, fields: next.fields }) });
+      const { major, careerInterests, interests } = state.profile;
+      dispatch({ type: 'suggestGoal', id: goalForProfile({ major, careerInterests, interests, topField: next.topField, fields: next.fields }) });
     }
     const nextYear = next.answers.classYear;
     if (nextYear && nextYear !== prefs.answers.classYear && nextYear !== 'Graduate student') dispatch({ type: 'setYear', year: nextYear as ClassYear });
@@ -459,6 +459,19 @@ export function Profile() {
   };
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
+  const majorTimer = useRef<number | null>(null);
+  const changeMajor = (major: string) => {
+    dispatch({ type: 'setProfile', profile: { major } });
+    setSaved('saving');
+    if (majorTimer.current) clearTimeout(majorTimer.current);
+    majorTimer.current = window.setTimeout(() => {
+      // The goal follows once they stop typing, so half a word does not move the roadmap.
+      const { careerInterests, interests } = state.profile;
+      dispatch({ type: 'suggestGoal', id: goalForProfile({ major, careerInterests, interests, topField: prefs.topField, fields: prefs.fields }) });
+      void auth.saveProfile({ major: major.trim() }).then((ok) => setSaved(ok ? 'saved' : 'local'));
+    }, 800);
+  };
+
   // The résumé wizard saves once, after every step is accepted or skipped. A pending autosave
   // would otherwise write the profile from before the student confirmed.
   const applyFromResume = (applied: ReviewApply) => {
@@ -466,7 +479,7 @@ export function Profile() {
     const merged: StudentProfile = { ...state.profile, ...applied.profile };
     dispatch({ type: 'setProfile', profile: applied.profile });
     dispatch({ type: 'setPreferences', preferences: applied.preferences });
-    dispatch({ type: 'suggestGoal', id: goalForProfile({ major: merged.major, careerInterests: merged.careerInterests, topField: applied.preferences.topField, fields: applied.preferences.fields }) });
+    dispatch({ type: 'suggestGoal', id: goalForProfile({ major: merged.major, careerInterests: merged.careerInterests, interests: merged.interests, topField: applied.preferences.topField, fields: applied.preferences.fields }) });
     if (applied.profile.fullName && applied.profile.fullName !== state.profile.fullName) void auth.setDisplayName(applied.profile.fullName).catch(() => {});
     setSaved('saving');
     void auth
@@ -514,6 +527,14 @@ export function Profile() {
           </p>
           <div className={`mt-7 ${tab === 'notes' ? '' : 'divide-y divide-line'}`}>
             {tab === 'experience' && <Experience prefs={prefs} profile={state.profile} change={change} onApplyResume={applyFromResume} />}
+            {tab === 'career' && (
+              <div className="pb-7">
+                <label htmlFor="profile-major" className={labelClass}>
+                  Major or field of study
+                </label>
+                <input id="profile-major" value={state.profile.major} onChange={(e) => changeMajor(e.target.value)} maxLength={80} className={`${inputClass} mt-1.5 h-11 max-w-md`} />
+              </div>
+            )}
             {tab === 'career' && <Fields prefs={prefs} change={change} />}
             {tab === 'career' && careerSections.map((s) => <SectionBlock key={s.title} section={s} prefs={prefs} change={change} />)}
             {tab === 'restrictions' && restrictionSections.map((s) => <SectionBlock key={s.title} section={s} prefs={prefs} change={change} />)}

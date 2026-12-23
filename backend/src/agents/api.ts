@@ -135,6 +135,8 @@ function cleanProfile(body: any): Partial<Profile> {
   for (const field of ['name', 'school', 'major', 'location'] as const) {
     if (typeof body[field] === 'string' && body[field].trim()) patch[field] = body[field].trim().slice(0, 80);
   }
+  // A major can be cleared; the others keep their last value.
+  if (typeof body.major === 'string' && !body.major.trim()) patch.major = '';
   const interests = strings(body.interests);
   if (interests) patch.interests = interests;
   const skills = strings(body.skills);
@@ -1033,8 +1035,11 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
       await send('student', system.student());
       await send('run', system.currentRun());
       const unsubscribe = system.subscribe((event, data) => void send(event, data));
-      // Nobody has to ask: the first viewer finds the agents already starting.
-      if (system.student().runCount === 0) setTimeout(() => void system.trigger('first'), 900);
+      // Nobody has to ask: the first viewer finds the agents already starting. A student still
+      // signing up is waited for; saving their profile starts the search.
+      if (system.student().runCount === 0) {
+        if (system.knowsStudent()) setTimeout(() => void system.trigger('first'), 900);
+      }
       // A student coming back to a remembered feed that is short gets it topped up.
       else setTimeout(() => {
         system.fillIfShort();

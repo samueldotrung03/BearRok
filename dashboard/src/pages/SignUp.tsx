@@ -178,7 +178,7 @@ export function SignUp() {
     };
     dispatch({ type: 'setProfile', profile });
     // The roadmap starts on the path these answers point to, unless the student already picked one.
-    dispatch({ type: 'suggestGoal', id: goalForProfile({ major: profile.major, careerInterests: careers }) });
+    dispatch({ type: 'suggestGoal', id: goalForProfile({ major: profile.major, careerInterests: careers, interests }) });
     await auth.setDisplayName(fullName).catch(() => {});
     // Asking for kinds of event means events are wanted, whatever was picked below.
     const kinds = events.length && !wanted.includes('event') ? [...wanted, 'event'] : wanted;

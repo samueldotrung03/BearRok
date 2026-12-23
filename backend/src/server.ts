@@ -4,7 +4,7 @@ import { withDemoStudent } from './agents/demoStudent.ts';
 import { GrokBrain } from './agents/grokBrain.ts';
 import { ImageFinder } from './agents/images.ts';
 import { SimBrain } from './agents/simBrain.ts';
-import { AgentSystem } from './agents/system.ts';
+import { AgentSystem, blankProfile } from './agents/system.ts';
 import type { StudentMemory } from './agents/types.ts';
 import { createApp } from './app.ts';
 import { CareerGuides } from './careers/guide.ts';
@@ -112,7 +112,7 @@ const { app } = createApp(store, {}, {
   // A student who signs in gets their own agents, named from their Google name or, for email sign-in, the part before the @.
   forUser: (user) => {
     const name = user.name?.split(' ')[0] ?? user.email?.split('@')[0];
-    return newSystem(name ? { name } : {});
+    return newSystem(blankProfile(name ?? ''));
   },
   verify,
   webConfig: webConfig(),

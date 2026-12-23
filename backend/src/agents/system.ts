@@ -119,6 +119,12 @@ export const DEMO_PROFILE: Profile = {
   preferences: null,
 };
 
+/**
+ * Where a student who just signed up starts: the app's defaults, and nothing of the demo
+ * student's studies. Their major, interests and skills are blank until they give them.
+ */
+export const blankProfile = (name: string): Profile => ({ ...structuredClone(DEMO_PROFILE), name, major: '', interests: [], skills: [] });
+
 export interface StudentState {
   /** Automode: on or off, the next scheduled time, and searches waiting to run. */
   auto?: { on: boolean; nextAt: string | null; waiting: number; startsAt: string | null };
@@ -484,6 +490,17 @@ export class AgentSystem {
       .slice(0, 50);
   }
 
+  /** True once the student said anything a search could go on. False while they are still signing up. */
+  knowsStudent(): boolean {
+    const p = this.profile;
+    return Boolean(p.major.trim() || p.interests.length || p.careerInterests.length || p.preferences || this.resume);
+  }
+
+  /** Invented sample postings are for looking around without a model; with one connected they are left out. */
+  private shown(o: Opportunity) {
+    return this.brain.mode !== 'live' || o.origin !== 'prepared';
+  }
+
   student(): StudentState {
     const memory = this.memory();
     const threshold = thresholdOf(this.profile);
@@ -501,7 +518,7 @@ export class AgentSystem {
       memory: summarize(memory),
       // Only the kinds of opportunity the student asked for, in their profile or their agent settings.
       // Only cards at or above the minimum match; ones from before match scores have none and stay.
-      feed: rankFeed([...this.opportunities.values()].filter((o) => (this.profile.categories.includes(CATEGORY_OF[o.type]) || (this.agentSettings.kinds ?? []).includes(o.type)) && (!o.match || meetsThreshold(o.match.score, threshold))), memory, {
+      feed: rankFeed([...this.opportunities.values()].filter((o) => this.shown(o) && (this.profile.categories.includes(CATEGORY_OF[o.type]) || (this.agentSettings.kinds ?? []).includes(o.type)) && (!o.match || meetsThreshold(o.match.score, threshold))), memory, {
         now: this.opts.now(),
         reasons: this.reasons,
         newIds: this.newIds,

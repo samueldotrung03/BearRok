@@ -148,13 +148,15 @@ function mostCommon(list: string[] | undefined): string | null {
 
 /**
  * The career path that fits what the student told us. The field they marked as most important wins,
- * then the fields they ticked, then the careers they named at sign-up, then their major.
+ * then the fields they ticked, then the careers they named at sign-up, then their major,
+ * then the interests they picked.
  */
-export function goalForProfile(input: { major?: string; topField?: string | null; fields?: string[]; careerInterests?: string[] }): string | null {
+export function goalForProfile(input: { major?: string; topField?: string | null; fields?: string[]; careerInterests?: string[]; interests?: string[] }): string | null {
   return (
     (input.topField ? pathForText(input.topField) : null) ??
     mostCommon(input.fields) ??
     mostCommon(input.careerInterests) ??
-    (input.major ? pathForText(input.major) : null)
+    (input.major ? pathForText(input.major) : null) ??
+    mostCommon(input.interests)
   );
 }

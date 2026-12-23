@@ -67,6 +67,11 @@ describe('goalForProfile', () => {
     expect(goalForProfile({ major: 'Nursing', careerInterests: ['Not sure yet'] })).toBe('path-health');
   });
 
+  it('uses the interests picked at sign-up when nothing else points anywhere', () => {
+    expect(goalForProfile({ major: '', careerInterests: ['Not sure yet'], interests: ['Writing and journalism'] })).toBe('path-media');
+    expect(goalForProfile({ major: 'Nursing', interests: ['Writing and journalism'] })).toBe('path-health');
+  });
+
   it('returns null when nothing is recognised', () => {
     expect(goalForProfile({})).toBeNull();
     expect(goalForProfile({ major: 'Undeclared', topField: 'Zzz', fields: ['qwerty'], careerInterests: ['Not sure yet'] })).toBeNull();

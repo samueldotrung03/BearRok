@@ -48,11 +48,13 @@ const INTEREST_FIELDS: Record<string, string[]> = {
   fashion: ['design'],
   architecture: ['design'],
   'mechanical and civil engineering': ['hardware'],
+  'writing and journalism': ['journalism'],
+  'journalism and media': ['journalism'],
 };
 
 /** Words in a ticked field's name that point at one of the areas the sample postings cover. */
 const FIELD_WORDS: [RegExp, string][] = [
-  [/software|cloud|devops|game|it \//i, 'software'],
+  [/software|computer science|computing|cloud|devops|game|it \//i, 'software'],
   [/data|analytics/i, 'data'],
   [/\bai\b|machine learning|academic research/i, 'ai'],
   [/design|ux|visual/i, 'design'],
@@ -61,6 +63,7 @@ const FIELD_WORDS: [RegExp, string][] = [
   [/bio|pharma|health|medicine|chemistry/i, 'bio'],
   [/quant|bank|asset|venture|trading|finance|fintech|insurance|accounting|consulting|economics/i, 'finance'],
   [/product|marketing|startups|operations|business development/i, 'product'],
+  [/journalis/i, 'journalism'],
 ];
 
 /** The profile page's ticked fields, as areas the simulated search understands. Top field first. */
@@ -141,7 +144,11 @@ export class SimBrain implements Brain {
     const entries = prefs?.experience?.entries ?? [];
     const background = [...entries.flatMap((e) => [e.role, e.organization, e.kind, e.summary, ...e.skills]), input.resumeText ?? ''].filter(Boolean);
     const fromBackground = areasOf(background.join('. ').split(/[.,;\n]/), null).slice(0, 3);
-    const fields = [...new Set([...fromNotes, ...areasOf(prefs?.fields ?? [], prefs?.topField ?? null), ...fieldsOf([...profile.interests, ...profile.careerInterests.filter((c) => c !== 'Not sure yet')]), ...fromBackground])].filter((f) => !ruledOut.has(f));
+    const named = [...new Set([...fromNotes, ...areasOf(prefs?.fields ?? [], prefs?.topField ?? null), ...fieldsOf([...profile.interests, ...profile.careerInterests.filter((c) => c !== 'Not sure yet')]), ...fromBackground])].filter((f) => !ruledOut.has(f));
+    // With no interests given, the major is what is left to go on.
+    const major = profile.major.trim();
+    const fromMajor = major ? areasOf([major], null) : [];
+    const fields = named.length || !major ? named : (fromMajor.length ? fromMajor : [major.toLowerCase()]).filter((f) => !ruledOut.has(f));
     const rule = (id: string) => prefs?.checks[id] === true;
     // Answers with several entries read as one comma-separated line; older saves only have the typed answer.
     const said = (id: string) => {
@@ -393,6 +400,10 @@ export function simMatch(candidate: Candidate, brief: Brief, memory: Pick<Memory
   if (location <= 20) weighed *= 0.55;
   let score = Math.round(weighed + (hash(candidate.sourceUrl + 'match') - 0.5) * 24);
   if (notes !== undefined && notes >= 90) score = Math.max(score, 80);
+  // The samples cover a few fields. For a student in none of them, being nearby and open to
+  // them does not make another field's posting a match.
+  const covered = brief.interests.length === 0 || brief.interests.some((i) => CATALOG.some((c) => c.field === i));
+  if (!covered && interest <= 10 && !noted.wanted.length) score = Math.min(score, 25);
   if (noted.avoided.length) score = Math.min(score, 8);
   // A restriction the student set that the posting fails (remote only, here) is a weak match.
   if (remoteOnly && candidate.format !== 'online') score = Math.min(score, 15);

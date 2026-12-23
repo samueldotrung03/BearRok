@@ -12,6 +12,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { dataFiles } = require('./dataFiles.cjs');
 
 const PORT = 8787;
 const URL = `http://localhost:${PORT}`;
@@ -95,9 +96,7 @@ function backendEnv() {
     STUDENT_STORE: 'account',
     // Students connect Google once; the backend on their computer keeps the connection.
     ...(firebase.googleOAuth ? { GOOGLE_OAUTH_CLIENT_ID: firebase.googleOAuth.clientId, GOOGLE_OAUTH_CLIENT_SECRET: firebase.googleOAuth.clientSecret } : {}),
-    LOCAL_DATA_FILE: path.join(app.getPath('userData'), 'store.json'),
-    // Which of Claude, ChatGPT and Grok is connected on this computer.
-    HARNESS_FILE: path.join(app.getPath('userData'), 'harness.json'),
+    ...dataFiles(app.getPath('userData')),
   };
   // The apps for the command line read their sign-ins from the keychain, which needs to know the user.
   for (const name of ['TMPDIR', 'USER', 'LOGNAME', 'LANG', 'SHELL', 'SystemRoot', 'APPDATA', 'LOCALAPPDATA', 'USERPROFILE']) if (process.env[name]) env[name] = process.env[name];

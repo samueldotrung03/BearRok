@@ -153,7 +153,7 @@ export function Coach({
       <div ref={thread} className="rm-thread" tabIndex={0} aria-label="Conversation with the roadmap coach">
         {turns.length === 0 ? (
           <div className="rm-hello">
-            <p className="font-display text-3xl leading-tight text-ink">Hi {ctx.profile.name}.</p>
+            <p className="text-2xl leading-tight font-semibold tracking-tight text-ink">Hi {ctx.profile.name}.</p>
             <p className="mt-1 text-[15px] leading-relaxed text-ink-2">
               You have {open} open {open === 1 ? 'step' : 'steps'} toward {ctx.goal.toLowerCase()}. Ask what to do this week, whether you are on
               track, or why any step is on your plan.

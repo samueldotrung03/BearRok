@@ -11,6 +11,7 @@ import { useStore } from '../state/StoreProvider.tsx';
 import type { Opportunity } from '../types.ts';
 import { askAssistant } from './Assistant.tsx';
 import { typeMeta } from './meta.ts';
+import { GlassCard } from '@/components/liquid-glass';
 import { Details } from './OpportunityCard.tsx';
 
 const kindIcon: Record<SpotlightKind, typeof Search> = {
@@ -93,7 +94,7 @@ export function Spotlight() {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
-          <div
+          <GlassCard
             className="spotlight"
             role="dialog"
             aria-modal="true"
@@ -214,7 +215,7 @@ export function Spotlight() {
                 </span>
               )}
             </div>
-          </div>
+          </GlassCard>
         </div>
       )}
       {details && <Details opportunity={details} onClose={() => setDetails(null)} />}

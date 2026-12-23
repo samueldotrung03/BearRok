@@ -1,0 +1,231 @@
+/* Saved: the two views, the expanded details under a row, and the spreadsheet.
+   Paper and tokens. The selected tab is a shape, not a second lapis fill. */
+.saved-tabs {
+  display: inline-flex;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.saved-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.saved-tab[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.saved-item[data-open='true'] .feed-row {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.saved-item[data-open='true'] .feed-row:hover {
+  transform: none;
+}
+
+.saved-details {
+  padding: 18px 20px;
+  border-radius: 0 0 16px 16px;
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.saved-sheet {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.saved-sheet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.saved-sheet-scroll {
+  max-height: calc(100dvh - 300px);
+  min-height: 240px;
+  overflow: auto;
+}
+
+.saved-sheet-table {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  color: var(--color-ink-2);
+}
+
+.saved-sheet-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.saved-sheet-table td {
+  padding: 10px 14px;
+  vertical-align: top;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  /* Long words and links break only when they must, so text is not split mid-word. */
+  overflow-wrap: break-word;
+}
+
+/* Each column gets room for what it holds: wide ones for sentences, narrow ones for dates and
+   short labels. The sheet scrolls sideways instead of squeezing them. */
+.saved-sheet-table th {
+  min-width: 120px;
+}
+
+.saved-sheet-table th[data-column='Opportunity'] {
+  min-width: 300px;
+}
+
+.saved-sheet-table th[data-column='Organizer'],
+.saved-sheet-table th[data-column='Location'],
+.saved-sheet-table th[data-column='Next reminder'] {
+  min-width: 210px;
+}
+
+.saved-sheet-table th[data-column='Deadline from'] {
+  min-width: 190px;
+}
+
+.saved-sheet-table th[data-column='Who can apply'],
+.saved-sheet-table th[data-column='Materials needed'] {
+  min-width: 320px;
+}
+
+.saved-sheet-table th[data-column='Application questions'] {
+  min-width: 420px;
+}
+
+.saved-sheet-table th[data-column='Days left'],
+.saved-sheet-table th[data-column='Fit'] {
+  min-width: 90px;
+}
+
+/* Short values stay on one line. */
+.saved-sheet-table td:is([data-column='Type'], [data-column='Status'], [data-column='Deadline'], [data-column='Days left'], [data-column='Starts'], [data-column='Format'], [data-column='Apply link'], [data-column='Official page'], [data-column='Calendar'], [data-column='Saved on'], [data-column='Fit']) {
+  white-space: nowrap;
+}
+
+.saved-sheet-table tbody tr:hover td {
+  background: var(--surface-2);
+}
+
+.saved-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 24px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.saved-quiet,
+.saved-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.saved-empty-title,
+.saved-group-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.saved-group-title.is-soon {
+  color: var(--sepia);
+}
+
+.saved-item[data-passed='true'] {
+  color: var(--ink-2);
+}
+
+@media (min-width: 640px) {
+  .saved-tab,
+  .saved-quiet,
+  .saved-details-toggle,
+  .saved-sheet-bar :is(a, button) {
+    min-height: 28px;
+  }
+}
+
+@media (max-width: 639px) {
+  .saved-page :is(a, button, select) {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saved-details-toggle svg {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .saved-tabs,
+  .saved-sheet,
+  .saved-details,
+  .saved-quiet,
+  .saved-details-toggle {
+    border-color: var(--ink);
+  }
+}
+
+.saved-sheet-blank td {
+  height: 34px;
+}
+
+.saved-sheet-blank:hover td {
+  background: transparent !important;
+}
+
+.saved-sheet-num {
+  width: 40px;
+  text-align: right;
+  color: var(--color-ink-3);
+}
+

@@ -1,0 +1,292 @@
+/* Calendar paper (cal-*). Colours are atelier tokens. A have-to item is a solid
+   sepia bar. A BearRok item is a lapis stripe. A Google event is a dashed ink
+   border. The kind word on the row is the other signal. Today is a ring plus
+   the word Today. --cx-must stays so older rules that name it still resolve. */
+
+:root {
+  --cx-must: var(--sepia);
+  --cx-must-text: var(--sepia);
+  --cx-must-soft: var(--warn-soft);
+  --cx-must-strong: var(--surface-3);
+  --cx-must-line: var(--sepia);
+}
+
+.cal-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.cal-tile-count {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.cal-tile-count[data-tone='must'],
+.cal-tile-count[data-tone='late'] {
+  color: var(--danger);
+}
+
+.cal-tile-count[data-tone='should'] {
+  color: var(--brand-text);
+}
+
+.cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink-2);
+  background: var(--surface);
+}
+
+.cal-nav:hover {
+  background: var(--surface-2);
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cal-legend::before,
+.cal-dot {
+  content: '';
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--lapis);
+}
+
+.cal-legend[data-priority='must']::before,
+.cal-item[data-priority='must'] .cal-dot {
+  border-radius: 2px;
+  background: var(--sepia);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cal-weekday {
+  padding-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.cal-cell {
+  container: cal-cell / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 92px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.cal-cell:hover {
+  border-color: var(--line-strong);
+}
+
+.cal-cell:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: -3px;
+}
+
+.cal-cell[data-outside='true'] {
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+
+.cal-cell[aria-selected='true'] {
+  border-width: 2px;
+  border-color: var(--ink);
+}
+
+.cal-day {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.cal-cell[data-today='true'] .cal-day {
+  color: var(--ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.cal-pill,
+.cx-source {
+  color: var(--ink);
+  background: repeating-linear-gradient(135deg, var(--lapis-pale) 0 4px, var(--surface) 4px 8px);
+  border-left: 3px solid var(--lapis);
+}
+
+.cal-pill {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  overflow: hidden;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-pill[data-priority='must'],
+.cal-pill[data-kind='personal'],
+.cx-source[data-priority='must'],
+.cx-source[data-kind='personal'] {
+  border-left-style: solid;
+  border-left-color: var(--sepia);
+  background: var(--warn-soft);
+}
+
+.cal-pill[data-kind='google'],
+.cx-source[data-kind='google'] {
+  border: 1px dashed var(--ink-3);
+  border-left-width: 3px;
+  background: var(--surface-2);
+}
+
+.cal-pill[data-done='true'] {
+  text-decoration: line-through;
+}
+
+.cx-kind {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.cx-today-word {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.cal-more {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.cal-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-text);
+}
+
+.cal-group[data-priority='must'] {
+  color: var(--sepia);
+}
+
+.cal-group span {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--brand-text);
+  background: var(--lapis-pale);
+}
+
+.cal-group[data-priority='must'] span {
+  color: var(--sepia);
+  background: var(--warn-soft);
+}
+
+.cal-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-left: 3px solid var(--lapis);
+  border-radius: 12px;
+  color: var(--ink);
+  background: repeating-linear-gradient(135deg, var(--lapis-pale) 0 4px, var(--surface) 4px 8px);
+}
+
+.cal-item[data-priority='must'],
+.cal-item[data-kind='personal'] {
+  border-left-color: var(--sepia);
+  background: var(--warn-soft);
+}
+
+.cal-item[data-kind='google'] {
+  border: 1px dashed var(--ink-3);
+  border-left-width: 3px;
+  background: var(--surface-2);
+}
+
+.cal-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--lapis);
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: left;
+  color: var(--ink);
+}
+
+.cal-next[data-priority='must'] {
+  border-left-color: var(--sepia);
+}
+
+.cal-next:hover {
+  background: var(--surface-2);
+}
+
+.cal-next span:last-child {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 639px) {
+  .cal-cell {
+    min-height: 44px;
+    height: auto;
+  }
+
+  .cal-nav {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

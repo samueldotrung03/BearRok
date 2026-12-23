@@ -228,7 +228,7 @@ export function TabList({
       <div className="pt-side-foot">
         {draftNote && <p className="pt-draft-note">{draftNote}</p>}
         <button type="button" className="pt-find" onClick={onFindAgain} disabled={drafting}>
-          {drafting ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Search className="size-4" aria-hidden="true" />}
+          {drafting ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Search className="size-4" aria-hidden="true" />}
           {drafting ? 'Your agents are looking…' : 'Find questions again'}
         </button>
       </div>

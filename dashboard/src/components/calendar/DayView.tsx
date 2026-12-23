@@ -26,15 +26,15 @@ function Entry({ item, onOpen }: { item: CxItem; onOpen: (item: CxItem) => void 
   if (item.kind === 'google') {
     return (
       <a href={item.link ?? undefined} target="_blank" rel="noreferrer" className="cx-day-item" data-kind="google" data-priority={item.priority}>
-        <span className="text-xs font-semibold tracking-wide uppercase opacity-75">Google Calendar</span>
+        <span className="cx-kind">Google Calendar</span>
         <span className="block text-sm leading-snug font-semibold">{item.title}</span>
         {item.why && <span className="mt-0.5 block text-xs leading-relaxed opacity-80">{item.why}</span>}
       </a>
     );
   }
   return (
-    <button type="button" onClick={() => onOpen(item)} className="cx-day-item" data-priority={item.priority} data-done={item.done} disabled={!item.opportunityId}>
-      <span className="text-xs font-semibold tracking-wide uppercase opacity-75">{cxKindLabel[item.kind]}</span>
+    <button type="button" onClick={() => onOpen(item)} className="cx-day-item" data-kind={item.kind} data-priority={item.priority} data-done={item.done} disabled={!item.opportunityId}>
+      <span className="cx-kind">{cxKindLabel[item.kind]}{item.done ? ' · Done' : ''}</span>
       <span className="block text-sm leading-snug font-semibold">{item.title}</span>
       {item.why && <span className="mt-0.5 block text-xs leading-relaxed opacity-80">{item.why}</span>}
     </button>
@@ -70,7 +70,7 @@ export function DayView({
       <div className="cx-dayview-head">
         <p className="text-sm font-semibold text-ink-2">{dayLabel(day, today)}</p>
         {conflict && (
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-orange-700">
+          <p className="cx-danger flex items-center gap-1.5 text-sm font-semibold">
             <TriangleExclamationPoint className="size-4" strokeWidth={2.5} aria-hidden="true" />
             {conflict.items.length} things you committed to land today
           </p>
@@ -88,7 +88,7 @@ export function DayView({
             ))}
             {blocks.map((block) => (
               <div key={block.id} className="cx-day-block" data-priority={block.priority}>
-                <span className="text-xs font-semibold tracking-wide uppercase opacity-75">Suggested · {hoursLabel(block.hours)}</span>
+                <span className="cx-kind">Suggested · {hoursLabel(block.hours)}</span>
                 <span className="block text-sm font-semibold">{block.title}</span>
               </div>
             ))}

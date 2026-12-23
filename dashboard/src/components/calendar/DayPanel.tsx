@@ -1,6 +1,6 @@
 // The selected day: its items grouped into have-to and should, each with why it is there, plus
 // the plan's suggestions for that day, a warning when commitments clash, and the student's own items.
-import { ArrowUpRight, CalendarPlus, Check, Pencil, Plus, Trash, TriangleExclamationPoint, X } from 'lucide-react';
+import { ArrowUpRight, Check, Pencil, Plus, Trash, TriangleExclamationPoint } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { opportunities } from '../../data/sample.ts';
@@ -63,7 +63,7 @@ export function DayPanel({
   return (
     <div className="cx-fade" key={day}>
       <p className="text-sm font-semibold text-brand">{label === 'Today' || label === 'Tomorrow' ? label : longDay(day).split(',')[0]}</p>
-      <h2 className="font-display text-3xl leading-tight">{longDay(day).split(', ').slice(1).join(', ')}</h2>
+      <h2 className="text-2xl leading-tight font-semibold">{longDay(day).split(', ').slice(1).join(', ')}</h2>
 
       {conflict && (
         <div className="cx-clash-banner" role="status">
@@ -212,9 +212,7 @@ function Item({
           aria-checked={item.done}
           aria-label={`Mark "${item.title}" as done`}
           onClick={toggle}
-          className={`cx-tick mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 transition ${
-            item.done ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white hover:border-brand'
-          }`}
+          className={`cx-tick shrink-0 ${item.done ? 'cx-tick-on' : ''}`}
         >
           {item.done && <Check className="size-3" strokeWidth={3} aria-hidden="true" />}
         </button>
@@ -222,10 +220,11 @@ function Item({
         <span className="cal-dot mt-1.5" aria-hidden="true" />
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
-          {item.kind === 'google' ? null : item.hours ? `Work block · ${hoursLabel(item.hours)}` : cxKindLabel[item.kind]}
+        <p className="cx-kind">
+          {item.hours ? `Work block · ${hoursLabel(item.hours)}` : cxKindLabel[item.kind]}
+          {item.done ? ' · Done' : ''}
         </p>
-        <p className={`leading-snug font-semibold ${item.done ? 'line-through opacity-60' : ''}`}>{item.title}</p>
+        <p className={`leading-snug font-semibold ${item.done ? 'line-through' : ''}`}>{item.title}</p>
         <p className="mt-1 text-sm leading-snug text-ink-2">
           <span className="font-medium text-ink">Why. </span>
           {item.why}
@@ -244,7 +243,7 @@ function Item({
             </button>
           )}
           {item.personalId && (
-            <button type="button" onClick={() => actions.remove(item.personalId!)} className="flex items-center gap-1 text-ink-3 hover:text-orange-700">
+            <button type="button" onClick={() => actions.remove(item.personalId!)} className="cx-danger flex items-center gap-1">
               <Trash className="size-3.5" aria-hidden="true" /> {item.hours ? 'Remove block' : 'Delete'}
             </button>
           )}
@@ -252,7 +251,7 @@ function Item({
         {item.personalId && (
           <p className="mt-1.5 text-xs">
             {item.link ? (
-              <a href={item.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+              <a href={item.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand">
                 On your Google Calendar <ArrowUpRight className="size-3" aria-hidden="true" />
               </a>
             ) : googleConnected ? (
@@ -318,12 +317,7 @@ export function PersonalForm({
   };
   return (
     <form onSubmit={submit} className="cx-form cx-event-form" onKeyDown={(event) => event.key === 'Escape' && onCancel()}>
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-3xl leading-tight">{initial ? 'Edit event' : 'Add an event'}</h2>
-        <button type="button" onClick={onCancel} aria-label="Cancel" className="grid size-7 place-items-center rounded-lg text-ink-3 hover:bg-slate-100">
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      </div>
+      <h2 className="text-2xl leading-tight font-semibold">{initial ? 'Edit event' : 'Add an event'}</h2>
       <label htmlFor={`${id}-title`} className="sr-only">
         Title
       </label>
@@ -337,7 +331,7 @@ export function PersonalForm({
         placeholder="What is it? e.g. CS 61A midterm"
         className="cx-input"
       />
-      <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-2">
+      <div className="cx-when">
         <label className="grid gap-1 text-xs font-semibold text-ink-3">
           Date
           <input type="date" required value={date} onChange={(event) => setDate(event.target.value)} className="cx-input" />
@@ -375,9 +369,14 @@ export function PersonalForm({
       <p className="text-xs text-ink-3">
         {googleConnected ? 'This also goes on your Google Calendar.' : 'Saved in BearRok. Connect Google Calendar and it goes there too.'}
       </p>
-      <button type="submit" disabled={!title.trim() || !date} className="btn-primary px-4 py-2 text-sm text-white disabled:opacity-50">
-        {initial ? 'Save changes' : googleConnected ? 'Add to calendar and Google Calendar' : 'Add to calendar'}
-      </button>
+      <div className="cx-form-actions">
+        <button type="button" onClick={onCancel} className="cx-cancel">
+          Cancel
+        </button>
+        <button type="submit" disabled={!title.trim() || !date} className="btn-primary px-4 py-2 text-sm text-white disabled:opacity-50">
+          {initial ? 'Save changes' : googleConnected ? 'Add to calendar and Google Calendar' : 'Add to calendar'}
+        </button>
+      </div>
     </form>
   );
 }

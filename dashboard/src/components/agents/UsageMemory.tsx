@@ -57,7 +57,7 @@ export function UsageCard({ run, reduced }: { run: RunState; reduced: boolean })
               <td className="py-2 pl-3">
                 <div className="flex items-center gap-2">
                   <div className="ag-meter flex-1" aria-hidden="true">
-                    <span style={{ width: `${(l.tokens / maxTokens) * 100}%`, background: l.level === 'worker' ? '#7fb0ff' : 'var(--color-brand)' }} />
+                    <span className={l.level === 'worker' ? 'ag-bar-lapis' : 'ag-bar-ink'} style={{ width: `${(l.tokens / maxTokens) * 100}%` }} />
                   </div>
                   <span className="w-12 text-right text-xs tabular-nums text-ink-2">
                     <AnimatedNumber value={l.tokens} format={compact} reduced={reduced} />
@@ -73,7 +73,7 @@ export function UsageCard({ run, reduced }: { run: RunState; reduced: boolean })
         <div className="flex items-baseline justify-between text-sm">
           <span className="font-medium">Grok budget today</span>
           <span className="tabular-nums text-ink-2">
-            {Math.round(before * 100)}% earlier <span className="font-semibold text-[#9a6a00]">+ {Math.round(thisRun * 100)}% this run</span>
+            {Math.round(before * 100)}% earlier <span className="ag-sepia font-semibold">+ {Math.round(thisRun * 100)}% this run</span>
           </span>
         </div>
         <div
@@ -85,8 +85,8 @@ export function UsageCard({ run, reduced }: { run: RunState; reduced: boolean })
           aria-valuemax={100}
           aria-valuenow={Math.round((before + thisRun) * 100)}
         >
-          <span style={{ width: `${before * 100}%`, background: 'var(--color-brand)' }} />
-          <span style={{ width: `${thisRun * 100}%`, background: '#f5c451' }} />
+          <span className="ag-bar-lapis" style={{ width: `${before * 100}%` }} />
+          <span className="ag-bar-sepia" style={{ width: `${thisRun * 100}%` }} />
         </div>
         <div className="mt-3 flex items-baseline justify-between text-sm">
           <span className="font-medium">Worker jobs this run</span>
@@ -95,14 +95,14 @@ export function UsageCard({ run, reduced }: { run: RunState; reduced: boolean })
           </span>
         </div>
         <div className="ag-meter mt-2" role="progressbar" aria-label="Worker jobs used this run" aria-valuemin={0} aria-valuemax={WORKER_JOB_CAP} aria-valuenow={total.workerJobs}>
-          <span style={{ width: `${(total.workerJobs / WORKER_JOB_CAP) * 100}%`, background: '#7fb0ff' }} />
+          <span className="ag-bar-lapis" style={{ width: `${(total.workerJobs / WORKER_JOB_CAP) * 100}%` }} />
         </div>
       </div>
 
       <div className="mt-5">
         <div className="flex items-baseline justify-between text-sm">
           <span className="font-medium">Pages read this week</span>
-          <span className="font-display text-2xl leading-none">
+          <span className="text-2xl font-semibold leading-none tabular-nums">
             <AnimatedNumber value={week.reduce((a, b) => a + b, 0)} reduced={reduced} />
           </span>
         </div>
@@ -122,7 +122,7 @@ export function UsageCard({ run, reduced }: { run: RunState; reduced: boolean })
           ))}
         </div>
         <p className="mt-2 text-xs text-ink-3">
-          <span className="mr-1 inline-block size-2 rounded-sm bg-[#f5c451] align-middle" aria-hidden="true" />
+          <span className="ag-swatch mr-1 inline-block size-2 rounded-sm align-middle" aria-hidden="true" />
           This run's pages, on top of today's earlier runs.
         </p>
       </div>
@@ -154,7 +154,7 @@ export function MemoryCard({ profile, memory, instructions }: { profile: Profile
         </Link>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+      <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
         <p className="font-semibold">{profile.fullName}</p>
         <p className="text-sm text-ink-2">
           {profile.year} · {profile.major} · {profile.school} · {profile.location}
@@ -176,7 +176,7 @@ export function MemoryCard({ profile, memory, instructions }: { profile: Profile
       <dl className="mt-4 grid grid-cols-5 gap-2 text-center">
         {counts.map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-canvas px-1 py-2.5">
-            <dd className="font-display text-3xl leading-none">{value}</dd>
+            <dd className="text-2xl font-semibold leading-none tabular-nums">{value}</dd>
             <dt className="mt-1 text-[11px] text-ink-3">{label}</dt>
           </div>
         ))}
@@ -191,8 +191,8 @@ export function MemoryCard({ profile, memory, instructions }: { profile: Profile
             <li key={c} className="grid grid-cols-[150px_minmax(0,1fr)_64px] items-center gap-3 text-sm">
               <span className="truncate text-ink-2">{categoryLabels[c]}</span>
               <div className="ag-meter" aria-hidden="true">
-                <span style={{ width: `${(good / peak) * 100}%`, background: '#34c759' }} />
-                <span style={{ width: `${(m.dislikes / peak) * 100}%`, background: '#ff7a8f' }} />
+                <span className="ag-bar-ink" style={{ width: `${(good / peak) * 100}%` }} />
+                <span className="ag-bar-danger" style={{ width: `${(m.dislikes / peak) * 100}%` }} />
               </div>
               <span className="text-right text-xs tabular-nums text-ink-3">
                 {good}↑ {m.dislikes}↓

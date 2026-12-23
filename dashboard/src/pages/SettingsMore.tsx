@@ -1,10 +1,11 @@
 // The rest of the Settings page: how the agents run, reminders, and the account and its data.
-import { ArrowCounterClockwise, ArrowsClockwise, Bell, ClockCounterClockwise, DownloadSimple, SignIn, SignOut, Trash, UserCircle } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ArrowsClockwise, Bell, Check, ClockCounterClockwise, DownloadSimple, SignIn, SignOut, Trash, UserCircle } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { authMessage } from '../auth/errors.ts';
 import { API_URL } from '../auth/firebase.ts';
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog';
 import { Card } from '../components/Page.tsx';
 import { ActionButton, Note, Row, Status } from '../components/settingsParts.tsx';
 import { SCHEDULE_SECONDS, updateSettings, useSettings, type AppSettings } from '../state/settings.ts';
@@ -27,18 +28,22 @@ const reminderChoices = [
 
 function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div className="inline-flex flex-wrap rounded-xl bg-slate-100 p-1" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={`min-h-9 rounded-lg px-3.5 text-sm font-medium transition ${value === o.value ? 'bg-white text-ink shadow-card' : 'text-ink-2'}`}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+      {options.map((o) => {
+        const on = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(o.value)}
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition sm:min-h-7 ${on ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-line bg-surface text-ink-2'}`}
+          >
+            {on && <Check className="size-3.5 shrink-0" weight="bold" aria-hidden="true" />}
+            {o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -53,9 +58,6 @@ export function MoreSettings() {
   const [runNote, setRunNote] = useState<'idle' | 'ok' | 'offline'>('idle');
   const [running, setRunning] = useState(false);
   const [accountNote, setAccountNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [confirming, setConfirming] = useState(false);
-  const [confirmingClear, setConfirmingClear] = useState(false);
-  const [confirmingDemo, setConfirmingDemo] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
 
@@ -124,6 +126,7 @@ export function MoreSettings() {
     } catch (e) {
       setAccountNote({ kind: 'error', text: authMessage(e) ?? 'The account could not be deleted. Try again.' });
       setDeleting(false);
+      throw e;
     }
   };
 
@@ -164,8 +167,9 @@ export function MoreSettings() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleReminder(c.days)}
-                    className={`min-h-9 rounded-full border px-3.5 text-sm font-medium transition ${on ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-2 hover:border-slate-300'}`}
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition sm:min-h-7 ${on ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-line bg-surface text-ink-2'}`}
                   >
+                    {on && <Check className="size-3.5 shrink-0" weight="bold" aria-hidden="true" />}
                     {c.label}
                   </button>
                 );
@@ -199,12 +203,52 @@ export function MoreSettings() {
                   <ActionButton onClick={() => void withNote(auth.resendVerification, `Confirmation link sent to ${email}.`)}>Resend link</ActionButton>
                 )}
                 {usesPassword && email && <ActionButton onClick={() => void withNote(() => auth.resetPassword(email), `Password reset link sent to ${email}.`)}>Change password</ActionButton>}
-                <ActionButton onClick={() => void auth.signOut().then(() => navigate('/signin'))}>
-                  <span className="flex items-center gap-2">
-                    {auth.user ? <SignOut className="size-4" aria-hidden="true" /> : <SignIn className="size-4" aria-hidden="true" />}
-                    {auth.user ? 'Sign out' : 'Sign in'}
-                  </span>
-                </ActionButton>
+                {auth.user ? (
+                  <GlassDialog
+                    alert
+                    onOpenChange={(open) => {
+                      if (open) setAccountNote(null);
+                    }}
+                  >
+                    <GlassDialogTrigger asChild>
+                      <ActionButton>
+                        <span className="flex items-center gap-2">
+                          <SignOut className="size-4" aria-hidden="true" />
+                          Sign out
+                        </span>
+                      </ActionButton>
+                    </GlassDialogTrigger>
+                    <GlassDialogContent>
+                      <GlassDialogTitle>Sign out?</GlassDialogTitle>
+                      {accountNote?.kind === 'error' && <p className="text-sm font-medium text-[var(--danger)]">{accountNote.text}</p>}
+                      <GlassDialogFooter>
+                        <GlassDialogClose>Cancel</GlassDialogClose>
+                        <GlassDialogClose
+                          variant="destructive"
+                          className="!text-[var(--danger)]"
+                          action={async () => {
+                            try {
+                              await auth.signOut();
+                              navigate('/signin');
+                            } catch (e) {
+                              setAccountNote({ kind: 'error', text: authMessage(e) ?? 'That did not work. Try again.' });
+                              throw e;
+                            }
+                          }}
+                        >
+                          Sign out
+                        </GlassDialogClose>
+                      </GlassDialogFooter>
+                    </GlassDialogContent>
+                  </GlassDialog>
+                ) : (
+                  <ActionButton onClick={() => void auth.signOut().then(() => navigate('/signin'))}>
+                    <span className="flex items-center gap-2">
+                      <SignIn className="size-4" aria-hidden="true" />
+                      Sign in
+                    </span>
+                  </ActionButton>
+                )}
               </>
             }
           />
@@ -221,82 +265,90 @@ export function MoreSettings() {
             text="Forgets what you saved, opened and dismissed, so recommendations start over. Your profile stays."
             status={null}
             action={
-              !confirmingClear ? (
-                <ActionButton
-                  onClick={() => {
-                    setAccountNote(null);
-                    setConfirmingClear(true);
-                  }}
-                >
-                  Clear history
-                </ActionButton>
-              ) : null
+              <GlassDialog alert>
+                <GlassDialogTrigger asChild>
+                  <ActionButton
+                    onClick={() => {
+                      setAccountNote(null);
+                    }}
+                  >
+                    Clear history
+                  </ActionButton>
+                </GlassDialogTrigger>
+                <GlassDialogContent>
+                  <GlassDialogTitle>Clear everything you saved, opened and dismissed?</GlassDialogTitle>
+                  <GlassDialogFooter>
+                    <GlassDialogClose>Cancel</GlassDialogClose>
+                    <GlassDialogClose
+                      variant="destructive"
+                      className="!text-[var(--danger)]"
+                      onClick={() => {
+                        dispatch({ type: 'resetHistory' });
+                        setAccountNote({ kind: 'ok', text: 'History cleared.' });
+                      }}
+                    >
+                      Clear
+                    </GlassDialogClose>
+                  </GlassDialogFooter>
+                </GlassDialogContent>
+              </GlassDialog>
             }
-          >
-            {confirmingClear && (
-              <div className="flex flex-wrap items-center gap-3">
-                <p className="text-sm font-semibold text-ink">Clear everything you saved, opened and dismissed?</p>
-                <ActionButton
-                  onClick={() => {
-                    dispatch({ type: 'resetHistory' });
-                    setAccountNote({ kind: 'ok', text: 'History cleared.' });
-                    setConfirmingClear(false);
-                  }}
-                >
-                  Clear
-                </ActionButton>
-                <ActionButton onClick={() => setConfirmingClear(false)}>Keep</ActionButton>
-              </div>
-            )}
-          </Row>
+          />
           <Row
             icon={<ArrowCounterClockwise />}
             title="Start a clean demo"
             text="Clears everything this app remembers on this device, such as saved posts, roadmap progress, applications and these settings, then reloads. You stay signed in."
             status={null}
             action={
-              !confirmingDemo ? (
-                <ActionButton
-                  onClick={() => {
-                    setAccountNote(null);
-                    setConfirmingDemo(true);
-                  }}
-                >
-                  Start over
-                </ActionButton>
-              ) : null
+              <GlassDialog alert>
+                <GlassDialogTrigger asChild>
+                  <ActionButton onClick={() => setAccountNote(null)}>Start over</ActionButton>
+                </GlassDialogTrigger>
+                <GlassDialogContent>
+                  <GlassDialogTitle>Clear everything on this device and reload?</GlassDialogTitle>
+                  <GlassDialogFooter>
+                    <GlassDialogClose>Cancel</GlassDialogClose>
+                    <GlassDialogClose
+                      variant="destructive"
+                      className="!text-[var(--danger)]"
+                      onClick={() => {
+                        try {
+                          clearDemoStorage(localStorage);
+                        } catch {
+                          // Storage unavailable: the reload still starts a fresh session.
+                        }
+                        window.location.reload();
+                      }}
+                    >
+                      Clear and reload
+                    </GlassDialogClose>
+                  </GlassDialogFooter>
+                </GlassDialogContent>
+              </GlassDialog>
             }
-          >
-            {confirmingDemo && (
-              <div className="flex flex-wrap items-center gap-3">
-                <p className="text-sm font-semibold text-ink">Clear everything on this device and reload?</p>
-                <ActionButton
-                  onClick={() => {
-                    try {
-                      clearDemoStorage(localStorage);
-                    } catch {
-                      // Storage unavailable: the reload still starts a fresh session.
-                    }
-                    window.location.reload();
-                  }}
-                >
-                  Clear and reload
-                </ActionButton>
-                <ActionButton onClick={() => setConfirmingDemo(false)}>Keep</ActionButton>
-              </div>
-            )}
-          </Row>
+          />
           {auth.user && (
             <Row
               icon={<Trash />}
               title="Delete my account"
               text="Removes your account and everything the agents hold about you. This cannot be undone."
               status={null}
-              action={!confirming ? <ActionButton onClick={() => setConfirming(true)}>Delete account</ActionButton> : null}
-            >
-              {confirming && (
-                <div className="flex flex-wrap items-end gap-3">
-                  <div>
+              action={
+                <GlassDialog
+                  alert
+                  onOpenChange={(open) => {
+                    if (open) {
+                      setAccountNote(null);
+                      setConfirmText('');
+                    }
+                  }}
+                >
+                  <GlassDialogTrigger asChild>
+                    <ActionButton>Delete account</ActionButton>
+                  </GlassDialogTrigger>
+                  <GlassDialogContent>
+                    <GlassDialogTitle>Delete my account?</GlassDialogTitle>
+                    <GlassDialogDescription>Removes your account and everything the agents hold about you. This cannot be undone.</GlassDialogDescription>
                     <label htmlFor="confirm-delete" className="block text-sm font-semibold text-ink">
                       Type DELETE to confirm
                     </label>
@@ -305,28 +357,19 @@ export function MoreSettings() {
                       value={confirmText}
                       onChange={(e) => setConfirmText(e.target.value)}
                       autoComplete="off"
-                      className="mt-1.5 block h-10 w-44 rounded-xl border border-slate-300 bg-white px-3 text-[15px] outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+                      className="block h-11 w-full rounded-xl border border-line bg-surface px-3 text-[15px] text-ink"
                     />
-                  </div>
-                  <button
-                    type="button"
-                    disabled={confirmText !== 'DELETE' || deleting}
-                    onClick={() => void deleteAccount()}
-                    className="h-10 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
-                  >
-                    {deleting ? 'Deleting…' : 'Delete forever'}
-                  </button>
-                  <ActionButton
-                    onClick={() => {
-                      setConfirming(false);
-                      setConfirmText('');
-                    }}
-                  >
-                    Cancel
-                  </ActionButton>
-                </div>
-              )}
-            </Row>
+                    {accountNote?.kind === 'error' && <p className="text-sm font-medium text-[var(--danger)]">{accountNote.text}</p>}
+                    <GlassDialogFooter>
+                      <GlassDialogClose>Cancel</GlassDialogClose>
+                      <GlassDialogClose variant="destructive" className="!text-[var(--danger)]" disabled={confirmText !== 'DELETE' || deleting} action={() => deleteAccount()}>
+                        {deleting ? 'Deleting…' : 'Delete forever'}
+                      </GlassDialogClose>
+                    </GlassDialogFooter>
+                  </GlassDialogContent>
+                </GlassDialog>
+              }
+            />
           )}
         </ul>
         <div className="mt-4" aria-live="polite">

@@ -140,7 +140,7 @@
   flex-shrink: 0;
   padding: 1.6cqw 3cqw;
   font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 2.7cqw;
+  font-size: max(11px, 2.7cqw);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--p-bg);
@@ -256,6 +256,7 @@
   font-size: 3cqw;
   font-weight: 500;
   letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
   opacity: 0.85;
 }
 
@@ -268,11 +269,28 @@
   min-width: 0;
   flex-direction: column;
   font-family: var(--p-head-font);
-  font-size: var(--p-headline);
+  /* A headline never goes under 11 px (G3). Below that, the fitter clamps lines instead. */
+  font-size: max(11px, var(--p-headline));
   font-weight: var(--p-head-weight);
   line-height: var(--p-head-leading);
   letter-spacing: var(--p-head-track);
   text-wrap: balance;
+}
+
+/* Once the title is at its floor and still too tall, keep a few lines and ellipsize. */
+.poster[data-clamp='true'] .poster-headline > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.poster[data-clamp='true'] .poster-headline:has(> .poster-accent) > span:first-child {
+  -webkit-line-clamp: 2;
+}
+
+.poster[data-clamp='true'] .poster-headline > .poster-accent {
+  -webkit-line-clamp: 1;
 }
 
 .poster[data-upper='true'] .poster-headline {
@@ -305,18 +323,20 @@
   gap: 4cqw 8cqw;
 }
 
+/* Wide enough for a word like "Jan", so a long neighbour cannot squeeze it into single letters. */
 .poster-stats div {
   display: flex;
-  min-width: 0;
+  min-width: 14cqw;
   flex-direction: column-reverse;
 }
 
 .poster-stats dd {
   font-family: var(--p-head-font);
-  font-size: calc(8cqw * var(--p-stat-scale, 1));
+  font-size: 8cqw;
   font-weight: var(--p-head-weight);
   line-height: 1;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .poster[data-typeface='serif'] .poster-stats dd {
@@ -334,13 +354,13 @@
 }
 
 .poster-stats:has(div:nth-child(3)) dd {
-  font-size: calc(6cqw * var(--p-stat-scale, 1));
+  font-size: 6cqw;
 }
 
 .poster-stats dt {
   margin-top: 1.4cqw;
   font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 2.5cqw;
+  font-size: max(11px, 2.5cqw);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.75;
@@ -353,6 +373,8 @@
 }
 
 .poster-chips li {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 1.5cqw 2.8cqw;
   font-size: 3cqw;
   font-weight: 600;
@@ -464,6 +486,45 @@
   font-size: 6cqw;
 }
 
+/* Reduced transparency and more contrast flatten a translucent chip onto the canvas.
+   The accent date then matches that chip and only the text-coloured label remains.
+   The date takes the poster text colour, on a solid chip, in light and dark. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .poster {
+    forced-color-adjust: none;
+  }
+
+  .poster-stats div:first-child dd,
+  .poster-stats dd {
+    color: var(--p-text);
+    opacity: 1;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .poster[data-overlay='true'] .poster-stats div,
+  .poster[data-overlay='true'] .poster-headline,
+  .poster[data-overlay='true'] .poster-pitch,
+  .poster[data-overlay='true'] .poster-chips li {
+    background-color: rgb(8 10 16);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The phone action column covers the right end of the title. Inset the words by the
+   column (58 px) plus its 8 px inset and a small gap. */
+@media (max-width: 639px) {
+  .reel-card .poster-top,
+  .reel-card .poster-body {
+    right: 74px;
+  }
+
+  /* The deadline stays at its own size while the title shrinks to make room. */
+  .reel-card .poster-stats {
+    flex-shrink: 0;
+  }
+}
+
 .poster[data-overlay='true'] .poster-chips li {
   border: none;
   background: rgb(8 10 16 / 0.6);
@@ -480,7 +541,7 @@
   overflow: hidden;
   padding: 0.6cqw 2cqw;
   border-radius: 999px;
-  font-size: 2.4cqw;
+  font-size: max(11px, 2.4cqw);
   white-space: nowrap;
   text-overflow: ellipsis;
   color: rgb(255 255 255 / 0.9);

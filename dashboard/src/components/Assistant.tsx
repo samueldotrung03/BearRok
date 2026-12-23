@@ -1,7 +1,8 @@
 // "Ask BearRok": one assistant on every page. A button in the corner (or its shortcut) opens a
 // small chat that answers from the student's own data and offers the next action as a button.
 import { ArrowUp, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
 import { postingPool } from '../lib/calendar.ts';
 import { matchesShortcut, useShortcuts } from '../lib/shortcuts.ts';
@@ -9,11 +10,54 @@ import { respond, suggestionsFor, type AssistantAction, type AssistantReply } fr
 import { useLive } from '../state/live.tsx';
 import { useStore } from '../state/StoreProvider.tsx';
 import type { Opportunity } from '../types.ts';
+import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { Details } from './OpportunityCard.tsx';
+import { tabTarget } from './assistantTab.ts';
 
 /** Opens the assistant from anywhere in the app and asks it a question. */
 export function askAssistant(question: string) {
   window.dispatchEvent(new CustomEvent('bearrok:ask', { detail: question }));
+}
+
+/** One Ask button. `header` is the phone slot; `corner` is the floating button. Only one is mounted. */
+function Launcher({ placement, onOpen }: { placement: 'header' | 'corner'; onOpen: (source: HTMLElement) => void }) {
+  const header = placement === 'header';
+  return (
+    <GlassButton
+      type="button"
+      size="lg"
+      className={header ? 'assistant-inline !size-12 !px-0' : 'assistant-launch'}
+      onClick={(event) => onOpen(event.currentTarget)}
+      aria-label="Ask BearRok"
+      data-assistant-launcher=""
+      icon={<Sparkles aria-hidden="true" />}
+      iconPosition="start"
+    >
+      {header ? <span className="sr-only">Ask BearRok</span> : 'Ask BearRok'}
+    </GlassButton>
+  );
+}
+
+/** Controls inside the open panel, in tab order. */
+function focusables(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])')].filter(
+    (el) => el.tabIndex !== -1 && !el.hasAttribute('hidden'),
+  );
+}
+
+function mountedLauncher(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-assistant-launcher]');
+}
+
+function useNarrow(): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia('(max-width: 639px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 639px)');
+    const onChange = () => setMatches(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  return matches;
 }
 
 type Turn = { from: 'student'; text: string } | { from: 'assistant'; reply: AssistantReply; done: string[] };
@@ -34,18 +78,36 @@ export function Assistant() {
   const input = useRef<HTMLInputElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  // The launcher that opened the panel. It unmounts while the panel is open, and a width
+  // change mounts a different one, so close falls back to whichever launcher is on the page.
+  const opener = useRef<HTMLElement | null>(null);
+  const restore = useRef(false);
 
+  const narrow = useNarrow();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const shortcut = useShortcuts().shortcuts['assistant'];
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (matchesShortcut(event, shortcut)) {
         event.preventDefault();
-        setOpen((value) => !value);
+        setOpen((value) => {
+          if (value) {
+            restore.current = true;
+            return false;
+          }
+          opener.current = mountedLauncher();
+          return true;
+        });
       } else if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
-        setOpen(false);
+        setOpen((value) => {
+          if (!value) return false;
+          restore.current = true;
+          return false;
+        });
       }
     };
     const onAsk = (event: Event) => {
+      opener.current = mountedLauncher();
       setOpen(true);
       setPending((event as CustomEvent<string>).detail);
     };
@@ -61,6 +123,54 @@ export function Assistant() {
   useEffect(() => {
     if (open) input.current?.focus();
   }, [open]);
+
+  // After the panel is gone, the launcher for this width is in the document again.
+  useLayoutEffect(() => {
+    if (open || !restore.current) return;
+    restore.current = false;
+    const saved = opener.current;
+    const live = saved && saved.isConnected ? saved : mountedLauncher();
+    live?.focus({ preventScroll: true, focusVisible: true });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onTab = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const root = document.getElementById('assistant-panel');
+      if (!root) return;
+      const focused = document.activeElement;
+      const active = focused instanceof HTMLElement && root.contains(focused) ? focused : null;
+      // Details and Spotlight open over the panel and keep Tab to themselves.
+      const otherWindow = document.querySelector('dialog[open]') !== null || (!active && Boolean(focused?.closest('[role="dialog"], [role="alertdialog"]')));
+      const target = tabTarget({ items: focusables(root), active, shift: event.shiftKey, otherWindow });
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
+    };
+    document.addEventListener('keydown', onTab);
+    return () => document.removeEventListener('keydown', onTab);
+  }, [open]);
+
+  // On a phone the corner button sits on the reel's Open action, so the header has a slot.
+  // The phone launcher is its own button, mounted there. Portaling a button that already
+  // mounted in the corner leaves its glass canvas at that first place (over the mark).
+  // Agents paints Page twice on the same route (the loading frame, then the board), which
+  // replaces #assistant-slot. Follow that element, or the launcher stays in the detached node.
+  useLayoutEffect(() => {
+    if (!narrow) {
+      setSlot(null);
+      return;
+    }
+    const sync = () => {
+      const next = document.getElementById('assistant-slot');
+      setSlot((current) => (current === next ? current : next));
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [narrow]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' });
   }, [thread, thinking]);
@@ -98,26 +208,33 @@ export function Assistant() {
 
   if (pathname === '/signin') return null;
 
+  const openLauncher = (source: HTMLElement) => {
+    opener.current = source;
+    setOpen(true);
+  };
+  const closePanel = () => {
+    restore.current = true;
+    setOpen(false);
+  };
+
   return (
     <>
-      {!open && (
-        <button type="button" className="assistant-launch" onClick={() => setOpen(true)} aria-label="Ask BearRok">
-          <Sparkles className="size-[18px]" aria-hidden="true" />
-          <span>Ask BearRok</span>
-        </button>
-      )}
+      {!open && !narrow && <Launcher key="corner" placement="corner" onOpen={openLauncher} />}
+      {!open && narrow && slot
+        ? createPortal(<Launcher key={`header-${pathname}`} placement="header" onOpen={openLauncher} />, slot)
+        : null}
 
       {open && (
-        <section className="assistant" aria-label="Ask BearRok">
+        <GlassCard id="assistant-panel" className="assistant" role="dialog" aria-modal="true" aria-labelledby="assistant-title">
           <header>
             <span className="assistant-mark">
               <Sparkles className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="leading-tight font-semibold">Ask BearRok</h2>
-              <p className="text-xs text-white/70">Knows your feed, roadmap, applications and calendar</p>
+              <h2 id="assistant-title" className="leading-tight font-semibold">Ask BearRok</h2>
+              <p className="text-xs text-ink-2">Knows your feed, roadmap, applications and calendar</p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="assistant-close">
+            <button type="button" onClick={closePanel} aria-label="Close" className="assistant-close">
               <X className="size-4" aria-hidden="true" />
             </button>
           </header>
@@ -200,7 +317,7 @@ export function Assistant() {
             </button>
           </form>
           <p className="assistant-note">Answers are built from your own data in this app. Grok answers here once the agents are connected.</p>
-        </section>
+        </GlassCard>
       )}
 
       {details && <Details opportunity={details} onClose={() => setDetails(null)} />}

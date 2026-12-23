@@ -30,13 +30,13 @@ export function ApplicationRow({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className="flex w-full items-center justify-between border-t border-line px-5 py-3 text-sm font-semibold text-ink-2 hover:bg-slate-50"
+        className="flex min-h-11 w-full items-center justify-between border-t border-line px-5 py-3 text-sm font-semibold text-ink-2 hover:bg-surface-2"
       >
         {open ? 'Close' : 'Work on this application'}
         <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
-        <div id={panelId} className="ap-work border-t border-line bg-slate-50/60 p-5">
+        <div id={panelId} className="ap-work border-t border-line bg-surface-2 p-5">
           <Workspace item={item} intent={intent} />
         </div>
       )}

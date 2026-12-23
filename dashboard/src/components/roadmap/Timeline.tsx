@@ -35,7 +35,7 @@ export function Timeline({ ctx }: { ctx: CoachContext }) {
                 {bucket.start !== null && bucket.index !== 0 && bucket.index !== 1 && <p className="text-xs text-ink-3">from {shortDate(new Date(bucket.start).toISOString())}</p>}
                 {bucket.hours > 0 && (
                   <>
-                    <p className={`mt-1 text-xs ${over ? 'font-semibold text-orange-700' : 'text-ink-3'}`}>
+                    <p className={`mt-1 text-xs ${over ? 'font-semibold text-sepia' : 'text-ink-3'}`}>
                       {formatHours(bucket.hours)} open{bucket.index !== null && bucket.index >= 0 ? ` of your ${formatHours(ctx.hoursPerWeek)}` : ''}
                     </p>
                     {bucket.index !== null && bucket.index >= 0 && (

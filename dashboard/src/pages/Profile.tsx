@@ -1,6 +1,9 @@
 import { CaretDown, FilePlus, FileText, Plus, Trash, X } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { GlassTabs } from '@/components/liquid-glass';
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { usePhoneWidth } from '../components/Dock.tsx';
 import { Card, Page } from '../components/Page.tsx';
 import { careerSections, fieldGroups, opportunityKinds, restrictionSections, withDefaults, type Item, type Note, type Preferences, type Section } from '../data/preferences.ts';
 import { goalForProfile } from '../lib/personalize.ts';
@@ -18,14 +21,14 @@ const tabs = [
 type TabId = (typeof tabs)[number]['id'];
 type Change = (next: Preferences) => void;
 
-const inputClass = 'block w-full rounded-xl border border-line bg-white px-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-3 focus:border-brand focus:ring-3 focus:ring-brand/15';
+const inputClass = 'block w-full rounded-xl border border-line bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-3';
 const labelClass = 'block text-sm font-semibold text-ink';
 
 /** One tick-box row. The whole row is the click target. */
 function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (next: boolean) => void; children: React.ReactNode }) {
   const id = useId();
   return (
-    <label htmlFor={id} className={`flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 text-[15px] transition hover:bg-brand-soft ${checked ? 'font-medium text-ink' : 'text-ink-2'}`}>
+    <label htmlFor={id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-[15px] transition hover:bg-brand-soft sm:min-h-8 ${checked ? 'font-medium text-ink' : 'text-ink-2'}`}>
       <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-[18px] shrink-0 accent-[var(--color-brand)]" />
       <span className="min-w-0">{children}</span>
     </label>
@@ -109,7 +112,7 @@ function ListInput({ item, prefs, change }: { item: Extract<Item, { kind: 'list'
       </label>
       <div className="mt-1.5 space-y-2">
         {rows.map((row, i) => (
-          <div key={i} className="flex items-center gap-1.5">
+          <div key={i} className="flex items-center gap-2">
             <input
               id={i === 0 ? id : undefined}
               ref={(el) => void (inputs.current[i] = el)}
@@ -131,7 +134,7 @@ function ListInput({ item, prefs, change }: { item: Extract<Item, { kind: 'list'
               className={`${inputClass} h-11 min-w-0 flex-1`}
             />
             {i > 0 && (
-              <button type="button" aria-label={`Remove ${row.trim() || 'entry'}`} onClick={() => remove(i)} className="grid size-10 shrink-0 place-items-center rounded-lg text-ink-3 transition hover:bg-slate-100 hover:text-ink">
+              <button type="button" aria-label={`Remove ${row.trim() || 'entry'}`} onClick={() => remove(i)} className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-3 transition hover:bg-surface-3 hover:text-ink sm:size-8">
                 <X className="size-4" weight="bold" aria-hidden="true" />
               </button>
             )}
@@ -139,7 +142,7 @@ function ListInput({ item, prefs, change }: { item: Extract<Item, { kind: 'list'
         ))}
       </div>
       {rows.length < MAX_ROWS && (
-        <button type="button" onClick={add} disabled={!canAdd} className="mt-2 flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink transition hover:bg-slate-50 disabled:opacity-50">
+        <button type="button" onClick={add} disabled={!canAdd} className="mt-2 flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink transition hover:bg-surface-2 disabled:opacity-50 sm:min-h-7">
           <Plus className="size-4" weight="bold" aria-hidden="true" />
           {item.addLabel ?? 'Add another'}
         </button>
@@ -233,7 +236,7 @@ function Fields({ prefs, change }: { prefs: Preferences; change: Change }) {
                 value={prefs.topField ?? ''}
                 disabled={prefs.fields.length === 0}
                 onChange={(e) => change({ ...prefs, topField: e.target.value || null })}
-                className={`${inputClass} h-11 appearance-none pr-10 disabled:bg-slate-50 disabled:text-ink-3`}
+                className={`${inputClass} h-11 appearance-none pr-10 disabled:bg-surface-2 disabled:text-ink-3`}
               >
                 <option value="">{prefs.fields.length ? 'No single top field' : 'Tick a field first'}</option>
                 {prefs.fields.map((f) => (
@@ -250,7 +253,7 @@ function Fields({ prefs, change }: { prefs: Preferences; change: Change }) {
             const last = i === fieldGroups.length - 1;
             const count = group.fields.filter((f) => prefs.fields.includes(f)).length + (last ? prefs.customFields.length : 0);
             return (
-              <fieldset key={group.title} className="rounded-2xl border border-line bg-white/70 p-4">
+              <fieldset key={group.title} className="rounded-2xl border border-line bg-surface p-4">
                 <legend className="float-left mb-1 flex w-full items-center justify-between px-2 text-sm font-semibold text-ink">
                   {group.title}
                   {count > 0 && <span className="text-xs font-medium text-ink-3">{count} selected</span>}
@@ -269,7 +272,7 @@ function Fields({ prefs, change }: { prefs: Preferences; change: Change }) {
                             {f}
                           </CheckRow>
                         </div>
-                        <button type="button" aria-label={`Remove ${f}`} onClick={() => remove(f)} className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-3 hover:bg-slate-100 hover:text-ink">
+                        <button type="button" aria-label={`Remove ${f}`} onClick={() => remove(f)} className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-3 hover:bg-surface-3 hover:text-ink sm:size-8">
                           <X className="size-4" weight="bold" aria-hidden="true" />
                         </button>
                       </div>
@@ -287,9 +290,9 @@ function Fields({ prefs, change }: { prefs: Preferences; change: Change }) {
                       <label htmlFor="add-field" className={labelClass}>
                         Add your own
                       </label>
-                      <input id="add-field" value={adding} onChange={(e) => setAdding(e.target.value)} maxLength={60} className={`${inputClass} mt-1.5 h-10`} />
+                      <input id="add-field" value={adding} onChange={(e) => setAdding(e.target.value)} maxLength={60} className={`${inputClass} mt-1.5 h-11`} />
                     </div>
-                    <button type="submit" disabled={!adding.trim()} className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink transition hover:bg-slate-50 disabled:opacity-50">
+                    <button type="submit" disabled={!adding.trim()} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink transition hover:bg-surface-2 disabled:opacity-50 sm:min-h-7">
                       <Plus className="size-4" weight="bold" aria-hidden="true" />
                       Add
                     </button>
@@ -309,7 +312,6 @@ const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${
 /** Custom notes: files the student creates, titles and writes in. */
 function Notes({ prefs, change }: { prefs: Preferences; change: Change }) {
   const [openId, setOpenId] = useState<string | null>(prefs.notes[0]?.id ?? null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const open = prefs.notes.find((n) => n.id === openId) ?? null;
 
@@ -317,7 +319,6 @@ function Notes({ prefs, change }: { prefs: Preferences; change: Change }) {
     const note: Note = { id: newId(), title: '', body: '', updatedAt: new Date().toISOString() };
     change({ ...prefs, notes: [note, ...prefs.notes] });
     setOpenId(note.id);
-    setConfirmDelete(false);
     // Start typing the title straight away.
     setTimeout(() => titleRef.current?.focus(), 0);
   };
@@ -327,18 +328,17 @@ function Notes({ prefs, change }: { prefs: Preferences; change: Change }) {
     const rest = prefs.notes.filter((n) => n.id !== open.id);
     change({ ...prefs, notes: rest });
     setOpenId(rest[0]?.id ?? null);
-    setConfirmDelete(false);
   };
 
   if (prefs.notes.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-12 text-center">
+      <div className="rounded-2xl border border-dashed border-line px-6 py-12 text-center">
         <FileText className="mx-auto size-9 text-ink-3" aria-hidden="true" />
         <h3 className="mt-3 text-[17px] font-semibold tracking-tight">No notes yet</h3>
         <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-ink-2">
           For example: "A paid summer internship where I build real software with a small team. I care more about learning than the company name." Or: "I already applied to one company, do not show it again."
         </p>
-        <button type="button" onClick={create} className="btn-primary mt-5 inline-flex h-11 items-center gap-2 px-5 text-[15px] text-white">
+        <button type="button" onClick={create} className="btn-primary mt-5 inline-flex h-11 items-center gap-2 px-5 text-[15px]">
           <FilePlus className="size-[18px]" weight="bold" aria-hidden="true" />
           Write a note
         </button>
@@ -349,7 +349,7 @@ function Notes({ prefs, change }: { prefs: Preferences; change: Change }) {
   return (
     <div className="grid gap-5 md:grid-cols-[240px_minmax(0,1fr)]">
       <div>
-        <button type="button" onClick={create} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-white text-sm font-semibold text-ink transition hover:bg-slate-50">
+        <button type="button" onClick={create} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink transition hover:bg-surface-2">
           <FilePlus className="size-[18px]" aria-hidden="true" />
           New note
         </button>
@@ -359,11 +359,8 @@ function Notes({ prefs, change }: { prefs: Preferences; change: Change }) {
               <button
                 type="button"
                 aria-current={n.id === openId ? 'true' : undefined}
-                onClick={() => {
-                  setOpenId(n.id);
-                  setConfirmDelete(false);
-                }}
-                className={`flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${n.id === openId ? 'bg-brand-soft' : 'hover:bg-slate-50'}`}
+                onClick={() => setOpenId(n.id)}
+                className={`flex min-h-11 w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${n.id === openId ? 'bg-brand-soft' : 'hover:bg-surface-2'}`}
               >
                 <FileText className={`mt-0.5 size-[18px] shrink-0 ${n.id === openId ? 'text-brand' : 'text-ink-3'}`} weight={n.id === openId ? 'fill' : 'regular'} aria-hidden="true" />
                 <span className="min-w-0">
@@ -388,7 +385,7 @@ function Notes({ prefs, change }: { prefs: Preferences; change: Change }) {
             onChange={(e) => update({ title: e.target.value })}
             maxLength={80}
             placeholder="Title"
-            className="block w-full border-0 border-b border-line bg-transparent px-0 pb-2.5 text-xl font-semibold tracking-tight text-ink outline-none placeholder:text-ink-3 focus:border-brand"
+            className="block w-full border-0 border-b border-line bg-transparent px-0 pb-2.5 text-xl font-semibold tracking-tight text-ink placeholder:text-ink-3 focus:border-brand"
           />
           <label htmlFor="note-body" className="sr-only">
             Note
@@ -404,22 +401,23 @@ function Notes({ prefs, change }: { prefs: Preferences; change: Change }) {
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[13px] text-ink-3">{open.body.length} of 4000 characters</p>
-            {confirmDelete ? (
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-ink-2">Delete this note?</span>
-                <button type="button" onClick={remove} className="h-9 rounded-lg bg-red-600 px-3 text-sm font-semibold text-white hover:bg-red-700">
-                  Delete
+            <GlassDialog alert>
+              <GlassDialogTrigger asChild>
+                <button type="button" className="flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-ink-2 hover:bg-surface-3 hover:text-ink sm:min-h-7">
+                  <Trash className="size-4" aria-hidden="true" />
+                  Delete note
                 </button>
-                <button type="button" onClick={() => setConfirmDelete(false)} className="h-9 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink hover:bg-slate-50">
-                  Keep
-                </button>
-              </div>
-            ) : (
-              <button type="button" onClick={() => setConfirmDelete(true)} className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-ink-2 hover:bg-slate-100 hover:text-ink">
-                <Trash className="size-4" aria-hidden="true" />
-                Delete note
-              </button>
-            )}
+              </GlassDialogTrigger>
+              <GlassDialogContent>
+                <GlassDialogTitle>Delete this note?</GlassDialogTitle>
+                <GlassDialogFooter>
+                  <GlassDialogClose>Cancel</GlassDialogClose>
+                  <GlassDialogClose variant="destructive" className="!text-[var(--danger)]" onClick={remove}>
+                    Delete
+                  </GlassDialogClose>
+                </GlassDialogFooter>
+              </GlassDialogContent>
+            </GlassDialog>
           </div>
         </div>
       )}
@@ -434,7 +432,7 @@ export function Profile() {
   const [tab, setTab] = useState<TabId>('experience');
   const [saved, setSaved] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
   const timer = useRef<number | null>(null);
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const phone = usePhoneWidth();
 
   // Everything saves by itself: in the app at once, and to the agents a moment after the last change.
   const change: Change = (next) => {
@@ -489,46 +487,27 @@ export function Profile() {
       .then((ok) => setSaved(ok ? 'saved' : 'local'));
   };
 
-  // Arrow keys move between tabs, as tab lists do everywhere else.
-  const onTabKey = (event: React.KeyboardEvent) => {
-    const index = tabs.findIndex((t) => t.id === tab);
-    const next = event.key === 'ArrowRight' ? tabs[(index + 1) % tabs.length] : event.key === 'ArrowLeft' ? tabs[(index + tabs.length - 1) % tabs.length] : null;
-    if (!next) return;
-    event.preventDefault();
-    setTab(next.id);
-    tabRefs.current[next.id]?.focus();
-  };
-
   const current = tabs.find((t) => t.id === tab)!;
 
   return (
     <Page title="Your profile" subtitle="What you tell your agents here decides what they look for and what they leave out.">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Profile sections" onKeyDown={onTabKey} className="inline-flex flex-wrap gap-1 rounded-2xl bg-white/80 p-1 shadow-card backdrop-blur">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              ref={(el) => void (tabRefs.current[t.id] = el)}
-              type="button"
-              role="tab"
-              id={`tab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls={`panel-${t.id}`}
-              tabIndex={tab === t.id ? 0 : -1}
-              onClick={() => setTab(t.id)}
-              className={`flex min-h-10 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition ${tab === t.id ? 'bg-brand text-white' : 'text-ink-2 hover:bg-white'}`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <GlassTabs
+          aria-label="Profile sections"
+          size="lg"
+          orientation={phone ? 'vertical' : 'horizontal'}
+          value={tab}
+          onValueChange={setTab}
+          options={tabs.map((t) => ({ value: t.id, label: t.label }))}
+          className={phone ? 'w-full [&_button]:min-h-11' : ''}
+        />
         <p className="min-h-5 text-sm text-ink-2" aria-live="polite">
           {saved === 'saving' ? 'Saving…' : saved === 'saved' ? 'Saved. Your agents have it.' : saved === 'local' ? 'Saved on this device.' : 'Everything saves by itself.'}
         </p>
       </div>
 
       <Card className="mt-4 p-7">
-        <div role="tabpanel" id={`panel-${current.id}`} aria-labelledby={`tab-${current.id}`}>
+        <section aria-label={current.label}>
           <p className="max-w-3xl rounded-2xl bg-brand-soft px-4 py-3 text-[15px] leading-relaxed text-ink-2">
             {current.intro}
             {tab === 'experience' ? ' Everything here is optional.' : tab !== 'notes' ? ' Leave anything blank that does not apply.' : ''}
@@ -540,7 +519,7 @@ export function Profile() {
             {tab === 'restrictions' && restrictionSections.map((s) => <SectionBlock key={s.title} section={s} prefs={prefs} change={change} />)}
             {tab === 'notes' && <Notes prefs={prefs} change={change} />}
           </div>
-        </div>
+        </section>
       </Card>
     </Page>
   );

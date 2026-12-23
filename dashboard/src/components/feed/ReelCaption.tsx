@@ -21,14 +21,14 @@ export function ReelCaption({ opportunity: o, chips }: { opportunity: Opportunit
         {chips}
       </ul>
 
-      <p className="mt-3 text-[15px] font-semibold text-white">{o.organizer}</p>
+      <p className="mt-3 text-[15px] font-semibold text-on-photo">{o.organizer}</p>
 
-      <p className="mt-1.5 flex gap-2 text-sm leading-relaxed text-white/90">
+      <p className="mt-1.5 flex gap-2 text-sm leading-relaxed text-on-photo/90">
         <Sparkle weight="fill" className="mt-1 size-3.5 shrink-0" aria-hidden="true" />
         <span className="line-clamp-2">{o.fitExplanation}</span>
       </p>
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-medium text-white/85">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-medium text-on-photo/85">
         {place && (
           <span className="flex items-center gap-1.5">
             <MapPin weight="fill" className="size-3.5" aria-hidden="true" />
@@ -42,7 +42,7 @@ export function ReelCaption({ opportunity: o, chips }: { opportunity: Opportunit
           </span>
         )}
         {o.deadline && (
-          <span className={`flex items-center gap-1.5 ${urgent ? 'rounded-full bg-orange-600 px-2 py-0.5 text-white' : ''}`}>
+          <span className={`flex items-center gap-1.5 ${urgent ? 'rounded-full bg-sepia px-2 py-0.5 text-on-sepia' : ''}`}>
             <Clock weight="fill" className="size-3.5" aria-hidden="true" />
             {dueLabel(o.deadline)}
           </span>

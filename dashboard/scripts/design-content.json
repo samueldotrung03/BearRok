@@ -1,0 +1,14 @@
+[
+  {
+    "file": "src/lib/poster.ts",
+    "reason": "Opportunity poster colours belong to the flyer (D5)."
+  },
+  {
+    "file": "src/styles/poster.css",
+    "reason": "Poster artwork colours, not interface chrome (D5)."
+  },
+  {
+    "file": "src/components/feed/ReelPoster.tsx",
+    "reason": "Draws the poster artwork and keeps its colours (D5)."
+  }
+]

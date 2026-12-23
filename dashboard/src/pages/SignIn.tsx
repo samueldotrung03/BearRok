@@ -76,12 +76,12 @@ export function SignIn() {
   };
 
   const providerClass =
-    'signin-provider flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-white text-[15px] font-semibold text-ink disabled:opacity-60';
+    'signin-provider flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-surface text-[15px] font-semibold text-ink disabled:opacity-60';
 
   return (
     <AuthShell
       below={
-        <button type="button" onClick={asGuest} className="signin-link mt-5 min-h-10 text-center text-sm font-semibold text-ink-2">
+        <button type="button" onClick={asGuest} className="signin-link min-h-11 text-center text-sm font-semibold text-ink-2">
           Look around without an account
         </button>
       }
@@ -140,14 +140,14 @@ export function SignIn() {
         />
 
         <div className="-mt-2 flex flex-wrap items-center justify-between gap-x-4">
-          <label htmlFor="signin-remember" className="flex min-h-10 items-center gap-2.5 text-sm text-ink-2">
+          <label htmlFor="signin-remember" className="flex min-h-11 items-center gap-2.5 text-sm text-ink-2 sm:min-h-7">
             <input
               id="signin-remember"
               name="remember"
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="signin-check size-4"
+              className="signin-check size-5 shrink-0"
             />
             Keep me signed in
           </label>

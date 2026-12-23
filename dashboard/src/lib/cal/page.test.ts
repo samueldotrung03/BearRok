@@ -74,7 +74,9 @@ describe('Calendar page layout', { timeout: 120_000 }, () => {
 describe('Calendar views', { timeout: 120_000 }, () => {
   it('offers Month, Week and Day, and the day view lists the day by the hour inside the fixed frame', async () => {
     const html = await render('day');
-    for (const label of ['Month', 'Week', 'Day', 'Agenda']) expect(html).toMatch(new RegExp(`role="tab"[^>]*>(<svg[\\s\\S]*?</svg>)?${label}</button>`));
+    expect(html).toContain('aria-label="Calendar view"');
+    expect(html).toContain('role="radio"');
+    for (const label of ['Month', 'Week', 'Day', 'Agenda']) expect(html).toContain(`>${label}<`);
     expect(html).toContain('cx-view-box');
     expect(html).toContain('All day');
     // Day and Week are time grids: an hour column with events at their times.

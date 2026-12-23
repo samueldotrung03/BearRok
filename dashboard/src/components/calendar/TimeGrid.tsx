@@ -3,8 +3,9 @@
 // last, and a line at the current time. It scrolls inside the calendar's fixed frame, opening on
 // the working day. Clicking an event opens its card; clicking a day's heading opens that day.
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { usePhoneWidth } from '../Dock.tsx';
 import { dayDate } from '../../lib/cal/days.ts';
-import type { CxItem } from '../../lib/cal/items.ts';
+import { cxKindLabel, type CxItem } from '../../lib/cal/items.ts';
 import type { PlanBlock } from '../../lib/cal/planner.ts';
 import { hoursLabel } from '../../lib/cal/days.ts';
 
@@ -19,14 +20,15 @@ const minutesOf = (iso: string) => {
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 /**
- * How a timed event of this height (in pixels) uses its room: as many 16px lines of title as fit,
- * and the time underneath only once the title still has two lines left beside it. A one-hour event
- * gives its name two lines; its time is already shown by where it sits on the grid.
+ * How a timed event of this height (in pixels) uses its room, in 16px lines. The title comes first;
+ * the kind, then the time, get a line only once the title still has two. A one-hour event gives its
+ * name two lines; its time is already shown by where it sits on the grid.
  */
-export function eventLines(height: number): { title: number; time: boolean } {
+export function eventLines(height: number): { kind: boolean; title: number; time: boolean } {
   const lines = Math.floor((height - 2 - 6) / 16);
-  if (lines >= 3) return { title: lines - 1, time: true };
-  return { title: Math.max(1, lines), time: false };
+  if (lines >= 4) return { kind: true, title: lines - 2, time: true };
+  if (lines === 3) return { kind: true, title: 2, time: false };
+  return { kind: false, title: Math.max(1, lines), time: false };
 }
 
 interface Placed {
@@ -104,6 +106,61 @@ export function TimeGrid({
   const tz = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? '';
   const nowTop = (minutesOf(new Date(now).toISOString()) / 60) * HOUR;
   const single = days.length === 1;
+  const phone = usePhoneWidth();
+  const kindOf = (item: CxItem) => `${cxKindLabel[item.kind]}${item.done ? ' · Done' : ''}`;
+
+  if (phone) {
+    return (
+      <div className="cx-tg cx-tg-stack" data-single={single}>
+        {days.map((d) => {
+          const date = dayDate(d);
+          const items = byDay.get(d) ?? [];
+          const blocks = blocksByDay.get(d) ?? [];
+          const timed = place(items);
+          return (
+            <section key={d} className="cx-tg-stack-day" data-today={d === today}>
+              <button type="button" className="cx-tg-dayhead" data-today={d === today} onClick={() => onOpenDay(d)} aria-label={`Open ${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`}>
+                <span className="cx-tg-wd">{date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                <span className="cx-tg-num">{date.getDate()}</span>
+                {d === today && <span className="cx-today-word">Today</span>}
+              </button>
+              <div className="cx-tg-allday-cell">
+                <p className="cx-tg-allday-label">All day</p>
+                {items.filter((item) => !item.timed).map((item) => (
+                  <button key={item.id} type="button" className="cx-tg-chip" data-priority={item.priority} data-kind={item.kind} data-done={item.done} onClick={() => onOpen(item)} title={item.title}>
+                    <span className="cx-kind">{kindOf(item)}</span>
+                    <span className="cx-name">{item.title}</span>
+                  </button>
+                ))}
+                {blocks.map((b) => (
+                  <span key={b.id} className="cx-tg-chip cx-tg-ghost" data-priority={b.priority} title={b.why}>
+                    <span className="cx-kind">Suggested</span>
+                    <span className="cx-name">{hoursLabel(b.hours)} · {b.title}</span>
+                  </span>
+                ))}
+              </div>
+              {timed.map(({ item }) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="cx-tg-event"
+                  data-priority={item.priority}
+                  data-kind={item.kind}
+                  data-done={item.done}
+                  onClick={() => onOpen(item)}
+                  title={`${item.title} · ${clock(item.date)}`}
+                >
+                  <span className="cx-kind">{kindOf(item)}</span>
+                  <span className="cx-tg-ev-title">{item.title}</span>
+                  <span className="cx-tg-ev-clock">{clock(item.date)}{item.end ? ` – ${clock(item.end)}` : ''}</span>
+                </button>
+              ))}
+            </section>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="cx-tg" data-single={single} style={{ ['--cx-tg-days' as string]: days.length }}>
@@ -115,6 +172,7 @@ export function TimeGrid({
             <button key={d} type="button" className="cx-tg-dayhead" data-today={d === today} onClick={() => onOpenDay(d)} aria-label={`Open ${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`}>
               <span className="cx-tg-wd">{date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
               <span className="cx-tg-num">{date.getDate()}</span>
+              {d === today && <span className="cx-today-word">Today</span>}
             </button>
           );
         })}
@@ -126,12 +184,14 @@ export function TimeGrid({
           <div key={day} className="cx-tg-allday-cell" data-today={day === today}>
             {items.slice(0, single ? 8 : 3).map((item) => (
               <button key={item.id} type="button" className="cx-tg-chip" data-priority={item.priority} data-kind={item.kind} data-done={item.done} onClick={() => onOpen(item)} title={item.title}>
-                {item.title}
+                <span className="cx-kind">{kindOf(item)}</span>
+                <span className="cx-name">{item.title}</span>
               </button>
             ))}
             {blocks.slice(0, single ? 3 : 1).map((b) => (
               <span key={b.id} className="cx-tg-chip cx-tg-ghost" data-priority={b.priority} title={b.why}>
-                {hoursLabel(b.hours)} · {b.title}
+                <span className="cx-kind">Suggested</span>
+                <span className="cx-name">{hoursLabel(b.hours)} · {b.title}</span>
               </span>
             ))}
             {items.length > (single ? 8 : 3) && (
@@ -162,17 +222,24 @@ export function TimeGrid({
                   data-priority={item.priority}
                   data-kind={item.kind}
                   data-done={item.done}
-                  style={{ top, height: height - 2, left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)` }}
+                  style={{ top, height: Math.max(28, height - 2), left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)` }}
                   onClick={() => onOpen(item)}
-                  title={`${item.title} · ${clock(item.date)}`}
+                  title={`${item.title} · ${clock(item.date)} · ${kindOf(item)}`}
                 >
+                  {/* A short event keeps its room for the name; the kind is still read out and in the tooltip. */}
+                  <span className={eventLines(height).kind ? 'cx-kind' : 'sr-only'}>{kindOf(item)}</span>
                   <span className="cx-tg-ev-title" style={{ '--cx-lines': eventLines(height).title } as CSSProperties}>
                     {item.title}
                   </span>
+                  <span className="cx-tg-ev-clock">{clock(item.date)}{item.end ? ` – ${clock(item.end)}` : ''}</span>
                   {eventLines(height).time && <span className="cx-tg-ev-time">{clock(item.date)}{item.end ? ` – ${clock(item.end)}` : ''}</span>}
                 </button>
               ))}
-              {d === today && <span className="cx-tg-now" style={{ top: nowTop }} aria-hidden="true" />}
+              {d === today && (
+                <span className="cx-tg-now" style={{ top: nowTop }}>
+                  <span className="sr-only">Now</span>
+                </span>
+              )}
             </div>
           ))}
         </div>

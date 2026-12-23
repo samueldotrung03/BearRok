@@ -120,14 +120,14 @@ export function Settings() {
                           placeholder="Or paste an xAI API key"
                           aria-label="xAI API key"
                           autoComplete="off"
-                          className="h-10 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-[15px] outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+                          className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-[15px] text-ink"
                         />
                         <ActionButton type="submit" disabled={grokBusy || grokKey.trim().length < 20}>
                           Save key
                         </ActionButton>
                       </form>
                     )}
-                    {ownGrok.error && <p className="text-sm text-amber-800">{ownGrok.error}</p>}
+                    {ownGrok.error && <p className="text-sm text-sepia">{ownGrok.error}</p>}
                   </div>
                 ) : null
               }

@@ -58,7 +58,7 @@ function EmptyPane({
   if (drafting)
     return (
       <div className="pt-empty" role="status">
-        <LoaderCircle className="size-6 animate-spin text-brand" aria-hidden="true" />
+        <LoaderCircle className="size-6 animate-spin text-brand motion-reduce:animate-none" aria-hidden="true" />
         <p className="pt-empty-title">{LOOKING}</p>
         <p className="pt-empty-text">They read the posting and the organizer's pages for every question and file it asks for. This can take a minute; you can add your own parts meanwhile.</p>
         <QuickAdd onAdd={onAdd} />
@@ -69,7 +69,7 @@ function EmptyPane({
       <div className="pt-empty">
         <p className="pt-empty-title">The agents could not look just now</p>
         <p className="pt-empty-text">{problem}</p>
-        <button type="button" className="btn-primary mt-4 flex items-center gap-2 px-4 py-2 text-sm text-white" onClick={onFind}>
+        <button type="button" className="pt-btn mt-4" onClick={onFind}>
           <Search className="size-4" aria-hidden="true" />
           Try again
         </button>
@@ -224,7 +224,10 @@ export function PortalWorkspace({ id, application, portal, restored = false }: {
   // When the left bar is stacked above the editor (narrow windows), picking a part scrolls to it.
   const selectTab = (tabId: string) => {
     setSelectedId(tabId);
-    if (window.matchMedia('(max-width: 899px)').matches) requestAnimationFrame(() => document.getElementById(`pt-main-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (window.matchMedia('(max-width: 899px)').matches) {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      requestAnimationFrame(() => document.getElementById(`pt-main-${id}`)?.scrollIntoView({ behavior, block: 'start' }));
+    }
   };
 
   const changeTab = (tabId: string, patch: TabPatch, immediate = false) => apply((list) => updateTab(list, tabId, patch), immediate);

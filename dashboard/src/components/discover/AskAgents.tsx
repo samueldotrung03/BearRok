@@ -1,8 +1,9 @@
 // The "Add more" window: the student tells the agents what they want more of on one part of a
 // guide. It offers requests the agents wrote for this student, shows what they asked here before
 // and what each found, and stays open while the agents work so the student can watch or ask again.
-import { Sparkles, X } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog';
 import { SECTION_TITLES, type Guide, type GuideAsk, type SectionId } from '../../lib/discover/guide.ts';
 
 const PLACEHOLDER: Record<SectionId, string> = {
@@ -35,6 +36,7 @@ export function AskAgents({
   onSend,
   onSuggest,
   onClose,
+  finalFocus,
 }: {
   guide: Guide;
   section: SectionId;
@@ -42,8 +44,9 @@ export function AskAgents({
   onSend: (prompt: string) => Promise<string | null>;
   onSuggest: () => Promise<string[]>;
   onClose: () => void;
+  /** Where focus returns when the window closes. The button that opened it. */
+  finalFocus?: () => HTMLElement | null;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -56,11 +59,6 @@ export function AskAgents({
   const current = [...asks].reverse().find((a) => a.status === 'working');
   const progress = current ? (guide.activity ?? []).filter((e) => e.ask === current.id) : [];
   const finished = asks.filter((a) => a.status !== 'working').length;
-
-  useEffect(() => {
-    ref.current?.showModal();
-    field.current?.focus();
-  }, []);
 
   // New suggestions when the window opens and after each ask finishes, since the part has changed.
   useEffect(() => {
@@ -89,123 +87,106 @@ export function AskAgents({
   };
 
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === ref.current) ref.current.close();
-      }}
-      aria-labelledby="dc-ask-title"
-      className="dc-ask"
-    >
-      <header className="dc-ask-head">
-        <div className="min-w-0">
-          <p className="dc-eyebrow">{guide.title}</p>
-          <h2 id="dc-ask-title" className="mt-0.5 text-lg font-semibold text-ink">
-            {`Add more to ${SECTION_TITLES[section].toLowerCase()}`}
-          </h2>
-        </div>
-        <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="dc-ask-close">
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      </header>
-
-      <div className="dc-ask-body">
-        {working && (
-          <section className="dc-ask-progress" aria-live="polite">
-            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <span className="live-dot size-2 rounded-full bg-[#34c759]" aria-hidden="true" />
-              Your agents are working on it
-            </p>
-            {current && <p className="mt-1 text-sm text-ink-2">{current.note ?? `"${current.prompt}"`}</p>}
-            {progress.length > 0 && (
-              <ol className="dc-ask-log">
-                {progress.slice(-5).map((e, i) => (
-                  <li key={`${e.at}-${i}`} className={e.tone === 'bad' ? 'is-bad' : e.tone === 'good' ? 'is-good' : ''}>
-                    <span className="font-medium text-ink">{e.agent}</span> {e.text}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        )}
-
-        <form onSubmit={send} className="grid gap-2">
-          <label htmlFor="dc-ask-prompt" className="text-sm font-medium text-ink">
-            What do you want to know more about?
-          </label>
-          <textarea
-            ref={field}
-            id="dc-ask-prompt"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={onKey}
-            placeholder={PLACEHOLDER[section]}
-            maxLength={300}
-            rows={3}
-            className="dc-ask-field"
-          />
-          {error && (
-            <p className="text-sm text-[var(--danger)]" role="alert">
-              {error}
-            </p>
+    <GlassDialog open onOpenChange={(next) => { if (!next) onClose(); }}>
+      <GlassDialogContent initialFocus="#dc-ask-prompt" finalFocus={finalFocus}>
+        <GlassDialogTitle>{`Add more to ${SECTION_TITLES[section].toLowerCase()}`}</GlassDialogTitle>
+        <p className="dc-eyebrow">{guide.title}</p>
+        <div className="dc-ask-scroll">
+          {working && (
+            <section className="dc-ask-progress" aria-live="polite">
+              <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <span className="dc-live" aria-hidden="true" />
+                Your agents are working on it
+              </p>
+              {current && <p className="mt-1 text-sm text-ink-2">{current.note ?? `"${current.prompt}"`}</p>}
+              {progress.length > 0 && (
+                <ol className="dc-ask-log">
+                  {progress.slice(-5).map((e, i) => (
+                    <li key={`${e.at}-${i}`} className={e.tone === 'bad' ? 'is-bad' : e.tone === 'good' ? 'is-good' : ''}>
+                      <span className="font-medium text-ink">{e.agent}</span> {e.text}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
           )}
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-ink-3">
+
+          <form id="dc-ask-form" onSubmit={send} className="grid gap-2">
+            <label htmlFor="dc-ask-prompt" className="text-sm font-medium text-ink">
+              What do you want to know more about?
+            </label>
+            <textarea
+              ref={field}
+              id="dc-ask-prompt"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={onKey}
+              placeholder={PLACEHOLDER[section]}
+              maxLength={300}
+              rows={3}
+              className="dc-ask-field"
+            />
+            {error && (
+              <p className="text-sm text-[var(--danger)]" role="alert">
+                {error}
+              </p>
+            )}
+            <span className="flex items-center gap-1 text-xs text-ink-3">
               <kbd className="dc-kbd">Ctrl</kbd> <kbd className="dc-kbd">Enter</kbd> to send
             </span>
-            <button type="submit" className="btn-primary h-9 px-4 text-sm text-white disabled:opacity-60" disabled={!prompt.trim() || sending || working}>
-              {working ? 'Agents working' : sending ? 'Sending' : 'Send to the agents'}
-            </button>
-          </div>
-        </form>
+          </form>
 
-        <section>
-          <h3 className="dc-eyebrow flex items-center gap-1.5">
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            Suggested for you
-          </h3>
-          {suggestions === null ? (
-            <p className="mt-2 text-sm text-ink-3">Your agents are writing suggestions</p>
-          ) : suggestions.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-3">No suggestions right now. Write your own above.</p>
-          ) : (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {suggestions.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className="dc-chip"
-                  onClick={() => {
-                    setPrompt(s);
-                    field.current?.focus();
-                  }}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
+          <section>
+            <h3 className="dc-eyebrow flex items-center gap-1.5">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              Suggested for you
+            </h3>
+            {suggestions === null ? (
+              <p className="mt-2 text-sm text-ink-3">Your agents are writing suggestions</p>
+            ) : suggestions.length === 0 ? (
+              <p className="mt-2 text-sm text-ink-3">No suggestions right now. Write your own above.</p>
+            ) : (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {suggestions.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className="dc-chip"
+                    onClick={() => {
+                      setPrompt(s);
+                      field.current?.focus();
+                    }}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
 
-        <section>
-          <h3 className="dc-eyebrow">Your asks on this part</h3>
-          {asks.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-3">Nothing asked here yet.</p>
-          ) : (
-            <ul className="dc-ask-history">
-              {[...asks].reverse().map((a) => (
-                <li key={a.id}>
-                  <p className="text-sm text-ink">{a.prompt}</p>
-                  <p className="text-xs text-ink-3">
-                    {`${askOutcome(a)} · ${ago(a.at)}`}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-    </dialog>
+          <section>
+            <h3 className="dc-eyebrow">Your asks on this part</h3>
+            {asks.length === 0 ? (
+              <p className="mt-2 text-sm text-ink-3">Nothing asked here yet.</p>
+            ) : (
+              <ul className="dc-ask-history">
+                {[...asks].reverse().map((a) => (
+                  <li key={a.id}>
+                    <p className="text-sm text-ink">{a.prompt}</p>
+                    <p className="text-xs text-ink-3">{`${askOutcome(a)} · ${ago(a.at)}`}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+        <GlassDialogFooter>
+          <GlassDialogClose>Cancel</GlassDialogClose>
+          <button type="submit" form="dc-ask-form" className="dc-solid dc-ask-send" disabled={!prompt.trim() || sending || working}>
+            {working ? 'Agents working' : sending ? 'Sending' : 'Send to the agents'}
+          </button>
+        </GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }

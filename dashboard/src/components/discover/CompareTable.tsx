@@ -25,29 +25,33 @@ interface CompareTableProps {
 /** Quick picks shown as chips; every other path is in the "Add a path" menu, by field. */
 const QUICK_PICKS = 5;
 
-function Meter({ value, of, hue }: { value: number; of: number; hue: string }) {
+function Meter({ value, of }: { value: number; of: number }) {
   return (
     <span className="dc-bar mt-1.5 max-w-40" aria-hidden="true">
-      <span style={{ width: `${of ? (value / of) * 100 : 0}%`, background: hue }} />
+      <span style={{ width: `${of ? (value / of) * 100 : 0}%` }} />
     </span>
   );
 }
 
 /** Two or three paths side by side, on the facts the page already worked out for each. */
 export function CompareTable(props: CompareTableProps) {
-  const { ids, allIds, groups, groupOrder, insights, matches, hues, goalId, year, onToggle, onAction } = props;
+  const { ids, allIds, groups, groupOrder, insights, matches, goalId, year, onToggle, onAction } = props;
   const quick = allIds.filter((id, index) => index < QUICK_PICKS || ids.includes(id));
   const rest = allIds.filter((id) => !quick.includes(id));
   const full = ids.length >= MAX_COMPARE;
   const shown = ids.filter((id) => insights[id] && matches[id]);
   const best = shown.length ? Math.max(...shown.map((id) => matches[id]!.percent)) : 0;
+  // One solid action: the current goal, or the strongest match when the goal is not in the table.
+  const primaryId = shown.includes(goalId)
+    ? goalId
+    : shown.reduce<string | undefined>((bestId, id) => (!bestId || matches[id]!.percent > matches[bestId]!.percent ? id : bestId), undefined);
 
   const rows: { label: string; cell: (id: string) => ReactNode }[] = [
     {
       label: 'Match for you',
       cell: (id) => (
         <>
-          <span className={`font-display text-[30px] leading-none ${matches[id]!.percent === best && shown.length > 1 ? 'text-brand' : 'text-ink'}`}>{matches[id]!.percent}%</span>
+          <span className={`text-2xl font-semibold leading-none tabular-nums ${matches[id]!.percent === best && shown.length > 1 ? 'dc-best' : 'text-ink'}`}>{matches[id]!.percent}%</span>
           <div className="mt-1.5">
             <LevelPill match={matches[id]!} />
           </div>
@@ -61,7 +65,7 @@ export function CompareTable(props: CompareTableProps) {
       cell: (id) => (
         <>
           {insights[id]!.skillsHave} of {insights[id]!.skills.length}
-          <Meter value={insights[id]!.skillsHave} of={insights[id]!.skills.length} hue={hues[id] ?? '#245bd8'} />
+          <Meter value={insights[id]!.skillsHave} of={insights[id]!.skills.length} />
         </>
       ),
     },
@@ -69,7 +73,7 @@ export function CompareTable(props: CompareTableProps) {
       label: 'Core skills to build',
       cell: (id) => {
         const missing = insights[id]!.skills.filter((s) => s.skill.importance === 'core' && s.state !== 'have');
-        return missing.length ? <span className="text-ink-2">{missing.map((s) => s.skill.label).join(', ')}</span> : <span className="text-emerald-700">None</span>;
+        return missing.length ? <span className="text-ink-2">{missing.map((s) => s.skill.label).join(', ')}</span> : <span className="dc-clear">None</span>;
       },
     },
     {
@@ -117,7 +121,7 @@ export function CompareTable(props: CompareTableProps) {
     <section className="dc-panel" aria-labelledby="dc-compare-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="dc-compare-title" className="font-display text-[30px] leading-tight text-ink">
+          <h2 id="dc-compare-title" className="text-2xl font-semibold leading-tight text-ink">
             Side by side
           </h2>
           <p className="text-sm text-ink-3">Pick up to {MAX_COMPARE} paths.</p>
@@ -173,7 +177,7 @@ export function CompareTable(props: CompareTableProps) {
                 {shown.map((id) => (
                   <th key={id} scope="col">
                     <span className="flex items-center gap-2.5">
-                      <PathMark pathId={id} hue={hues[id] ?? '#245bd8'} size="sm" />
+                      <PathMark pathId={id} size="sm" />
                       <span className="text-left font-semibold text-ink">{insights[id]!.path.title}</span>
                     </span>
                   </th>
@@ -194,11 +198,11 @@ export function CompareTable(props: CompareTableProps) {
                 {shown.map((id) => (
                   <td key={id}>
                     {goalId === id ? (
-                      <button type="button" onClick={() => onAction({ kind: 'openRoadmap', label: '' })} className="dc-action">
+                      <button type="button" onClick={() => onAction({ kind: 'openRoadmap', label: '' })} className={id === primaryId ? 'dc-solid' : 'dc-action'}>
                         <Check className="size-3.5" aria-hidden="true" /> Your goal · roadmap
                       </button>
                     ) : (
-                      <button type="button" onClick={() => onAction({ kind: 'setGoal', pathId: id, label: '' })} className="dc-action is-primary">
+                      <button type="button" onClick={() => onAction({ kind: 'setGoal', pathId: id, label: '' })} className={id === primaryId ? 'dc-solid' : 'dc-action'}>
                         <Target className="size-3.5" aria-hidden="true" /> Set as my goal
                       </button>
                     )}

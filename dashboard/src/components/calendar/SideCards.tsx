@@ -61,7 +61,7 @@ export function ScheduleCard({
       {clashes.length > 0 && (
         <div className="mt-3 grid gap-1">
           {clashes.slice(0, 3).map((c) => (
-            <button key={c.day} type="button" onClick={() => onJump(c.day)} className="flex items-center gap-1.5 text-left text-sm font-medium text-orange-700">
+            <button key={c.day} type="button" onClick={() => onJump(c.day)} className="cx-danger flex min-h-11 items-center gap-1.5 text-left text-sm font-medium">
               <TriangleExclamationPoint className="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">
                 {shortDay(c.day)}: {c.items.map((i) => i.title).join(' + ')}
@@ -70,7 +70,7 @@ export function ScheduleCard({
           ))}
         </div>
       )}
-      <button type="button" onClick={onTogglePlan} className="mt-4 inline-flex h-9 items-center rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink" aria-pressed={planOpen}>
+      <button type="button" onClick={onTogglePlan} className="cx-quiet mt-4 text-sm" aria-pressed={planOpen}>
         {planOpen ? 'Hide the week plan' : 'Plan my week'}
       </button>
       <p className="mt-3 text-xs text-ink-3">{source}</p>

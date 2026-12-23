@@ -116,7 +116,7 @@ export function DoToday({
 
         {status && (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-2" role="status">
-            <Check className="size-4 text-emerald-600" strokeWidth={2.5} aria-hidden="true" />
+            <Check className="size-4 text-ink" strokeWidth={2.5} aria-hidden="true" />
             {status.text}
             <button type="button" onClick={status.undo} className="font-semibold text-brand hover:underline">
               Undo

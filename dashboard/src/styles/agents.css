@@ -1,61 +1,45 @@
-/* Agents page. The hero follows the dark navy "Agents live" window (.usage-hero in index.css);
-   the cards below it use the same white glass as the rest of the dashboard. */
+/* Agents page. The run panel sits on atelier paper. One solid lapis button is the main action.
+   Status uses a word or a shape as well as a token colour. */
 
 .ag-hero {
   position: relative;
-  overflow: hidden;
   border-radius: 28px;
   padding: 22px 24px 24px;
-  color: white;
-  background:
-    radial-gradient(70% 60% at 100% 0%, rgb(86 150 255 / 0.42), transparent 62%),
-    radial-gradient(60% 50% at 0% 100%, rgb(36 91 216 / 0.35), transparent 60%),
-    linear-gradient(165deg, #1d3a5c 0%, #152b43 55%, #0f2236 100%);
-  box-shadow: var(--shadow-lift);
-}
-
-/* A faint dot grid, the "map paper" the hierarchy sits on. */
-.ag-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(180deg, transparent, black 30%, black 80%, transparent);
-}
-
-.ag-hero > * {
-  position: relative;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
 }
 
 .ag-honest {
-  color: rgb(255 255 255 / 0.62);
-  font-size: 12.5px;
+  color: var(--ink-2);
+  font-size: 13px;
 }
 
-/* Buttons on the dark hero. */
+/* Secondary controls are paper. The one data-primary button is solid lapis. */
 .ag-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 10px;
+  min-height: 36px;
+  height: auto;
+  padding: 0 14px;
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  color: white;
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.14);
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .ag-btn:hover {
-  background: rgb(255 255 255 / 0.18);
+  background: var(--surface-2);
 }
 
 .ag-btn:active {
-  transform: translateY(1px);
+  background: var(--surface-3);
 }
 
 .ag-btn:disabled {
@@ -64,74 +48,107 @@
 }
 
 .ag-btn[data-primary='true'] {
-  background: var(--color-brand);
-  border-color: rgb(120 170 255 / 0.6);
-  box-shadow: 0 6px 20px -8px rgb(36 91 216 / 0.9);
+  color: var(--on-brand);
+  background: var(--lapis);
+  border-color: var(--lapis);
+  box-shadow: var(--shadow-card);
 }
 
-.ag-btn[data-primary='true']:hover {
-  background: #2f69ea;
+.ag-btn[data-primary='true']:hover:not(:disabled) {
+  background: var(--lapis);
+  border-color: var(--lapis);
 }
 
 .ag-seg {
   display: inline-flex;
+  gap: 8px;
   padding: 3px;
-  border-radius: 11px;
-  background: rgb(255 255 255 / 0.08);
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
 
 .ag-seg button {
-  height: 26px;
+  min-height: 28px;
   min-width: 36px;
-  padding: 0 8px;
-  border-radius: 8px;
+  padding: 0 10px;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: rgb(255 255 255 / 0.7);
+  color: var(--ink-2);
 }
 
 .ag-seg button[aria-pressed='true'] {
-  color: var(--color-ink);
-  background: white;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .ag-chip-dark {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 28px;
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 12px;
-  color: rgb(255 255 255 / 0.8);
-  background: rgb(255 255 255 / 0.08);
-  border: 1px solid rgb(255 255 255 / 0.12);
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
 
 button.ag-chip-dark:hover {
-  color: white;
-  background: rgb(255 255 255 / 0.16);
+  color: var(--ink);
+  background: var(--surface-3);
 }
 
-/* "Tell your agents": the command bar at the top of the hero. */
+/* "Tell your agents": a paper field. Send is not the screen's lapis action. */
 .ag-command {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 6px 6px 6px 16px;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 0.96);
-  color: var(--color-ink);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.6),
-    0 10px 40px -12px rgb(86 150 255 / 0.75);
-  transition: box-shadow 0.2s ease;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .ag-command:focus-within {
-  box-shadow:
-    0 0 0 3px rgb(245 196 81 / 0.85),
-    0 10px 40px -10px rgb(245 196 81 / 0.55);
+  border-color: var(--lapis);
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+.ag-command input:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+.ag-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ag-send:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.ag-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .ag-command input {
@@ -159,43 +176,40 @@ button.ag-chip-dark:hover {
 }
 
 .ag-directive[data-kind='focus'] {
-  color: #0c5b2a;
-  background: #dcf7e6;
+  color: var(--ink);
+  background: var(--lapis-pale);
 }
 
 .ag-directive[data-kind='avoid'] {
-  color: #8a1c2f;
-  background: #ffe1e6;
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .ag-directive[data-kind='only'] {
-  color: #6b4a00;
-  background: #fff0c7;
+  color: var(--sepia);
+  background: var(--warn-soft);
 }
 
 .ag-directive[data-kind='unknown'] {
-  color: var(--color-ink-2);
-  background: var(--color-brand-soft);
+  color: var(--ink-2);
+  background: var(--surface-3);
   font-weight: 500;
-}
-
-.ag-hero .ag-directive[data-kind='unknown'] {
-  color: rgb(255 255 255 / 0.75);
-  background: rgb(255 255 255 / 0.1);
 }
 
 /* Counters. */
 .ag-stat-num {
-  font-family: var(--font-display);
-  font-size: 34px;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .ag-stat-label {
   margin-top: 4px;
   font-size: 12px;
-  color: rgb(255 255 255 / 0.58);
+  color: var(--ink-3);
 }
 
 /* The hierarchy map. */
@@ -203,8 +217,8 @@ button.ag-chip-dark:hover {
   overflow-x: auto;
   overflow-y: hidden;
   border-radius: 22px;
-  background: rgb(8 20 34 / 0.35);
-  border: 1px solid rgb(255 255 255 / 0.08);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
 
 .ag-graph {
@@ -219,32 +233,33 @@ button.ag-chip-dark:hover {
 
 .ag-edge {
   fill: none;
-  stroke: rgb(255 255 255 / 0.13);
+  stroke: var(--ink-3);
   stroke-width: 1.5;
   transition: stroke 0.3s ease, opacity 0.3s ease;
 }
 
+/* An active connector is dashed, so movement is not colour alone. */
 .ag-edge[data-active] {
   stroke-width: 2;
   stroke-dasharray: 5 7;
   animation: ag-dash 0.7s linear infinite;
 }
 
-.ag-edge[data-active='brief'] { stroke: #f5c451; }
-.ag-edge[data-active='job'] { stroke: #8ec5ff; }
-.ag-edge[data-active='result'] { stroke: #b6ecff; }
-.ag-edge[data-active='keep'] { stroke: #34c759; }
-.ag-edge[data-active='reject'] { stroke: #ff7a8f; }
-.ag-edge[data-active='feed'] { stroke: white; }
+.ag-edge[data-active='brief'] { stroke: var(--sepia); }
+.ag-edge[data-active='job'] { stroke: var(--lapis); }
+.ag-edge[data-active='result'] { stroke: var(--ink-2); }
+.ag-edge[data-active='keep'] { stroke: var(--ink); }
+.ag-edge[data-active='reject'] { stroke: var(--danger); }
+.ag-edge[data-active='feed'] { stroke: var(--lapis); }
 
 .ag-row-label {
   position: absolute;
   left: 14px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.38);
+  color: var(--ink-3);
   pointer-events: none;
 }
 
@@ -259,40 +274,39 @@ button.ag-chip-dark:hover {
   padding: 6px 10px;
   border-radius: 14px;
   text-align: left;
-  color: white;
-  background: rgb(255 255 255 / 0.06);
-  border: 1px solid rgb(255 255 255 / 0.14);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
   transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease;
 }
 
 .ag-node:hover {
-  background: rgb(255 255 255 / 0.11);
+  background: var(--surface-2);
 }
 
 .ag-node[aria-pressed='true'] {
-  outline: 2px solid white;
+  outline: 2px solid var(--lapis);
   outline-offset: 3px;
 }
 
+/* Working is a solid lapis edge, waiting a dashed sepia edge, done a double ink edge. */
 .ag-node[data-status='working'] {
-  background: rgb(86 150 255 / 0.18);
-  border-color: rgb(140 190 255 / 0.75);
-  box-shadow:
-    0 0 0 1px rgb(120 180 255 / 0.25),
-    0 0 26px -2px rgb(86 150 255 / 0.55);
+  background: var(--lapis-pale);
+  border-style: solid;
+  border-color: var(--lapis);
 }
 
 .ag-node[data-status='waiting'] {
-  border-color: rgb(245 196 81 / 0.55);
+  border-style: dashed;
+  border-color: var(--sepia);
 }
 
 .ag-node[data-status='done'] {
-  border-color: rgb(52 199 89 / 0.45);
+  border-style: double;
+  border-width: 3px;
+  border-color: var(--ink);
 }
 
-/* A shimmer along the bottom edge while an agent works. */
 .ag-node[data-status='working']::after {
   content: '';
   position: absolute;
@@ -300,17 +314,12 @@ button.ag-chip-dark:hover {
   right: 0;
   bottom: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, rgb(190 225 255 / 0.95), transparent);
-  background-size: 50% 100%;
-  background-repeat: no-repeat;
-  animation: ag-shimmer 1.2s ease-in-out infinite;
+  background: var(--lapis);
 }
 
 .ag-node[data-level='master'] {
   border-radius: 18px;
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgb(86 150 255 / 0.4), transparent 60%),
-    rgb(255 255 255 / 0.08);
+  background: var(--surface);
 }
 
 .ag-node[data-level='presenter'] {
@@ -337,7 +346,7 @@ button.ag-chip-dark:hover {
   line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: rgb(255 255 255 / 0.6);
+  color: var(--ink-2);
 }
 
 .ag-node-count {
@@ -345,30 +354,38 @@ button.ag-chip-dark:hover {
   padding-left: 6px;
   font-size: 11px;
   font-weight: 600;
-  color: rgb(255 255 255 / 0.75);
+  color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
 
+/* Idle is a hollow circle, working a square, waiting a diamond, done a filled circle. */
 .ag-dot {
   flex-shrink: 0;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
-  background: #6b7f96;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
 }
 
 .ag-dot[data-status='working'] {
-  background: #34c759;
-  box-shadow: 0 0 0 0 rgb(52 199 89 / 0.6);
+  border-radius: 2px;
+  background: var(--sepia);
+  color: var(--sepia);
+  box-shadow: none;
   animation: ag-ping 1.4s ease-out infinite;
 }
 
 .ag-dot[data-status='waiting'] {
-  background: #f5c451;
+  border-radius: 1px;
+  background: var(--sepia);
+  box-shadow: none;
+  transform: rotate(45deg);
 }
 
 .ag-dot[data-status='done'] {
-  background: #5aa0ff;
+  background: var(--ink);
+  box-shadow: none;
 }
 
 .ag-feed-node {
@@ -377,11 +394,12 @@ button.ag-chip-dark:hover {
   display: grid;
   place-items: center;
   border-radius: 14px;
-  color: var(--color-ink);
-  background: white;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
   font-size: 12px;
   font-weight: 600;
-  box-shadow: 0 8px 30px -10px rgb(255 255 255 / 0.6);
+  box-shadow: var(--shadow-card);
   transition: transform 0.2s ease;
 }
 
@@ -403,8 +421,9 @@ button.ag-chip-dark:hover {
   border-radius: 14px;
   font-size: 12px;
   line-height: 1.35;
-  background: rgb(255 255 255 / 0.05);
-  border: 1px solid rgb(255 255 255 / 0.1);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .ag-side-card[data-fresh='true'] {
@@ -412,11 +431,11 @@ button.ag-chip-dark:hover {
 }
 
 .ag-side-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.45);
+  color: var(--ink-3);
 }
 
 /* Pulses that travel along the connectors. The path comes from the inline offset-path. */
@@ -446,10 +465,10 @@ button.ag-chip-dark:hover {
   display: grid;
   place-items: center;
   border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(21 43 67 / 0.92);
-  color: rgb(255 255 255 / 0.7);
-  font-size: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -469,44 +488,46 @@ button.ag-chip-dark:hover {
   display: block;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10.5px;
+  border: 1px solid var(--line);
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
-  color: #152b43;
-  background: currentColor;
-  box-shadow: 0 0 16px 2px currentColor;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .ag-pulse-pill > span {
-  color: #152b43;
+  color: var(--ink);
 }
 
-.ag-pulse[data-kind='brief'] { color: #f5c451; }
-.ag-pulse[data-kind='job'] { color: #8ec5ff; }
-.ag-pulse[data-kind='result'] { color: #b6ecff; }
-.ag-pulse[data-kind='keep'] { color: #34c759; }
-.ag-pulse[data-kind='reject'] { color: #ff7a8f; }
-.ag-pulse[data-kind='feed'] { color: white; }
+.ag-pulse[data-kind='brief'] { color: var(--sepia); }
+.ag-pulse[data-kind='job'] { color: var(--lapis); }
+.ag-pulse[data-kind='result'] { color: var(--ink-2); }
+.ag-pulse[data-kind='keep'] { color: var(--ink); }
+.ag-pulse[data-kind='reject'] { color: var(--danger); }
+.ag-pulse[data-kind='feed'] { color: var(--lapis); }
 
 /* Detail panel and activity stream inside the hero. */
 .ag-panel {
   border-radius: 20px;
-  background: rgb(255 255 255 / 0.06);
-  border: 1px solid rgb(255 255 255 / 0.12);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 
 .ag-panel-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.45);
+  color: var(--ink-3);
 }
 
 .ag-log {
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 .ag-log li {
@@ -517,13 +538,13 @@ button.ag-chip-dark:hover {
   flex-shrink: 0;
   width: 3px;
   border-radius: 3px;
-  background: rgb(255 255 255 / 0.25);
+  background: var(--line-strong);
 }
 
-.ag-log-bar[data-tone='brief'] { background: #f5c451; }
-.ag-log-bar[data-tone='keep'] { background: #34c759; }
-.ag-log-bar[data-tone='reject'] { background: #ff7a8f; }
-.ag-log-bar[data-tone='done'] { background: #5aa0ff; }
+.ag-log-bar[data-tone='brief'] { background: var(--sepia); }
+.ag-log-bar[data-tone='keep'] { width: 6px; background: var(--ink); }
+.ag-log-bar[data-tone='reject'] { background: var(--danger); }
+.ag-log-bar[data-tone='done'] { background: var(--lapis); }
 
 /* The funnel. Bars are centered so the stack reads as a funnel. */
 .ag-funnel-bar {
@@ -534,17 +555,19 @@ button.ag-chip-dark:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-family: var(--font-display);
+  color: var(--on-brand);
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: 22px;
-  background: linear-gradient(90deg, var(--color-brand), #4f8bf0);
-  box-shadow: 0 8px 20px -12px rgb(36 91 216 / 0.8);
+  background: var(--lapis);
+  box-shadow: none;
   transition: width 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 .ag-funnel-row[data-stage='4'] .ag-funnel-bar {
-  background: linear-gradient(90deg, #1f9d55, #34c759);
-  box-shadow: 0 8px 20px -12px rgb(31 157 85 / 0.9);
+  color: var(--ink);
+  background: var(--sepia);
+  box-shadow: none;
 }
 
 .ag-funnel-track {
@@ -553,9 +576,9 @@ button.ag-chip-dark:hover {
 }
 
 .ag-reason {
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: white;
+  background: var(--surface);
 }
 
 .ag-reason summary {
@@ -575,24 +598,24 @@ button.ag-chip-dark:hover {
   transition: transform 0.2s ease;
 }
 
-/* Brief card on white. */
+/* Brief card on paper. */
 .ag-slot {
   border-radius: 14px;
-  border: 1px solid var(--color-line);
-  background: linear-gradient(180deg, white, var(--color-canvas));
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   animation: ag-pop 0.3s ease-out both;
 }
 
 .ag-from {
   border-radius: 999px;
   padding: 1px 7px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 
-.ag-from[data-from='you'] { color: #6b4a00; background: #fff0c7; }
-.ag-from[data-from='profile'] { color: var(--color-brand); background: var(--color-brand-soft); }
-.ag-from[data-from='memory'] { color: #5b3fb5; background: #efe9ff; }
+.ag-from[data-from='you'] { color: var(--sepia); background: var(--warn-soft); }
+.ag-from[data-from='profile'] { color: var(--brand-text); background: var(--lapis-pale); }
+.ag-from[data-from='memory'] { color: var(--ink); background: var(--surface-3); }
 
 /* Small bars for usage and the week chart. */
 .ag-meter {
@@ -622,16 +645,16 @@ button.ag-chip-dark:hover {
   flex-direction: column;
   overflow: hidden;
   border-radius: 7px 7px 3px 3px;
-  background: #c9daf6;
+  background: var(--lapis-pale);
   transition: height 0.5s ease;
 }
 
 .ag-week-bar[data-today='true'] {
-  background: var(--color-brand);
+  background: var(--lapis);
 }
 
 .ag-week-bar > span {
-  background: #f5c451;
+  background: var(--sepia);
   transition: height 0.5s ease;
 }
 
@@ -659,8 +682,8 @@ button.ag-chip-dark:hover {
 }
 
 @keyframes ag-ping {
-  0% { box-shadow: 0 0 0 0 rgb(52 199 89 / 0.6); }
-  100% { box-shadow: 0 0 0 7px rgb(52 199 89 / 0); }
+  0% { box-shadow: 0 0 0 0 currentColor; }
+  100% { box-shadow: 0 0 0 7px transparent; }
 }
 
 @keyframes ag-pop {
@@ -674,13 +697,13 @@ button.ag-chip-dark:hover {
 }
 
 @keyframes ag-glow {
-  0% { border-color: rgb(245 196 81 / 0.9); box-shadow: 0 0 0 3px rgb(245 196 81 / 0.25); }
-  100% { border-color: rgb(255 255 255 / 0.1); box-shadow: none; }
+  0% { border-color: var(--sepia); box-shadow: var(--shadow-card); }
+  100% { border-color: var(--line); box-shadow: none; }
 }
 
 @keyframes ag-flash {
-  0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.9); }
-  100% { box-shadow: 0 0 0 16px rgb(255 255 255 / 0); }
+  0% { box-shadow: var(--shadow-lift); }
+  100% { box-shadow: none; }
 }
 
 /* With reduced motion nothing travels or pulses; the states and counts still update. */
@@ -709,147 +732,13 @@ button.ag-chip-dark:hover {
   }
 }
 
-/* ---------- Dark theme ---------- */
+/* Light and dark both follow the theme tokens. There is no second palette. */
 
-/* The run panel becomes a quiet raised surface instead of navy; everything inside it already uses
-   white at low opacity, so it reads the same. */
-:root[data-theme='dark'] .ag-hero {
-  background:
-    radial-gradient(70% 60% at 100% 0%, rgb(110 155 255 / 0.13), transparent 62%),
-    radial-gradient(60% 50% at 0% 100%, rgb(132 96 255 / 0.08), transparent 60%),
-    var(--surface);
-  box-shadow:
-    inset 0 0 0 1px var(--color-line),
-    var(--shadow-card);
-}
-:root[data-theme='dark'] .ag-btn {
-  background: var(--surface-2);
-  border-color: var(--color-line);
-}
-:root[data-theme='dark'] .ag-btn:hover {
-  background: var(--surface-3);
-}
-:root[data-theme='dark'] .ag-btn[data-primary='true'] {
-  color: #0a0b0f;
-  background: #fff;
-  border-color: transparent;
-  box-shadow: none;
-}
-:root[data-theme='dark'] .ag-btn[data-primary='true']:hover {
-  background: #e6e9ef;
-}
-:root[data-theme='dark'] .ag-seg {
-  background: var(--surface-2);
-  border-color: var(--color-line);
-}
-:root[data-theme='dark'] .ag-seg button[aria-pressed='true'] {
-  color: #0a0b0f;
-  background: #fff;
-}
-:root[data-theme='dark'] .ag-chip-dark {
-  background: var(--surface-2);
-  border-color: var(--color-line);
-}
-:root[data-theme='dark'] button.ag-chip-dark:hover {
-  background: var(--surface-3);
-}
-:root[data-theme='dark'] .ag-command {
-  color: var(--color-ink);
-  background: var(--surface-2);
-  box-shadow: 0 0 0 1px var(--line-strong);
-}
-:root[data-theme='dark'] .ag-command:focus-within {
-  box-shadow:
-    0 0 0 1px var(--color-brand),
-    0 0 0 4px rgb(110 155 255 / 0.22);
-}
-:root[data-theme='dark'] .ag-directive[data-kind='focus'] {
-  color: var(--ok);
-  background: var(--ok-soft);
-}
-:root[data-theme='dark'] .ag-directive[data-kind='avoid'] {
-  color: var(--danger);
-  background: var(--danger-soft);
-}
-:root[data-theme='dark'] .ag-directive[data-kind='only'] {
-  color: var(--warn);
-  background: var(--warn-soft);
-}
-:root[data-theme='dark'] .ag-graph-scroll {
-  background: rgb(0 0 0 / 0.28);
-  border-color: var(--color-line);
-}
-:root[data-theme='dark'] .ag-node[data-level='master'] {
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgb(110 155 255 / 0.26), transparent 60%),
-    rgb(255 255 255 / 0.06);
-}
-:root[data-theme='dark'] .ag-dot {
-  background: #5d6577;
-}
-:root[data-theme='dark'] .ag-feed-node {
-  color: #0a0b0f;
-  background: #fff;
-  box-shadow: 0 8px 30px -12px rgb(255 255 255 / 0.35);
-}
-:root[data-theme='dark'] .ag-hub {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
-}
-:root[data-theme='dark'] :is(.ag-pulse-pill, .ag-pulse-pill > span) {
-  color: #0a0b0f;
-}
-:root[data-theme='dark'] .ag-panel {
-  background: rgb(255 255 255 / 0.03);
-  border-color: var(--color-line);
-}
-:root[data-theme='dark'] .ag-side-card {
-  background: rgb(255 255 255 / 0.03);
-  border-color: var(--color-line);
-}
-:root[data-theme='dark'] .ag-funnel-bar {
-  background: linear-gradient(90deg, var(--color-brand), #6e9bff);
-  box-shadow: none;
-}
-:root[data-theme='dark'] .ag-funnel-row[data-stage='4'] .ag-funnel-bar {
-  background: linear-gradient(90deg, #059669, #34d399);
-  box-shadow: none;
-}
-:root[data-theme='dark'] :is(.ag-funnel-track, .ag-meter) {
-  background: var(--surface-3);
-}
-:root[data-theme='dark'] .ag-reason {
-  background: var(--surface-2);
-}
-:root[data-theme='dark'] .ag-slot {
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
-}
-:root[data-theme='dark'] .ag-from[data-from='you'] {
-  color: var(--warn);
-  background: var(--warn-soft);
-}
-:root[data-theme='dark'] .ag-from[data-from='profile'] {
-  color: var(--brand-text);
-}
-:root[data-theme='dark'] .ag-from[data-from='memory'] {
-  color: #c4b5fd;
-  background: rgb(167 139 250 / 0.14);
-}
-:root[data-theme='dark'] .ag-week-bar {
-  background: rgb(110 155 255 / 0.22);
-}
-:root[data-theme='dark'] .ag-week-bar[data-today='true'] {
-  background: var(--color-brand);
-}
-
-/* ---------- xAI type and buttons ----------
-   The page keeps its layout and colours; only type and buttons follow xAI's style: a neutral
-   grotesk (Geist), monospace uppercase labels and numbers (Geist Mono), and pill buttons, white
-   on the dark run panel and black on the white cards. */
+/* ---------- Type ----------
+   Inter for the page. Numbers stay tabular. Instrument Serif and Geist do not lead the UI. */
 
 .ag-xai {
-  --font-sans: 'Geist Variable', 'DM Sans Variable', Arial, sans-serif;
-  --ag-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --ag-mono: var(--font-sans);
   font-family: var(--font-sans);
   letter-spacing: -0.005em;
 }
@@ -883,103 +772,23 @@ button.ag-chip-dark:hover {
   letter-spacing: 0.1em;
 }
 
-/* Buttons on the dark run panel: a white pill for the main action, outlined pills for the rest. */
-:root .ag-xai .ag-btn {
-  height: 36px;
+/* The page's one solid lapis control is .ag-btn[data-primary]. Other buttons stay paper. */
+.ag-xai .ag-btn {
+  min-height: 36px;
   padding: 0 16px;
   border-radius: 999px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: white;
-  background: transparent;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  box-shadow: none;
+  font-weight: 600;
 }
 
-:root .ag-xai .ag-btn[aria-label] {
-  width: 36px;
-  padding: 0;
+.ag-xai .ag-btn[aria-label] {
+  min-width: 36px;
+  padding: 0 12px;
   justify-content: center;
 }
 
-:root .ag-xai .ag-btn:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.1);
-  border-color: rgb(255 255 255 / 0.4);
-}
-
-:root .ag-xai .ag-btn[data-primary='true'] {
-  color: #000;
-  background: #fff;
-  border-color: #fff;
-  box-shadow: none;
-}
-
-:root .ag-xai .ag-btn[data-primary='true']:hover {
-  background: #e6e6e6;
-  border-color: #e6e6e6;
-}
-
-:root .ag-xai .ag-seg {
-  padding: 3px;
-  border-radius: 999px;
-  background: transparent;
-  border-color: rgb(255 255 255 / 0.22);
-}
-
-:root .ag-xai .ag-seg button {
-  height: 28px;
-  border-radius: 999px;
-  font-family: var(--ag-mono);
-  font-weight: 500;
-}
-
-:root .ag-xai .ag-seg button[aria-pressed='true'] {
-  color: #000;
-  background: #fff;
-}
-
-:root .ag-xai .ag-chip-dark {
-  font-weight: 500;
-  background: transparent;
-  border-color: rgb(255 255 255 / 0.2);
-}
-
-:root .ag-xai button.ag-chip-dark:hover {
-  background: rgb(255 255 255 / 0.1);
-  border-color: rgb(255 255 255 / 0.4);
-}
-
-/* The command bar keeps its white field; it and its send button become pills. */
-:root .ag-xai .ag-command {
+.ag-xai .ag-command {
   border-radius: 999px;
   padding-left: 20px;
-}
-
-:root .ag-xai .ag-command .btn-primary {
-  border-radius: 999px;
-  color: white;
-  background: #000;
-  font-weight: 500;
-  box-shadow: none;
-}
-
-:root .ag-xai .ag-command .btn-primary:hover:not(:disabled) {
-  background: #262626;
-  transform: none;
-}
-
-/* Buttons on the white cards: black pills. */
-:root .ag-xai .btn-primary {
-  border-radius: 999px;
-  color: white;
-  background: #000;
-  font-weight: 500;
-  box-shadow: none;
-}
-
-:root .ag-xai .btn-primary:hover {
-  background: #262626;
-  transform: none;
 }
 
 /* ---------- The map: each agent is a Grok bot with its name under it ---------- */
@@ -1011,7 +820,8 @@ button.ag-chip-dark:hover {
 }
 
 :root .ag-xai .ag-node[aria-pressed='true'] {
-  outline: none;
+  outline: 2px solid var(--lapis);
+  outline-offset: 3px;
 }
 
 :root .ag-xai .ag-node-title {
@@ -1044,14 +854,8 @@ button.ag-chip-dark:hover {
 
 .ag-node[aria-pressed='true'] .ag-bot {
   box-shadow:
-    0 0 0 3px #152b43,
-    0 0 0 5px white;
-}
-
-:root[data-theme='dark'] .ag-node[aria-pressed='true'] .ag-bot {
-  box-shadow:
     0 0 0 3px var(--surface),
-    0 0 0 5px white;
+    0 0 0 5px var(--lapis);
 }
 
 /* ---------- Grok bots (src/components/agents/GrokBot.tsx) ---------- */
@@ -1062,9 +866,15 @@ button.ag-chip-dark:hover {
   transition: opacity 0.3s ease, filter 0.3s ease;
 }
 
+.gk-bot[data-level='master'] { color: var(--sepia); }
+.gk-bot[data-level='manager'] { color: var(--lapis); }
+.gk-bot[data-level='worker'] { color: var(--ink-2); }
+.gk-bot[data-level='validator'] { color: var(--ink); }
+.gk-bot[data-level='presenter'] { color: var(--sepia); }
+
 .gk-bot .gk-eye {
   fill: none;
-  stroke: white;
+  stroke: var(--canvas);
   stroke-width: 2.6;
   stroke-linecap: round;
 }
@@ -1147,10 +957,10 @@ button.ag-chip-dark:hover {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 24px;
-  background: white;
-  color: var(--color-ink);
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: var(--shadow-lift);
 }
 
@@ -1159,9 +969,7 @@ button.ag-chip-dark:hover {
 }
 
 .ags-dialog::backdrop {
-  background: rgb(21 43 67 / 0.5);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: var(--scrim);
 }
 
 .ags-head,
@@ -1222,18 +1030,19 @@ button.ag-chip-dark:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   border-radius: 12px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+  background: var(--surface);
 }
 
 .ags-check:has(input:checked) {
-  border-color: var(--color-brand);
-  background: rgb(36 91 216 / 0.05);
+  border-color: var(--lapis);
+  background: var(--lapis-pale);
 }
 
 .ags-check-all {
@@ -1241,15 +1050,15 @@ button.ag-chip-dark:hover {
 }
 
 .ags-check input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--color-brand);
+  width: 28px;
+  height: 28px;
+  accent-color: var(--lapis);
 }
 
 .ags-min-total {
   min-height: 52px;
-  border-color: var(--color-brand);
-  background: rgb(36 91 216 / 0.04);
+  border-color: var(--lapis);
+  background: var(--lapis-pale);
 }
 
 .ags-min-total > span {
@@ -1264,10 +1073,13 @@ button.ag-chip-dark:hover {
 
 .ags-min input {
   width: 56px;
-  height: 30px;
+  min-height: 36px;
+  height: 36px;
   padding: 0 8px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
   font-weight: 600;
   text-align: center;
 }
@@ -1282,11 +1094,12 @@ button.ag-chip-dark:hover {
 }
 
 .ags-model select {
-  height: 38px;
+  height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: white;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 14px;
 }
 
@@ -1294,36 +1107,65 @@ button.ag-chip-dark:hover {
 .ags-secondary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 40px;
+  min-height: 40px;
   padding: 0 16px;
   border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
 }
 
-.ags-primary {
-  color: white;
-  background: var(--color-brand);
+/* The footer Save is the dialog's one solid action. Run actions in the body stay outlined. */
+.ags-foot .ags-primary {
+  color: var(--on-brand);
+  background: var(--lapis);
+  border: 1px solid var(--lapis);
+}
+
+.ags-body .ags-primary,
+.ags-secondary {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.ags-body .ags-primary:hover:not(:disabled),
+.ags-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
 }
 
 .ags-primary:disabled {
   opacity: 0.6;
 }
 
-.ags-secondary {
-  border: 1px solid var(--color-line);
-  background: white;
-  color: var(--color-ink);
+.ags-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--ink-2);
+}
+
+.ags-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.ags-error {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--danger);
 }
 
 .ags-switch {
   position: relative;
-  width: 44px;
-  height: 26px;
+  width: 48px;
+  height: 28px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--color-line);
+  background: var(--line-strong);
   transition: background 0.15s;
 }
 
@@ -1331,20 +1173,20 @@ button.ag-chip-dark:hover {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 999px;
-  background: white;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   transition: transform 0.15s;
 }
 
 .ags-switch[aria-checked='true'] {
-  background: var(--color-brand);
+  background: var(--lapis);
 }
 
 .ags-switch[aria-checked='true'] > span {
-  transform: translateX(18px);
+  transform: translateX(20px);
 }
 
 .ags-min input.ags-time {
@@ -1367,10 +1209,9 @@ button.ag-chip-dark:hover {
   min-height: 420px;
   padding: 22px 16px 20px;
   border-radius: 20px;
-  background:
-    radial-gradient(circle at 50% 30%, rgb(63 123 245 / 0.16), transparent 60%),
-    rgb(255 255 255 / 0.04);
-  border: 1px solid rgb(255 255 255 / 0.1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 
 @media (min-width: 1280px) {
@@ -1389,33 +1230,32 @@ button.ag-chip-dark:hover {
   max-width: 520px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(255 255 255 / 0.08);
-  font-size: 13.5px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 14px;
   font-weight: 600;
-  color: white;
+  color: var(--ink);
   text-align: center;
 }
 
 .ag-team-goal > span {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f5c451;
+  color: var(--sepia);
 }
 
 .ag-team-line {
   display: block;
   width: 2px;
   height: 26px;
-  background: rgb(255 255 255 / 0.18);
+  background: var(--line-strong);
 }
 
 .ag-team-line[data-active='true'] {
-  background: linear-gradient(to bottom, #5aa0ff, #34c759, #5aa0ff);
-  background-size: 100% 200%;
-  animation: ag-team-flow 1.2s linear infinite;
+  width: 3px;
+  background: var(--lapis);
 }
 
 @keyframes ag-team-flow {
@@ -1430,7 +1270,7 @@ button.ag-chip-dark:hover {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.45);
+  color: var(--ink-3);
 }
 
 /* The chain: scout -> readers -> validator and presenter -> feed, under a bracket from the manager. */
@@ -1442,7 +1282,7 @@ button.ag-chip-dark:hover {
   gap: 4px;
   width: 100%;
   padding: 16px 10px 12px;
-  border-top: 2px solid rgb(255 255 255 / 0.18);
+  border-top: 2px solid var(--line);
   border-radius: 18px 18px 0 0;
   list-style: none;
 }
@@ -1457,7 +1297,7 @@ button.ag-chip-dark:hover {
 .ag-chain-pair {
   padding: 4px;
   border-radius: 18px;
-  border: 1px dashed rgb(255 255 255 / 0.16);
+  border: 1px dashed var(--line-strong);
 }
 
 .ag-chain-link {
@@ -1471,8 +1311,8 @@ button.ag-chip-dark:hover {
   align-items: center;
   justify-content: flex-end;
   height: 2px;
-  background: rgb(255 255 255 / 0.22);
-  color: rgb(255 255 255 / 0.5);
+  background: var(--line-strong);
+  color: var(--ink-3);
 }
 
 .ag-team-arrow > svg {
@@ -1481,10 +1321,9 @@ button.ag-chip-dark:hover {
 }
 
 .ag-team-arrow[data-active='true'] {
-  background: linear-gradient(to right, #5aa0ff, #34c759, #5aa0ff);
-  background-size: 200% 100%;
-  color: #34c759;
-  animation: ag-team-flow-x 1.2s linear infinite;
+  height: 3px;
+  background: var(--lapis);
+  color: var(--lapis);
 }
 
 @keyframes ag-team-flow-x {
@@ -1501,18 +1340,18 @@ button.ag-chip-dark:hover {
   padding: 10px 8px;
   border-radius: 16px;
   border: 1px solid transparent;
-  color: white;
+  color: var(--ink);
   text-align: center;
   transition: background 0.15s, border-color 0.15s;
 }
 
 .ag-team-bot:hover {
-  background: rgb(255 255 255 / 0.06);
+  background: var(--surface-2);
 }
 
 .ag-team-bot[aria-pressed='true'] {
-  border-color: rgb(255 255 255 / 0.28);
-  background: rgb(255 255 255 / 0.08);
+  border-color: var(--lapis);
+  background: var(--lapis-pale);
 }
 
 .ag-team-name {
@@ -1533,16 +1372,21 @@ button.ag-chip-dark:hover {
 
 .ag-team-role {
   font-size: 11.5px;
-  color: rgb(255 255 255 / 0.55);
+  color: var(--ink-2);
 }
 
 .ag-team-feed {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 8px 18px;
   border-radius: 14px;
-  background: white;
-  color: var(--color-ink);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 700;
+  box-shadow: var(--shadow-card);
 }
 
 .ag-team-card {
@@ -1550,14 +1394,15 @@ button.ag-chip-dark:hover {
   width: 100%;
   padding: 10px 12px;
   border-radius: 14px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  background: rgb(255 255 255 / 0.03);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
   text-align: left;
 }
 
 .ag-team-card[aria-pressed='true'] {
-  border-color: rgb(255 255 255 / 0.3);
-  background: rgb(255 255 255 / 0.09);
+  border-color: var(--lapis);
+  background: var(--lapis-pale);
 }
 
 @media (max-width: 640px) {
@@ -1582,17 +1427,17 @@ button.ag-chip-dark:hover {
    Status colours on the dark run panel are named once here; dots, words and flows use them. */
 
 .ag-live {
-  --ag-raised: rgb(255 255 255 / 0.06);
-  --ag-edge: rgb(255 255 255 / 0.12);
-  --ag-text-2: rgb(255 255 255 / 0.62);
-  --ag-text-3: rgb(255 255 255 / 0.45);
-  --ag-st-queued: #6b7f96;
-  --ag-st-running: #34c759;
-  --ag-st-done: #5aa0ff;
-  --ag-st-failed: #fca5a5;
-  --ag-st-timed-out: #fcd34d;
-  --ag-flow-task: #93b6ff;
-  --ag-flow-result: #6ee7b7;
+  --ag-raised: var(--surface-2);
+  --ag-edge: var(--line);
+  --ag-text-2: var(--ink-2);
+  --ag-text-3: var(--ink-3);
+  --ag-st-queued: var(--ink-3);
+  --ag-st-running: var(--sepia);
+  --ag-st-done: var(--ink);
+  --ag-st-failed: var(--danger);
+  --ag-st-timed-out: var(--sepia);
+  --ag-flow-task: var(--lapis);
+  --ag-flow-result: var(--sepia);
   --ag-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1633,12 +1478,18 @@ button.ag-chip-dark:hover {
   box-shadow: inset 0 0 0 1.5px var(--ag-st-queued);
 }
 .ag-live-dot[data-status='running'] {
+  border-radius: 2px;
   background: var(--ag-st-running);
+  color: var(--ag-st-running);
   animation: ag-ping 1.4s ease-out infinite;
 }
 .ag-live-dot[data-status='done'] { background: var(--ag-st-done); }
-.ag-live-dot[data-status='failed'] { background: var(--ag-st-failed); }
-.ag-live-dot[data-status='timed_out'] { background: var(--ag-st-timed-out); }
+.ag-live-dot[data-status='failed'] { border-radius: 0; background: var(--ag-st-failed); }
+.ag-live-dot[data-status='timed_out'] {
+  border-radius: 1px;
+  background: var(--ag-st-timed-out);
+  transform: rotate(45deg);
+}
 .ag-live-chip { display: inline-flex; align-items: center; gap: 6px; }
 
 /* Banners: the raised panel surface with a status edge, never a loud fill. */
@@ -1650,14 +1501,14 @@ button.ag-chip-dark:hover {
   padding: 8px 12px;
   border-radius: 12px;
   font-size: 13px;
-  color: white;
+  color: var(--ink);
   background: var(--ag-raised);
   border: 1px solid var(--ag-edge);
   border-left: 3px solid var(--ag-st-queued);
   animation: ag-slide 250ms var(--ag-ease) both;
 }
-.ag-live-banner[data-tone='warn'] { border-color: rgb(252 211 77 / 0.45); border-left-color: var(--ag-st-timed-out); }
-.ag-live-banner[data-tone='danger'] { border-color: rgb(252 165 165 / 0.45); border-left-color: var(--ag-st-failed); }
+.ag-live-banner[data-tone='warn'] { border-color: var(--line); border-left-color: var(--sepia); }
+.ag-live-banner[data-tone='danger'] { border-color: var(--line); border-left-color: var(--danger); }
 .ag-live-banner-icon { display: inline-flex; color: var(--ag-text-2); }
 .ag-live-banner[data-tone='warn'] .ag-live-banner-icon { color: var(--ag-st-timed-out); }
 .ag-live-banner[data-tone='danger'] .ag-live-banner-icon { color: var(--ag-st-failed); }
@@ -1674,7 +1525,7 @@ button.ag-chip-dark:hover {
 
 .ag-live-col { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
 .ag-live-col-head { display: flex; align-items: flex-end; gap: 8px; min-height: 40px; padding-bottom: 4px; }
-.ag-live-col-title { color: white; }
+.ag-live-col-title { color: var(--ink); }
 .ag-live-col-counts {
   display: block;
   overflow: hidden;
@@ -1700,7 +1551,7 @@ button.ag-chip-dark:hover {
 }
 .ag-flow[data-kind='result'] { --flow: var(--ag-flow-result); }
 .ag-flow-count { color: var(--ag-text-3); white-space: nowrap; transition: color 150ms ease; }
-.ag-flow[data-active='true'] .ag-flow-count { color: white; }
+.ag-flow[data-active='true'] .ag-flow-count { color: var(--ink); }
 .ag-flow-track {
   position: relative;
   width: 100%;
@@ -1740,7 +1591,7 @@ button.ag-chip-dark:hover {
   border-radius: 12px;
 }
 .ag-live-list[data-more='true'] {
-  mask-image: linear-gradient(to bottom, black calc(100% - 48px), rgb(0 0 0 / 0));
+  mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 48px), transparent);
 }
 
 .ag-live-rows { display: grid; gap: 8px; }
@@ -1759,7 +1610,10 @@ button.ag-chip-dark:hover {
   animation: ag-rise 250ms var(--ag-ease) both;
   transition: border-color 150ms ease, opacity 150ms ease;
 }
-.ag-live-row[data-status='running'] { border-color: rgb(52 199 89 / 0.55); }
+.ag-live-row[data-status='running'] { border-style: solid; border-color: var(--sepia); }
+.ag-live-row[data-status='done'] { border-style: double; border-color: var(--ink); }
+.ag-live-row[data-status='failed'] { border-color: var(--danger); }
+.ag-live-row[data-status='timed_out'] { border-style: dotted; border-color: var(--sepia); }
 .ag-live-row[data-status='skipped'] { opacity: 0.55; }
 .ag-live-row:focus-visible { outline: 2px solid var(--ag-flow-task); outline-offset: 2px; }
 .ag-live-row-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1769,7 +1623,7 @@ button.ag-chip-dark:hover {
   overflow: hidden;
   font-size: 14px;
   font-weight: 500;
-  color: white;
+  color: var(--ink);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1796,7 +1650,7 @@ button.ag-chip-dark:hover {
 
 /* Tell your agents, in the live view: whether the note was saved, in place of the demo's preview. */
 .ag-live .ag-tell { margin-top: 14px; }
-.ag-tell-status { color: var(--ag-text-2, rgb(255 255 255 / 0.7)); }
+.ag-tell-status { color: var(--ag-text-2, var(--ink-2)); }
 .ag-tell-status[data-tone='warn'] { color: var(--ag-st-timed-out, var(--warn)); }
 
 /* ---------- History ----------
@@ -1981,21 +1835,21 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   margin: 0 auto 16px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(255 255 255 / 0.08);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   font-size: 14px;
   font-weight: 600;
-  color: white;
+  color: var(--ink);
   text-align: center;
 }
 
 .ag-map-goal > span {
-  font-family: var(--ag-mono, ui-monospace, monospace);
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #f5c451;
+  color: var(--sepia);
 }
 
 .ag-map-band { min-width: 0; margin-top: 8px; }
@@ -2014,12 +1868,12 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: white;
+  color: var(--ink);
 }
 
 .ag-map-band-head p {
   font-size: 12px;
-  color: rgb(255 255 255 / 0.55);
+  color: var(--ink-2);
 }
 
 .ag-map-centre {
@@ -2043,7 +1897,8 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   min-width: 0;
   padding: 8px;
   border-radius: 16px;
-  border: 1px dashed rgb(255 255 255 / 0.28);
+  border: 1px dashed var(--line-strong);
+  background: var(--canvas);
 }
 
 .ag-map-box-title {
@@ -2053,7 +1908,7 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.55);
+  color: var(--ink-3);
   overflow-wrap: anywhere;
 }
 
@@ -2065,7 +1920,7 @@ button.ag-hist-head:hover { background: var(--surface-3); }
 }
 
 .ag-map-box-scroll[data-more='true'] {
-  mask-image: linear-gradient(to bottom, black calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 28px), transparent);
 }
 
 .ag-map-empty {
@@ -2073,7 +1928,7 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   padding: 8px;
   font-size: 13px;
   line-height: 1.4;
-  color: rgb(255 255 255 / 0.5);
+  color: var(--ink-3);
   text-align: center;
 }
 
@@ -2090,14 +1945,14 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   border: 0;
   border-radius: 16px;
   background: transparent;
-  color: white;
+  color: var(--ink);
   text-align: center;
   cursor: pointer;
 }
 
 .ag-map-node:hover,
 .ag-map-node:focus-visible {
-  background: rgb(255 255 255 / 0.06);
+  background: var(--surface-2);
 }
 
 .ag-map-node:focus-visible {
@@ -2105,32 +1960,67 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   outline-offset: 2px;
 }
 
+/* Queued is dashed, running solid, done a double ring, failed solid with a mark, timed out dotted. */
 .ag-map-icon {
+  position: relative;
   display: grid;
   place-items: center;
   width: 52px;
   height: 52px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 2px var(--ag-st-queued);
+  border: 2px dashed var(--ag-st-queued);
 }
 
-.ag-map-node[data-status='running'] .ag-map-icon { box-shadow: inset 0 0 0 2px var(--ag-st-running); }
-.ag-map-node[data-status='done'] .ag-map-icon { box-shadow: inset 0 0 0 2px var(--ag-st-done); }
-.ag-map-node[data-status='failed'] .ag-map-icon { box-shadow: inset 0 0 0 2px var(--ag-st-failed); }
-.ag-map-node[data-status='timed_out'] .ag-map-icon { box-shadow: inset 0 0 0 2px var(--ag-st-timed-out); }
-.ag-map-node[data-status='skipped'] .ag-map-icon { box-shadow: inset 0 0 0 2px var(--ag-st-queued); }
+.ag-map-node[data-status='running'] .ag-map-icon {
+  border-style: solid;
+  border-color: var(--ag-st-running);
+}
+.ag-map-node[data-status='done'] .ag-map-icon {
+  border-style: double;
+  border-width: 4px;
+  border-color: var(--ag-st-done);
+}
+.ag-map-node[data-status='failed'] .ag-map-icon {
+  border-style: solid;
+  border-color: var(--ag-st-failed);
+}
+.ag-map-node[data-status='failed'] .ag-map-icon::after {
+  content: '!';
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--canvas);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.ag-map-node[data-status='timed_out'] .ag-map-icon {
+  border-style: dotted;
+  border-width: 3px;
+  border-color: var(--ag-st-timed-out);
+}
+.ag-map-node[data-status='skipped'] .ag-map-icon,
+.ag-map-node[data-status='queued'] .ag-map-icon {
+  border-style: dashed;
+  border-color: var(--ag-st-queued);
+}
 
 .ag-map-badge {
   max-width: 100%;
   padding: 1px 8px;
   border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(15 34 54 / 0.72);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: white;
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2151,7 +2041,7 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   overflow: hidden;
   font-size: 12px;
   line-height: 1.3;
-  color: rgb(255 255 255 / 0.72);
+  color: var(--ink-2);
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
@@ -2159,7 +2049,7 @@ button.ag-hist-head:hover { background: var(--surface-3); }
 .ag-map-time {
   font-family: var(--ag-mono, ui-monospace, monospace);
   font-size: 12px;
-  color: rgb(255 255 255 / 0.5);
+  color: var(--ink-3);
 }
 
 .ag-map-gap {
@@ -2193,20 +2083,21 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.45);
+  color: var(--ink-3);
   text-align: center;
   overflow-wrap: anywhere;
 }
 
-.ag-map-arrow[data-active='true'] .ag-map-arrow-label { color: white; }
+.ag-map-arrow[data-active='true'] .ag-map-arrow-label { color: var(--ink); font-weight: 700; }
 
 .ag-map-arrow[data-kind='task'] { --flow: var(--ag-flow-task); }
 .ag-map-arrow[data-kind='result'] { --flow: var(--ag-flow-result); }
+.ag-map-arrow[data-kind='result'] .ag-map-arrow-shaft { stroke-dasharray: 2 3; }
 
 .ag-map-arrow-shaft,
 .ag-map-arrow-head {
   fill: none;
-  stroke: rgb(255 255 255 / 0.35);
+  stroke: var(--ink-3);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -2230,10 +2121,13 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   margin-top: 8px;
   padding: 8px 18px;
   border-radius: 16px;
-  background: white;
-  color: var(--color-ink);
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 600;
+  box-shadow: var(--shadow-card);
 }
 
 .ag-map-feed span {
@@ -2247,7 +2141,7 @@ button.ag-hist-head:hover { background: var(--surface-3); }
   margin: 8px auto;
   max-width: 280px;
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--surface-3);
 }
 
 .ag-map-pop {
@@ -2319,4 +2213,86 @@ button.ag-hist-head:hover { background: var(--surface-3); }
 .ag-map[data-reduced='true'] .ag-map-arrow[data-active='true'] .ag-map-arrow-shaft {
   stroke-dasharray: none;
   stroke: var(--flow);
+}
+
+/* Bars, counts and marks for the funnel, usage and node detail. Colour is never the only signal. */
+.ag-dropped,
+.ag-mark-drop { color: var(--danger); }
+.ag-mark-keep { color: var(--ink); }
+.ag-sepia { color: var(--sepia); }
+.ag-drop-count {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ag-bar-lapis { background: var(--lapis); }
+.ag-bar-sepia { background: var(--sepia); }
+.ag-bar-ink { background: var(--ink); }
+.ag-bar-danger { background: var(--danger); }
+.ag-swatch { background: var(--sepia); }
+
+.ag-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--ink-3);
+}
+.ag-icon-btn:hover {
+  background: var(--lapis-pale);
+  color: var(--ink);
+}
+
+@media (max-width: 639px) {
+  .ag-btn,
+  .ag-xai .ag-btn,
+  .ag-seg button,
+  button.ag-chip-dark,
+  .ag-send,
+  .ag-command input,
+  .ags-primary,
+  .ags-secondary,
+  .ags-min input,
+  .ags-model select,
+  .ag-hist-btn,
+  .ag-hist-filter select,
+  .ag-map-feed,
+  .ag-team-feed,
+  .ag-icon-btn {
+    min-height: 44px;
+  }
+  .ag-command input,
+  .ag-hist-filter select,
+  .ags-model select,
+  .ags-min input { height: 44px; }
+  .ags-close,
+  .ag-icon-btn { width: 44px; height: 44px; }
+  .ags-check input { width: 44px; height: 44px; }
+  .ags-switch { width: 64px; height: 44px; }
+  .ags-switch > span { width: 36px; height: 36px; top: 4px; }
+  .ags-switch[aria-checked='true'] > span { transform: translateX(20px); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ags-dialog::backdrop { background: var(--canvas); }
+  .ag-live-list[data-more='true'],
+  .ag-map-box-scroll[data-more='true'] { mask-image: none; }
+}
+
+@media (prefers-contrast: more) {
+  .ag-hero,
+  .ag-map-box,
+  .ag-map-pop,
+  .ags-dialog,
+  .ag-btn,
+  .ag-chip-dark,
+  .ag-command,
+  .ag-send,
+  .ag-hist-row,
+  .ag-hist-btn,
+  .ags-check,
+  .ags-min,
+  .ag-team,
+  .ag-team-card { border-color: var(--line-strong); }
 }

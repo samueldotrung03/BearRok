@@ -12,6 +12,15 @@ const harnessSetup = require('./harnessSetup.cjs');
 /** The one app window; closing it on macOS keeps the app (and the menu bar icon) running. */
 let mainWindow = null;
 
+/** Atelier canvas behind the page, before the document paints. Dark #16140F, light #FBF8F1. */
+function windowBackground() {
+  return nativeTheme.shouldUseDarkColors ? '#16140F' : '#FBF8F1';
+}
+
+nativeTheme.on('updated', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(windowBackground());
+});
+
 // Set by `npm run app:dev` to load the Vite dev server instead of the built files.
 const devUrl = process.env.ELECTRON_START_URL;
 
@@ -33,7 +42,7 @@ function createWindow() {
     // macOS: no title bar. The page runs to the top edge and the window buttons float over it;
     // the page leaves room for them and marks its top strip as the place to drag the window.
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 26, y: 26 } } : {}),
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0a0b0f' : '#f3f7fc',
+    backgroundColor: windowBackground(),
     show: false,
     webPreferences: {
       contextIsolation: true,

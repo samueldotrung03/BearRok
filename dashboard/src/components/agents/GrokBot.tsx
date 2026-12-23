@@ -1,8 +1,8 @@
-// Grok-style bots for the agent map, after Grok's own agent icons: a flat coloured shape with two
-// small slanted eyes, labelled with the agent's name under it. Each level of the agent system has
-// its own shape and colour. A bot shows its agent's state with a small animation (blinking when
-// idle, bouncing and glancing while working, dimmed while waiting, a hop when done). Styles and
-// keyframes are in src/styles/agents.css under 'Grok bots'.
+// Grok-style bots for the agent map, after Grok's own agent icons: a flat shape with two
+// small slanted eyes, labelled with the agent's name under it. Each level keeps its shape.
+// Fills are atelier tokens in src/styles/agents.css (sepia, lapis and ink). A bot shows its
+// agent's state with a small animation (blinking when idle, bouncing and glancing while
+// working, dimmed while waiting, a hop when done).
 import type { CSSProperties, ReactNode } from 'react';
 import type { Level, NodeStatus } from '../../lib/agents/engine.ts';
 
@@ -13,20 +13,15 @@ function delayFor(seed: string) {
   return `${-((h % 4000) / 1000)}s`;
 }
 
-/** Shape, colour and where the eyes sit, per level. */
-const BOTS: Record<
-  Level,
-  { color: string; shape: ReactNode; eyes: [number, number] }
-> = {
-  // Orange circle.
+/** Shape and where the eyes sit, per level. The fill comes from CSS. */
+const BOTS: Record<Level, { shape: ReactNode; eyes: [number, number] }> = {
+  // Circle.
   master: {
-    color: '#f2702a',
     shape: <circle cx='20' cy='20' r='17' />,
     eyes: [21, 11.5],
   },
-  // Blue cloud of three lobes.
+  // Cloud of three lobes.
   manager: {
-    color: '#3f7bf5',
     shape: (
       <g>
         <circle cx='13' cy='23' r='10' />
@@ -37,9 +32,8 @@ const BOTS: Record<
     ),
     eyes: [22.5, 11],
   },
-  // Blue rounded square, tipped over.
+  // Rounded square, tipped over.
   worker: {
-    color: '#2f6ff0',
     shape: (
       <rect
         x='6'
@@ -52,9 +46,8 @@ const BOTS: Record<
     ),
     eyes: [21, 11.5],
   },
-  // Green rounded triangle.
+  // Rounded triangle.
   validator: {
-    color: '#3cbf6a',
     shape: (
       <path
         d='M10.5 8.5 33 20.5 10.5 32.5Z'
@@ -64,9 +57,8 @@ const BOTS: Record<
     ),
     eyes: [17.5, 13.5],
   },
-  // Pink flower of four lobes.
+  // Flower of four lobes.
   presenter: {
-    color: '#ea4c97',
     shape: (
       <g>
         <circle cx='13.5' cy='14' r='8.6' />
@@ -95,10 +87,7 @@ export function GrokBot({
 }) {
   const bot = BOTS[level];
   const [x, y] = bot.eyes;
-  const style = {
-    '--gk-delay': delayFor(seed),
-    color: bot.color,
-  } as CSSProperties;
+  const style = { '--gk-delay': delayFor(seed) } as CSSProperties;
   return (
     <svg
       className='gk-bot'

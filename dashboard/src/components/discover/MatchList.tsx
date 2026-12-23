@@ -49,7 +49,7 @@ function useClimbers(order: string[]): Set<string> {
  * fields" lists every path under its field, so a long list stays easy to scan.
  */
 export function MatchList(props: MatchListProps) {
-  const { ranked, titles, oneLines, hues, groups, groupOrder, selectedId, goalId, compare, onSelect, onToggleCompare } = props;
+  const { ranked, titles, oneLines, groups, groupOrder, selectedId, goalId, compare, onSelect, onToggleCompare } = props;
   const climbers = useClimbers(ranked.map((m) => m.pathId));
   const [showAll, setShowAll] = useState(false);
   const rankOf = new Map(ranked.map((m, index) => [m.pathId, index + 1]));
@@ -74,7 +74,7 @@ export function MatchList(props: MatchListProps) {
           <span className="dc-rank" aria-hidden="true">
             {rankOf.get(m.pathId)}
           </span>
-          <PathMark pathId={m.pathId} hue={hues[m.pathId] ?? '#245bd8'} />
+          <PathMark pathId={m.pathId} />
           <span className="min-w-0 flex-1 text-left">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-semibold text-ink">{titles[m.pathId]}</span>
@@ -91,7 +91,7 @@ export function MatchList(props: MatchListProps) {
             </span>
             <span className="mt-0.5 block truncate text-[13px] text-ink-3">{oneLines[m.pathId]}</span>
             <span className="dc-bar mt-2" aria-hidden="true">
-              <span style={{ width: `${m.percent}%`, background: hues[m.pathId] }} />
+              <span style={{ width: `${m.percent}%` }} />
             </span>
           </span>
           <span className="flex flex-col items-end gap-1">

@@ -30,14 +30,14 @@
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/react": "0.1.0-beta.13",
     "docx": "9.15.2",
-    "firebase": "^13.4.0",
+    "firebase": "^13.5.1",
     "lucide-react": "^1.75.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.2"
   },
   "devDependencies": {
-    "@electron/packager": "^20.3.0",
+    "@electron/packager": "^20.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

@@ -199,7 +199,7 @@ function Fields({ prefs, change }: { prefs: Preferences; change: Change }) {
 
   return (
     <>
-      <section className="pb-7">
+      <section className="py-7">
         <h3 className="text-[17px] font-semibold tracking-tight">What to look for</h3>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-2">Your agents are split across the kinds you tick. Leave one out and its agents move to the others.</p>
         <div className="mt-3 grid gap-x-6 sm:grid-cols-2">

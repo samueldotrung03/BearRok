@@ -19,6 +19,7 @@ import { dirname } from 'node:path';
 import { z } from 'zod';
 import { config, liveAvailable, provider } from '../config.ts';
 import { tierModels as harnessTiers, transport } from '../harness.ts';
+import { withOrigin } from '../ai/origin.ts';
 import { grokJson, type GrokTool } from '../grok.ts';
 import { Fleet } from '../agents/fleet.ts';
 import type { Job, JobKind } from '../agents/types.ts';
@@ -314,7 +315,8 @@ export class CareerGuides {
       resumed.push(slug);
       this.update(guide, { status: guide.angles ? 'researching' : 'planning' });
       this.log(guide, 'Master', `Picked up ${parts.length} part(s) a restart stopped`, 'info', null);
-      void this.resumeGuide(guide, parts).finally(() => this.running.delete(slug));
+      // Picked up by the app itself, with nobody asking.
+      void withOrigin('automatic', () => this.resumeGuide(guide, parts)).finally(() => this.running.delete(slug));
     }
     this.cutOff.clear();
     return resumed;

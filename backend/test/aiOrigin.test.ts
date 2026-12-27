@@ -19,7 +19,7 @@ import { LocalStore } from '../src/store/local.ts';
 const NOW = new Date('2026-11-19T12:00:00Z');
 
 /** The simulated agents' methods that would each be a model call with a live brain. */
-const MODEL_CALLS = ['master', 'planJobs', 'scout', 'extract', 'illustrate', 'designPoster', 'drawIcon', 'findDeadline', 'readApplication', 'draftApplication', 'validate', 'present'];
+const MODEL_CALLS = ['master', 'planJobs', 'scout', 'extract', 'illustrate', 'designPoster', 'drawIcon', 'findDeadline', 'readApplication', 'draftApplication', 'draftEvent', 'validate', 'present'];
 
 interface Call {
   name: string;
@@ -142,6 +142,14 @@ test('ai origin: a first search asked for with Search or a kind button is by han
     assert.deepEqual(originsOf(calls), ['by-hand']);
     assert.equal(aiCounter().today().automatic, 0);
   }
+});
+
+// The calendar chat route says nothing about origin itself, so only the tag every request gets covers it.
+test('ai origin: a request that names no origin counts as by hand', async () => {
+  const { make } = counted();
+  await apiOf(make()).call('POST', '/calendar/ask', { text: 'Career fair Friday at 2pm' });
+  assert.deepEqual(aiCounter().today().byPurpose, { draftEvent: 1 });
+  assert.deepEqual([aiCounter().today().byHand, aiCounter().today().automatic], [1, 0]);
 });
 
 test('ai origin: a profile save made inside a request still starts an automatic run', async () => {

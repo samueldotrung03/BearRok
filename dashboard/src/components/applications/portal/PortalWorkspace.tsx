@@ -4,7 +4,7 @@
 import { LoaderCircle, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createSaver, type SaveState, type Saver } from '../../../lib/portal/autosave.ts';
-import { draftRequest } from '../../../lib/portal/draft.ts';
+import { draftFailure, draftRequest } from '../../../lib/portal/draft.ts';
 import { TAB_LIMITS, mergeFound, moveBy, moveToGap, newTab, progressOf, removeTab, restoreTab, sameTabs, updateTab } from '../../../lib/portal/tabs.ts';
 import type { Portal, PortalApplication, PortalTab, PortalTabKind } from '../../../lib/portal/types.ts';
 import { useLive } from '../../../state/live.tsx';
@@ -186,7 +186,10 @@ export function PortalWorkspace({ id, application, portal, restored = false }: {
     try {
       const res = await liveRef.current.request(`${base}/portal/draft`, draftRequest(auto));
       const body = (await res.json().catch(() => ({}))) as { portal?: Portal; error?: string };
-      if (!res.ok || !body.portal) throw new Error(body.error ?? `The account answered ${res.status}`);
+      if (!res.ok || !body.portal) {
+        setDraftProblem(draftFailure(res.status, body.error));
+        return;
+      }
       const found = body.portal;
       setDrafted(found.drafted);
       const merged = mergeFound(tabsRef.current, found.tabs ?? []);
@@ -199,7 +202,7 @@ export function PortalWorkspace({ id, application, portal, restored = false }: {
       // (parts the student added meanwhile, or edits still waiting to go).
       if (!sameTabs(merged, found.tabs ?? []) || saver.current?.state() !== 'saved') saver.current?.change(merged, true);
     } catch {
-      setDraftProblem('Try again in a moment, or add the questions yourself.');
+      setDraftProblem(draftFailure(0, undefined));
     } finally {
       setDrafting(false);
     }

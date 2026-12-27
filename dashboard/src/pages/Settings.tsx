@@ -4,6 +4,7 @@ import { useLocation } from 'react-router';
 import { ActionButton, Row, Status, Switch } from '../components/settingsParts.tsx';
 import { MoreSettings } from './SettingsMore.tsx';
 import { ModelConnections } from '../components/ModelConnections.tsx';
+import { AiLimit } from '../components/settings/AiLimit.tsx';
 import { API_URL } from '../auth/firebase.ts';
 import { GoogleConnections } from '../components/settings/GoogleConnections.tsx';
 import { ThemePicker } from '../components/ThemePicker.tsx';
@@ -136,6 +137,8 @@ export function Settings() {
             <GoogleConnections />
           </ul>
         </Card>
+
+        <AiLimit />
 
         <Card className="p-7">
           <h2 className="text-lg font-semibold tracking-tight">On this computer</h2>

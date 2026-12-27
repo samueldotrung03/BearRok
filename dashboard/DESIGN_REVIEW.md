@@ -261,3 +261,13 @@ The manager retested `47d8c79`. verify passed, and the browser gate was clean on
 - `npm run build` exits 0. The Vite chunk-size warning is the existing one.
 
 This worker did not run design-check, verify.mjs, the dev server, or a browser. The manager runs those. Focus after Escape and Close, at 390 and 1440, is for that retest.
+
+## Today's AI use and the daily limit
+
+Screens: the Agents page (`/agents`, live board only) has one line under its header with today's automatic AI use against the limit. Settings (`/settings`) has an "AI use" card with one number field, "Automatic AI calls a day", its hint, and Save.
+
+- The card uses the Settings `Card`, `Row`, `Status`, `ActionButton` and `Note` kit; the line is a paper `Card`. No glass and no new colours (rule 5).
+- The field has a visible label, the hint is its description, Enter saves, and the result is announced in a `role="status"` region. A refused number or an unreachable backend is said in words (rule 4).
+- With no count to show, the Agents line is left out and the card says the backend is not reachable.
+
+Not checked: 390 px, desktop width, 200% text, light and dark, reduced transparency, and keyboard use in a browser. This worker did not start the app or a browser.

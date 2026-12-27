@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { AgentSettingsButton, autoLine } from '../components/agents/AgentSettings.tsx';
+import { AiUsageToday } from '../components/agents/AiUsageToday.tsx';
 import { useReducedMotion } from '../components/agents/hooks.ts';
 import { LiveMap } from '../components/agents/live/LiveMap.tsx';
 import { RunHistory } from '../components/agents/live/RunHistory.tsx';
@@ -137,6 +138,7 @@ function LiveBoard({ activity }: { activity: ActivityState & { retry: () => void
 
   return (
     <Page title="Your agents" subtitle="Every agent of the current run, what it is doing and for how long, and a report of each past run.">
+      <AiUsageToday running={running} />
       <LiveMap
         state={activity}
         now={now}

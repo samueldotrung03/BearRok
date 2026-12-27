@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import type { Context, Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
+import { withOrigin } from '../ai/origin.ts';
 import type { AuthUser, Verifier } from '../auth.ts';
 import { createDeadlineEvent, deleteEvent, deleteStudentEvent, expired, insertStudentEvent, readStudentCalendar, updateStudentEvent, type EventDraft } from '../calendar.ts';
 import { readResume, RESUME_MAX_BYTES, RESUME_TYPES } from '../resume.ts';
@@ -193,7 +194,8 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
     const saved = await memory.loadStudent(key);
     if (saved) system.restore(saved);
     // Cards stored before pictures were looked for get them now, not on the next search.
-    void system.fillPictures();
+    // The app's own doing, even when a request is what loaded the student.
+    void withOrigin('automatic', () => system.fillPictures());
     const write = () => {
       saving.delete(key);
       memory.saveStudent(key, system.memorySnapshot()).then(
@@ -346,7 +348,7 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
     const system = await systemOf(c);
     const body = await c.req.json().catch(() => ({}));
     if (typeof body?.type === 'string' && Object.hasOwn(CATEGORY_OF, body.type)) void system.searchFor(body.type as OppType);
-    else void system.trigger(system.student().runCount === 0 ? 'first' : 'manual');
+    else void system.trigger(system.student().runCount === 0 ? 'first' : 'manual', 'by-hand');
     return c.json({ ok: true }, 202);
   });
 
@@ -858,8 +860,11 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
   });
 
   // Ask the agents for the application's questions and uploads; they are added as new tabs.
+  // The app asks on its own when an empty application is first opened, and says so with { auto: true }.
   app.post(`${base}/applications/:oppId/portal/draft`, async (c) => {
-    const portal = await (await systemOf(c)).draftPortal(c.req.param('oppId'));
+    const system = await systemOf(c);
+    const body = await c.req.json().catch(() => ({}));
+    const portal = await withOrigin(body?.auto === true ? 'automatic' : 'by-hand', () => system.draftPortal(c.req.param('oppId')));
     if (!portal) return c.json({ error: 'application not found' }, 404);
     return c.json({ portal });
   });
@@ -1041,10 +1046,10 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
         if (system.knowsStudent()) setTimeout(() => void system.trigger('first'), 900);
       }
       // A student coming back to a remembered feed that is short gets it topped up.
-      else setTimeout(() => {
+      else setTimeout(() => void withOrigin('automatic', () => {
         system.fillIfShort();
-        void system.fillPictures();
-      }, 900);
+        return system.fillPictures();
+      }), 900);
       const beat = setInterval(() => void stream.writeSSE({ event: 'ping', data: '1' }).catch(() => {}), 15_000);
       await new Promise<void>((resolve) => stream.onAbort(resolve));
       clearInterval(beat);

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Brief, WorkerBrief } from '../src/types.ts';
+import { withOrigin } from '../src/ai/origin.ts';
 
 process.env.XAI_API_KEY = 'test-key-not-live';
 process.env.XAI_BASE_URL = 'https://api.x.ai/v1';
@@ -92,7 +93,7 @@ const lead = {
 describe('discover', { concurrency: false }, () => {
   test('runs one capped search for the student request and keeps club and event field rules', async () => {
     install({ candidates: [lead] });
-    const found = await discover(club, brief, new Date('2026-11-18T20:00:00Z'));
+    const found = await withOrigin('by-hand', () => discover(club, brief, new Date('2026-11-18T20:00:00Z')));
     assert.equal(calls.length, 1);
     assert.equal(found.length, 1);
     assert.equal(found[0]!.type, 'club');
@@ -118,7 +119,7 @@ describe('discover', { concurrency: false }, () => {
     assert.match(user, /beginner-friendly/);
 
     calls.length = 0;
-    await discover(event, brief, new Date('2026-11-18T20:00:00Z'));
+    await withOrigin('by-hand', () => discover(event, brief, new Date('2026-11-18T20:00:00Z')));
     assert.equal(calls.length, 1);
     const eventSystem = textOf(calls[0]!, 'system');
     assert.match(eventSystem, /Run one search for the student's request\. Open a page only to confirm it is still open\. Then stop\./);
@@ -134,7 +135,7 @@ describe('discover', { concurrency: false }, () => {
     config.xSearch = true;
     try {
       install({ candidates: [{ ...lead, type: 'club' }] });
-      const found = await discover(club, brief, new Date('2026-11-18T20:00:00Z'));
+      const found = await withOrigin('by-hand', () => discover(club, brief, new Date('2026-11-18T20:00:00Z')));
       assert.equal(calls.length, 1);
       assert.equal(found[0]!.type, 'club');
       assert.deepEqual(calls[0]!.tools, [{ type: 'web_search' }, { type: 'x_search' }]);

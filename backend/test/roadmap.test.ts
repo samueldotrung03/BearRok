@@ -4,6 +4,7 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
+import { withOrigin } from '../src/ai/origin.ts';
 
 process.env.XAI_API_KEY = 'test-key-not-live';
 process.env.XAI_BASE_URL = 'https://api.x.ai/v1';
@@ -106,7 +107,7 @@ function answered(data: unknown, citations: string[] = []) {
 describe('writeRoadmap', { concurrency: false }, () => {
   test('searches once for how people get in, then fills the roadmap with no tools', async () => {
     install((body) => (body.text.format.name === 'roadmap_search' ? answered(research, ['https://example.com/cited']) : answered(full)));
-    const result = await writeRoadmap(career);
+    const result = await withOrigin('by-hand', () => writeRoadmap(career));
     assert.equal(calls.length, 2);
     assert.equal(result.data.summary, 'A full board');
     assert.deepEqual(result.citations, ['https://example.com/cited', 'https://example.com/path']);
@@ -143,7 +144,7 @@ describe('writeRoadmap', { concurrency: false }, () => {
       fills += 1;
       return answered(fills === 1 ? thin : full);
     });
-    const result = await writeRoadmap(career);
+    const result = await withOrigin('by-hand', () => writeRoadmap(career));
     assert.equal(calls.length, 3);
     assert.equal(result.data.summary, 'A full board');
 
@@ -164,7 +165,7 @@ describe('writeRoadmap', { concurrency: false }, () => {
       fills += 1;
       return answered(fills === 1 ? draft(1, 1, 'Still applying', 'apply') : draft(1, 3, 'While you wait', 'learn'));
     });
-    const waiting = await writeRoadmap(applied);
+    const waiting = await withOrigin('by-hand', () => writeRoadmap(applied));
     assert.equal(waiting.data.summary, 'While you wait');
     const appliedRetry = calls[2]!;
     assert.equal(Object.hasOwn(appliedRetry, 'tools'), false);
@@ -181,7 +182,7 @@ describe('writeRoadmap', { concurrency: false }, () => {
       return answered(thin);
     });
     // Second fill is also thin: the first draft stands, and only the first call searched.
-    const stillThin = await writeRoadmap(career);
+    const stillThin = await withOrigin('by-hand', () => writeRoadmap(career));
     assert.equal(stillThin.data.summary, 'A thin board');
     assert.equal(calls.filter((body) => body.text.format.name === 'roadmap_search').length, 1);
     assert.equal(calls.filter((body) => Object.hasOwn(body, 'tools')).length, 1);
@@ -192,7 +193,7 @@ describe('writeRoadmap', { concurrency: false }, () => {
       fills += 1;
       return fills === 1 ? answered(thin) : { data: null, status: 500 };
     });
-    const kept = await writeRoadmap(career);
+    const kept = await withOrigin('by-hand', () => writeRoadmap(career));
     assert.equal(kept.data.summary, 'A thin board');
     assert.equal(calls.filter((body) => body.text.format.name === 'roadmap_search').length, 1);
     assert.equal(Object.hasOwn(calls[2]!, 'tools'), false);
@@ -206,19 +207,19 @@ describe('writeRoadmap', { concurrency: false }, () => {
     });
     const writer = cached(writeRoadmap);
     const goal = (name: string) => RoadmapRequest.parse({ kind: 'career', goal: name, profile: {} });
-    const first = await writer(goal('Software engineering'));
-    const again = await writer(goal('Software engineering'));
+    const first = await withOrigin('by-hand', () => writer(goal('Software engineering')));
+    const again = await withOrigin('by-hand', () => writer(goal('Software engineering')));
     assert.equal(again, first);
     assert.equal(calls.length, 2, 'the same request is not written twice');
-    await writer(goal('Design'));
+    await withOrigin('by-hand', () => writer(goal('Design')));
     assert.equal(calls.length, 4);
 
     fail = true;
     const broken = cached(writeRoadmap);
-    await assert.rejects(() => broken(goal('Nursing')), /Grok 500/);
+    await assert.rejects(() => withOrigin('by-hand', () => broken(goal('Nursing'))), /Grok 500/);
     const afterFail = calls.length;
     fail = false;
-    const recovered = await broken(goal('Nursing'));
+    const recovered = await withOrigin('by-hand', () => broken(goal('Nursing')));
     assert.equal(recovered.data.summary, 'A full board');
     assert.ok(calls.length > afterFail, 'a failed call is not remembered');
   });
@@ -247,7 +248,7 @@ process.stdout.write(readFileSync(join(dir, 'reply-' + n)));
     process.env.GROK_CLI_BIN = bin;
     setHarnessStateForTest({ connected: ['grok'], active: 'grok' });
     try {
-      const result = await writeRoadmap(career);
+      const result = await withOrigin('by-hand', () => writeRoadmap(career));
       assert.equal(result.data.summary, 'A full board');
       assert.deepEqual(result.citations, ['https://example.com/path']);
       assert.equal(readFileSync(join(dir, 'count'), 'utf8').trim(), '3');
@@ -291,7 +292,7 @@ process.stdout.write(readFileSync(join(dir, 'reply-' + n)));
         fills += 1;
         return answered(fills === 1 ? thin : full);
       });
-      const result = await writeRoadmap(career);
+      const result = await withOrigin('by-hand', () => writeRoadmap(career));
       assert.equal(result.data.summary, 'A full board');
       assert.equal(calls.length, 3);
 

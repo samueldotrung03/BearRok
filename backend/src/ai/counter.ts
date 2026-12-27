@@ -2,7 +2,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { localDay } from '../agents/autoMode.ts';
-import type { AiOrigin } from './origin.ts';
+import { currentOrigin, type AiOrigin } from './origin.ts';
 
 export interface DayCount {
   day: string;
@@ -105,3 +105,15 @@ export const aiCounter = (): AiCounter => shared;
 export const configureAiCounter = (counter: AiCounter): void => {
   shared = counter;
 };
+
+/** Count one model call, about to be made, under the origin of the work it is part of. */
+export function countAi(purpose: string): void {
+  let origin = currentOrigin();
+  if (!origin) {
+    // Under tests a missing tag is a bug in the code that started the work. In the app it is
+    // counted as automatic, the side the daily cap protects.
+    if (process.env.NODE_TEST_CONTEXT) throw new Error(`AI call without an origin: ${purpose}`);
+    origin = 'automatic';
+  }
+  shared.record(origin, purpose);
+}

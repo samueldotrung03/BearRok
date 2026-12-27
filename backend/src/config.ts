@@ -1,6 +1,9 @@
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const env = process.env;
+// fileURLToPath, not URL.pathname: on Windows pathname gives "/C:/..." and file writes fail.
+const localDataFile = env.LOCAL_DATA_FILE ?? fileURLToPath(new URL('../.data/store.json', import.meta.url));
 
 export const config = {
   port: Number(env.PORT ?? 8787),
@@ -63,8 +66,9 @@ export const config = {
   grokTimeoutMs: Number(env.GROK_TIMEOUT_MS ?? 120_000),
   /** Pause between prepared-mode stages so the dashboard can show progress. */
   preparedStepMs: Number(env.PREPARED_STEP_MS ?? 1200),
-  // fileURLToPath, not URL.pathname: on Windows pathname gives "/C:/..." and file writes fail.
-  localDataFile: env.LOCAL_DATA_FILE ?? fileURLToPath(new URL('../.data/store.json', import.meta.url)),
+  localDataFile,
+  /** How many model calls were made on each day, and the daily cap on automatic ones. Beside the store. */
+  aiUsageFile: env.AI_USAGE_FILE ?? join(dirname(localDataFile), 'ai-usage.json'),
   /**
    * The shared opportunities table. DATABASE_URL is the connection string of a hosted Postgres
    * that every copy of the backend shares; without it the table is kept in a folder on this

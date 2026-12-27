@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { mountActivity } from './activity/api.ts';
+import { withOrigin } from './ai/origin.ts';
 import { FileRunHistory } from './activity/history.ts';
 import { ActivityHub } from './activity/hub.ts';
 import { passPicture } from './picture.ts';
@@ -31,6 +32,8 @@ export function createApp(
   const engine = new Engine(store, deps);
   const app = new Hono();
   app.use('/api/*', cors());
+  // A request is the student asking. Work the app starts on its own says so where it starts it.
+  app.use('/api/*', (_c, next) => withOrigin('by-hand', next));
 
   // A card's picture, passed on so the dashboard may read its pixels (picture.ts).
   app.get('/api/picture', (c) => passPicture(c.req.query('url')));

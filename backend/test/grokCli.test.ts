@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { z } from 'zod';
+import { withOrigin } from '../src/ai/origin.ts';
 
 // A stand-in for the real `grok` program: records its arguments and prints a canned reply.
 // A `.mjs` file so Windows can run it: CreateProcess returns ENOENT on an extensionless #!/bin/sh
@@ -65,7 +66,7 @@ test('CLI replies are unwrapped from the json envelope, prose and code fences', 
 test('grokJson goes through the Grok CLI when the Grok harness is connected', async () => {
   reset();
   writeFileSync(join(dir, 'reply'), JSON.stringify({ result: '```json\n{"title":"Winter Hack","url":"https://example.org/w"}\n```' }));
-  const { data } = await grokJson({ name: 't', system: 'You are a scout.', user: 'Find one.', schema: Schema, tools: [{ type: 'web_search' }], model: 'some-model' });
+  const { data } = await withOrigin('by-hand', () => grokJson({ name: 't', system: 'You are a scout.', user: 'Find one.', schema: Schema, tools: [{ type: 'web_search' }], model: 'some-model' }));
   assert.deepEqual(data, { title: 'Winter Hack', url: 'https://example.org/w' });
   const args = readFileSync(join(dir, 'args'), 'utf8');
   assert.match(args, /^-p\n/);
@@ -96,7 +97,7 @@ test('cliArguments includes --max-turns 2 only when maxTurns is 2', () => {
 test('grokJson passes a host maxTurns of 2 to the Grok CLI and omits the flag when unset', async () => {
   reset();
   writeFileSync(join(dir, 'reply'), '{"title":"A","url":"https://example.org/a"}');
-  await grokJson({ name: 't', system: 's', user: 'u', schema: Schema, maxTurns: 2 });
+  await withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema, maxTurns: 2 }));
   const capped = readFileSync(join(dir, 'args'), 'utf8');
   assert.match(capped, /--max-turns\n2\n/);
   assert.doesNotMatch(capped, /--always-approve/);
@@ -105,14 +106,14 @@ test('grokJson passes a host maxTurns of 2 to the Grok CLI and omits the flag wh
   assert.doesNotMatch(capped, /open the pages/);
   reset();
   writeFileSync(join(dir, 'reply'), '{"title":"B","url":"https://example.org/b"}');
-  await grokJson({ name: 't', system: 's', user: 'u', schema: Schema });
+  await withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema }));
   assert.doesNotMatch(readFileSync(join(dir, 'args'), 'utf8'), /--max-turns/);
 });
 
 test('a capped tool call stops once the notes and urls are known, and an uncapped tool call may still open a page', async () => {
   reset();
   writeFileSync(join(dir, 'reply'), '{"title":"A","url":"https://example.org/a"}');
-  await grokJson({ name: 't', system: 'Search once.', user: 'u', schema: Schema, tools: [{ type: 'web_search' }], maxTurns: 2 });
+  await withOrigin('by-hand', () => grokJson({ name: 't', system: 'Search once.', user: 'u', schema: Schema, tools: [{ type: 'web_search' }], maxTurns: 2 }));
   const capped = readFileSync(join(dir, 'args'), 'utf8');
   assert.match(capped, /Use at most 2 tool turns/);
   assert.match(capped, /Run the search the system prompt names/);
@@ -122,7 +123,7 @@ test('a capped tool call stops once the notes and urls are known, and an uncappe
   assert.doesNotMatch(capped, /--always-approve/);
   reset();
   writeFileSync(join(dir, 'reply'), '{"title":"B","url":"https://example.org/b"}');
-  await grokJson({ name: 't', system: 's', user: 'u', schema: Schema, tools: [{ type: 'web_search' }] });
+  await withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema, tools: [{ type: 'web_search' }] }));
   const open = readFileSync(join(dir, 'args'), 'utf8');
   assert.match(open, /Use web search and open the pages/);
   assert.doesNotMatch(open, /--max-turns/);
@@ -141,8 +142,8 @@ test('the xAI Responses body includes max_turns only when maxTurns is set', asyn
     return new Response(JSON.stringify({ output_text: '{"title":"A","url":"https://example.org/a"}' }), { status: 200 });
   }) as typeof fetch;
   try {
-    await grokJson({ name: 't', system: 's', user: 'u', schema: Schema, maxTurns: 2 });
-    await grokJson({ name: 't', system: 's', user: 'u', schema: Schema });
+    await withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema, maxTurns: 2 }));
+    await withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema }));
   } finally {
     globalThis.fetch = originalFetch;
     config.xaiApiKey = originalKey;
@@ -159,7 +160,7 @@ test('a reply that is not valid JSON is asked for once more', async () => {
   reset();
   writeFileSync(join(dir, 'reply-1'), 'Sorry, here you go:');
   writeFileSync(join(dir, 'reply-2'), '{"title":"A","url":"https://example.org/a"}');
-  const { data } = await grokJson({ name: 't', system: 's', user: 'u', schema: Schema });
+  const { data } = await withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema }));
   assert.equal(data.title, 'A');
   assert.equal(readFileSync(join(dir, 'count'), 'utf8').trim(), '2');
 });
@@ -168,7 +169,7 @@ test('a failing CLI gives a readable error', async () => {
   reset();
   writeFileSync(join(dir, 'reply'), 'not logged in');
   writeFileSync(join(dir, 'exit'), '1');
-  await assert.rejects(grokJson({ name: 't', system: 's', user: 'u', schema: Schema }), /grok exited 1: not logged in/);
+  await assert.rejects(withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema })), /grok exited 1: not logged in/);
 });
 
 test('the answer the CLI checked against the schema is used when it returns one', () => {
@@ -193,7 +194,7 @@ test('grok-4.3 is not sent to the CLI, and a failed exit that printed JSON is ke
   reset();
   writeFileSync(join(dir, 'reply'), '{"title":"Kept","url":"https://example.org/k"}');
   writeFileSync(join(dir, 'exit'), '1');
-  const { data } = await grokJson({ name: 't', system: 's', user: 'u', schema: Schema, model: 'grok-4.3', tools: [{ type: 'web_search' }] });
+  const { data } = await withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema, model: 'grok-4.3', tools: [{ type: 'web_search' }] }));
   assert.equal(data.title, 'Kept');
   const args = readFileSync(join(dir, 'args'), 'utf8');
   assert.doesNotMatch(args, /grok-4\.3/);
@@ -219,7 +220,7 @@ test('an exhausted Grok balance (HTTP 402) fails at once with a clear reason, an
   writeFileSync(join(dir, 'stderr'), readFileSync(new URL('./fixtures/grok-402-stderr.txt', import.meta.url)));
   writeFileSync(join(dir, 'exit'), '1');
   const { BalanceExhaustedError, BALANCE_MESSAGE } = await import('../src/quota.ts');
-  await assert.rejects(grokJson({ name: 't', system: 's', user: 'u', schema: Schema }), (e) => e instanceof BalanceExhaustedError && e.message === BALANCE_MESSAGE);
+  await assert.rejects(withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema })), (e) => e instanceof BalanceExhaustedError && e.message === BALANCE_MESSAGE);
   assert.equal(readFileSync(join(dir, 'count'), 'utf8'), '1');
   reset();
 });
@@ -232,7 +233,7 @@ const promptArgs = () => readFileSync(join(dir, 'args'), 'utf8');
 test('API and simulated scouts still ask for up to 4 leads', async () => {
   reset();
   writeFileSync(join(dir, 'reply'), JSON.stringify({ leads: [{ title: 'A', url: 'https://example.org/a' }] }));
-  await new GrokBrain().scout(spec, assignment, brief, new Set());
+  await withOrigin('by-hand', () => new GrokBrain().scout(spec, assignment, brief, new Set()));
   const args = promptArgs();
   assert.match(args, /Search the web and return up to 4 leads/);
   assert.doesNotMatch(args, /Do not open the posting pages/);
@@ -248,7 +249,7 @@ test('a live CLI scout runs one query, returns at most two pairs, and does not o
       { title: 'C', url: 'https://example.org/c' },
     ],
   }));
-  const leads = await new GrokBrain({ scoutMaxLeads: 2 }).scout(spec, assignment, brief, new Set());
+  const leads = await withOrigin('by-hand', () => new GrokBrain({ scoutMaxLeads: 2 }).scout(spec, assignment, brief, new Set()));
   assert.equal(leads.length, 2);
   assert.deepEqual(leads.map((l) => l.title), ['A', 'B']);
   const args = promptArgs();
@@ -263,7 +264,7 @@ test('a live CLI scout runs one query, returns at most two pairs, and does not o
 test('the manager query names the kind, class year, an apply word, and place or remote, and skips LinkedIn and Handshake', async () => {
   reset();
   writeFileSync(join(dir, 'reply'), JSON.stringify({ jobs: [{ label: 'software', query: 'software internship freshman open Berkeley remote', lensValue: 'software' }] }));
-  await new GrokBrain().planJobs(assignment, brief, []);
+  await withOrigin('by-hand', () => new GrokBrain().planJobs(assignment, brief, []));
   const args = promptArgs();
   assert.match(args, /at most 3 search jobs/);
   assert.match(args, /kind of opportunity/);
@@ -287,11 +288,11 @@ test('the deadline finder runs three queries and then stops', async () => {
   assert.equal(DEADLINE_FINDER_SEARCH, 'Run exactly three searches: the title plus "deadline", the title plus "apply by", and the title plus the year. Then stop.');
   reset();
   writeFileSync(join(dir, 'reply'), JSON.stringify({ found: false, deadline: null, url: null, quote: null }));
-  await new GrokBrain().findDeadline({
+  await withOrigin('by-hand', () => new GrokBrain().findDeadline({
     type: 'internship', title: 'Summer Intern', organizer: 'Org', sourceUrl: 'https://example.org/intern', actionUrl: null,
     format: 'online', location: null, field: 'software', tags: [], eligibility: null, eligibleYears: null,
     deadline: null, deadlineSource: null, startTime: null, image: null, evidence: [],
-  });
+  }));
   const args = promptArgs();
   assert.match(args, /Run exactly three searches: the title plus "deadline", the title plus "apply by", and the title plus the year\. Then stop\./);
   assert.doesNotMatch(args, /Run several searches with different wording/);

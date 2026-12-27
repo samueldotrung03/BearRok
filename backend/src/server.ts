@@ -1,5 +1,6 @@
 import { dirname, join } from 'node:path';
 import { serve } from '@hono/node-server';
+import { AiCounter, configureAiCounter } from './ai/counter.ts';
 import { withDemoStudent } from './agents/demoStudent.ts';
 import { GrokBrain } from './agents/grokBrain.ts';
 import { ImageFinder } from './agents/images.ts';
@@ -19,6 +20,8 @@ import { cachedSearch, writeSearch } from './search.ts';
 import { UserFirestore } from './store/userFirestore.ts';
 import { mountMetrics, trackUsage, UsageLog } from './usage.ts';
 
+// Before anything can call a model, so that every call is counted in the file.
+configureAiCounter(new AiCounter(config.aiUsageFile));
 const store = await openStore();
 // The agents run on the harness connected in Settings (harness.ts); with none they are simulated on
 // sample data. A harness connected or changed later moves every student's agents over at once.

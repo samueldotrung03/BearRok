@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { z } from 'zod';
+import { withOrigin } from '../src/ai/origin.ts';
 
 // A stand-in for `codex exec`: records its arguments, what it read on stdin and whether an API key
 // reached it, then writes a canned answer to the file named after -o.
@@ -58,14 +59,14 @@ test('harness: with nothing connected the agents are simulated and calls are ref
   harness.setHarnessStateForTest({ connected: [], active: null });
   assert.equal(harness.liveAvailable(), false);
   assert.equal(harness.provider(), 'simulated');
-  await assert.rejects(grokJson({ name: 't', system: 's', user: 'u', schema: Schema }), /No model is connected/);
+  await assert.rejects(withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema })), /No model is connected/);
 });
 
 test('harness: ChatGPT runs through codex exec, read-only, on the subscription and never an API key', async () => {
   harness.setHarnessStateForTest({ connected: ['codex'], active: 'codex' });
   assert.equal(harness.provider(), 'gpt');
   writeFileSync(join(dir, 'reply'), '{"title":"Winter Hack","url":"https://example.org/w"}');
-  const { data } = await grokJson({ name: 't', system: 'You are a scout.', user: 'Find one.', schema: Schema, tools: [{ type: 'web_search' }] });
+  const { data } = await withOrigin('by-hand', () => grokJson({ name: 't', system: 'You are a scout.', user: 'Find one.', schema: Schema, tools: [{ type: 'web_search' }] }));
   assert.deepEqual(data, { title: 'Winter Hack', url: 'https://example.org/w' });
   const args = readFileSync(join(dir, 'args'), 'utf8').split('\n');
   assert.equal(args[0], 'exec');
@@ -78,7 +79,7 @@ test('harness: ChatGPT runs through codex exec, read-only, on the subscription a
   assert.match(readFileSync(join(dir, 'stdin'), 'utf8'), /You are a scout\.[\s\S]*Find one\./);
   assert.equal(readFileSync(join(dir, 'env'), 'utf8').trim(), 'key=none');
 
-  await grokJson({ name: 't', system: 's', user: 'u', schema: Schema, model: 'gpt-6-luna' });
+  await withOrigin('by-hand', () => grokJson({ name: 't', system: 's', user: 'u', schema: Schema, model: 'gpt-6-luna' }));
   const again = readFileSync(join(dir, 'args'), 'utf8').split('\n');
   assert.equal(again[again.indexOf('-m') + 1], 'gpt-6-luna');
   assert.ok(!again.includes('-c'), 'no web search when none is asked for');

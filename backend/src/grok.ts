@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import { z } from 'zod';
 import { throwIfStopped, timeoutOrStop } from './agents/stop.ts';
+import { countAi } from './ai/counter.ts';
 import { config } from './config.ts';
 import { transport } from './harness.ts';
 import { BalanceExhaustedError, isBalanceError } from './quota.ts';
@@ -35,6 +36,7 @@ export async function grokJson<S extends z.ZodType>(opts: {
 }): Promise<GrokResult<z.infer<S>>> {
   // A stopped search makes no new calls.
   throwIfStopped();
+  countAi(opts.name);
   // Through the harness connected in Settings, else the xAI API when a key is set.
   const via = transport();
   if (via === 'claude') {

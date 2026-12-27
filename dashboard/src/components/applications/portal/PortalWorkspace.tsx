@@ -4,6 +4,7 @@
 import { LoaderCircle, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createSaver, type SaveState, type Saver } from '../../../lib/portal/autosave.ts';
+import { draftRequest } from '../../../lib/portal/draft.ts';
 import { TAB_LIMITS, mergeFound, moveBy, moveToGap, newTab, progressOf, removeTab, restoreTab, sameTabs, updateTab } from '../../../lib/portal/tabs.ts';
 import type { Portal, PortalApplication, PortalTab, PortalTabKind } from '../../../lib/portal/types.ts';
 import { useLive } from '../../../state/live.tsx';
@@ -178,11 +179,12 @@ export function PortalWorkspace({ id, application, portal, restored = false }: {
   };
 
   // ---- the agents' search for questions ------------------------------------------------------
-  const findQuestions = async () => {
+  /** `auto` is true only for the search the page starts on its own. */
+  const findQuestions = async (auto = false) => {
     setDrafting(true);
     setDraftProblem(null);
     try {
-      const res = await liveRef.current.request(`${base}/portal/draft`, { method: 'POST' });
+      const res = await liveRef.current.request(`${base}/portal/draft`, draftRequest(auto));
       const body = (await res.json().catch(() => ({}))) as { portal?: Portal; error?: string };
       if (!res.ok || !body.portal) throw new Error(body.error ?? `The account answered ${res.status}`);
       const found = body.portal;
@@ -208,7 +210,7 @@ export function PortalWorkspace({ id, application, portal, restored = false }: {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (needsDraft) void findQuestions();
+    if (needsDraft) void findQuestions(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

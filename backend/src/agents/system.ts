@@ -1,6 +1,7 @@
 // The agent system for one student: holds profile, history and results, starts runs on its own,
 // and runs the master -> search managers -> worker fleet -> validators -> presentation manager chain.
 import { createHash, randomBytes } from 'node:crypto';
+import { withOrigin, type AiOrigin } from '../ai/origin.ts';
 import { addToCalendarUrl, type DeadlineEvent } from '../calendar.ts';
 import { resumeInfo, type Resume, type ResumeInfo } from '../resume.ts';
 import { canonicalUrl } from '../validate.ts';
@@ -434,7 +435,9 @@ export class AgentSystem {
   private abort: AbortController | null = null;
   /** Set when a call found the Grok balance exhausted: the run in flight ends once, with this reason. */
   private fatal: BalanceExhaustedError | null = null;
-  private queued: Trigger | null = null;
+  private queued: { trigger: Trigger; origin: AiOrigin } | null = null;
+  /** Who started the latest run. The top-up runs that follow it are counted the same way. */
+  private lastOrigin: AiOrigin = 'automatic';
   private listeners = new Set<Listener>();
   private observers = new Set<Observer>();
   private profileTimer: NodeJS.Timeout | null = null;
@@ -713,7 +716,7 @@ export class AgentSystem {
     if (!this.profile.categories.includes(category)) this.profile = { ...this.profile, categories: [...this.profile.categories, category] };
     this.focus = type;
     this.emitStudent();
-    return this.trigger(this.runCount === 0 ? 'first' : 'manual');
+    return this.trigger(this.runCount === 0 ? 'first' : 'manual', 'by-hand');
   }
 
   /** An event from the student's own words, for the calendar's chat box. */
@@ -1373,31 +1376,36 @@ export class AgentSystem {
     return current.portal;
   }
 
-  /** Start a run, or queue one if a run is already going. */
-  trigger(trigger: Trigger): Promise<void> {
+  /**
+   * Start a run, or queue one if a run is already going. `origin` is what its model calls are
+   * counted as. It is set around the run itself, because a timer made inside a request would
+   * otherwise pass "by hand" on to a run nobody asked for.
+   */
+  trigger(trigger: Trigger, origin: AiOrigin = trigger === 'manual' ? 'by-hand' : 'automatic'): Promise<void> {
     if (this.running) {
-      this.queued ??= trigger;
+      this.queued ??= { trigger, origin };
       return this.running;
     }
     const controller = new AbortController();
     this.abort = controller;
     this.fatal = null;
-    this.running = withSignal(controller.signal, () => this.runOnce(trigger))
+    this.lastOrigin = origin;
+    this.running = withOrigin(origin, () => withSignal(controller.signal, () => this.runOnce(trigger)))
       .catch((e) => console.error('run crashed:', e))
       .then(() => {
         this.running = null;
         this.abort = null;
         this.lastRunEnded = this.opts.now().getTime();
         // Something the student did comes first; otherwise search again while the feed is short.
-        const next = this.queued ?? (this.shouldFill() ? 'fill' : null);
+        const next = this.queued ?? (this.shouldFill() ? { trigger: 'fill' as const, origin: this.lastOrigin } : null);
         // A follow-up for an unmet minimum searches for that kind only.
-        if (next === 'fill') {
+        if (next?.trigger === 'fill') {
           const unmet = this.unmetMinimum();
           // A total searches every kind again; a kind's own number searches that kind.
           if (unmet?.type) this.focus = unmet.type;
         }
         this.queued = null;
-        if (next) return this.trigger(next);
+        if (next) return this.trigger(next.trigger, next.origin);
       });
     return this.running;
   }

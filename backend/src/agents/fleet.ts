@@ -1,6 +1,6 @@
 // The worker fleet: a shared job queue with a concurrency cap, per-run and per-manager budgets,
 // one retry per job, and link dedupe across every manager.
-import { BalanceExhaustedError } from '../quota.ts';
+import { RunLimitError } from '../quota.ts';
 import { isStopped } from './stop.ts';
 import type { Job, JobKind } from './types.ts';
 
@@ -98,8 +98,8 @@ export class Fleet {
           this.opts.onUpdate(job);
           return value;
         } catch (e) {
-          // Out of credit: no retry, the search is ending.
-          if (e instanceof BalanceExhaustedError) {
+          // A usage limit or the daily cap: a retry would be refused the same way.
+          if (e instanceof RunLimitError) {
             job.status = 'failed';
             job.result = e.message;
             this.opts.onUpdate(job);

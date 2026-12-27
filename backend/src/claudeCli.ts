@@ -12,6 +12,7 @@ import { config } from './config.ts';
 import type { GrokResult, GrokTool } from './grok.ts';
 import { extractJson } from './grokCli.ts';
 import { HARNESSES, runCli } from './harness.ts';
+import { providerLimit } from './quota.ts';
 
 /** An empty folder to run in, so the CLI has no project files, settings or memory in reach. */
 function sandboxDir(): string {
@@ -75,6 +76,8 @@ export async function claudeCliJson<S extends z.ZodType>(opts: {
   let stdout: string;
   try {
     stdout = await run(args, opts.timeoutMs ?? config.claudeCli.timeoutMs);
+  } catch (e) {
+    throw (e instanceof Error && providerLimit(e.message)) || e;
   } finally {
     for (const p of pictures) rmSync(join(dir, p.name), { force: true });
   }
@@ -84,7 +87,10 @@ export async function claudeCliJson<S extends z.ZodType>(opts: {
   } catch {
     throw new Error(`claude CLI returned something that is not JSON: ${stdout.trim().slice(0, 300)}`);
   }
-  if (body.is_error || body.subtype !== 'success') throw new Error(`claude CLI: ${String(body.result ?? body.subtype ?? 'failed').slice(0, 300)}`);
+  if (body.is_error || body.subtype !== 'success') {
+    const said = String(body.result ?? body.subtype ?? 'failed');
+    throw providerLimit(`claude CLI: ${said}`) ?? new Error(`claude CLI: ${said.slice(0, 300)}`);
+  }
   // With --json-schema the validated answer is in structured_output; fall back to reading the text.
   const answer = body.structured_output ?? extractJson(String(body.result ?? ''));
   return { data: opts.schema.parse(answer), citations: [] };

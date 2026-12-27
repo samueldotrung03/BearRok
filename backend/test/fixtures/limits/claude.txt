@@ -1,0 +1,2 @@
+UNVERIFIED: no limit message in this computer's backend.log. Wording from https://code.claude.com/docs/en/errors
+You've hit your session limit · resets 3:45pm

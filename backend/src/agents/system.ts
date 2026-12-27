@@ -1,7 +1,8 @@
 // The agent system for one student: holds profile, history and results, starts runs on its own,
 // and runs the master -> search managers -> worker fleet -> validators -> presentation manager chain.
 import { createHash, randomBytes } from 'node:crypto';
-import { withOrigin, type AiOrigin } from '../ai/origin.ts';
+import { aiCounter } from '../ai/counter.ts';
+import { currentOrigin, withOrigin, type AiOrigin } from '../ai/origin.ts';
 import { addToCalendarUrl, type DeadlineEvent } from '../calendar.ts';
 import { resumeInfo, type Resume, type ResumeInfo } from '../resume.ts';
 import { canonicalUrl } from '../validate.ts';
@@ -14,7 +15,7 @@ import { AUTO_GAP_MS, dueSlots, nextSlot } from './autoMode.ts';
 import { groundlessReject } from './reviewGuard.ts';
 import { belowThresholdReason, cleanThreshold, hardCheck, matchFromFit, meetsThreshold, thresholdOf } from './match.ts';
 import { plainError } from '../plainError.ts';
-import { BalanceExhaustedError } from '../quota.ts';
+import { isDailyCap, RunLimitError } from '../quota.ts';
 import { isStopped, StoppedError, throwIfStopped, withSignal } from './stop.ts';
 import { cleanSvg, ImageFinder, type FoundImage } from './images.ts';
 import { artIsClean, checkPoster, cleanBox } from './poster.ts';
@@ -292,12 +293,12 @@ export function cleanRecord(record: Candidate, read: Candidate): Candidate {
 }
 
 /**
- * The brain with every call watched for an exhausted Grok balance: the first one reports it so the
- * run can end at once, and the error still reaches the caller.
+ * The brain with every call watched for a usage limit or the daily cap: the first one reports it so
+ * the run can end at once, and the error still reaches the caller.
  */
-function guardBrain(brain: Brain, onBalance: (e: BalanceExhaustedError) => void): Brain {
+function guardBrain(brain: Brain, onLimit: (e: RunLimitError) => void): Brain {
   const watch = (e: unknown) => {
-    if (e instanceof BalanceExhaustedError) onBalance(e);
+    if (e instanceof RunLimitError) onLimit(e);
     throw e;
   };
   return new Proxy(brain, {
@@ -433,8 +434,8 @@ export class AgentSystem {
   private running: Promise<void> | null = null;
   /** Stops the run in flight. */
   private abort: AbortController | null = null;
-  /** Set when a call found the Grok balance exhausted: the run in flight ends once, with this reason. */
-  private fatal: BalanceExhaustedError | null = null;
+  /** Set when a call ran into a limit: the run in flight ends once, with this reason. */
+  private fatal: RunLimitError | null = null;
   private queued: { trigger: Trigger; origin: AiOrigin } | null = null;
   /** Who started the latest run. The top-up runs that follow it are counted the same way. */
   private lastOrigin: AiOrigin = 'automatic';
@@ -1113,7 +1114,8 @@ export class AgentSystem {
     const now = this.opts.now();
     if (this.lastRunEnded && now.getTime() - this.lastRunEnded < AUTO_GAP_MS) return false;
     const due = dueSlots(now, auto.times, auto.timeZone, auto.since, this.autoDone);
-    if (!due.length) return false;
+    // At the cap the time stays waiting, to run once there is room again.
+    if (!due.length || aiCounter().capReached()) return false;
     this.autoDone = [...this.autoDone, due[0]!].slice(-30);
     void this.trigger('auto');
     return true;
@@ -1311,15 +1313,23 @@ export class AgentSystem {
    * already on a tab is not added twice. Null when the application does not exist.
    */
   draftPortal(opportunityId: string): Promise<Portal | null> {
+    const origin = currentOrigin();
     // A second request while the agents are still looking shares the first one's answer.
     const running = this.drafting.get(opportunityId);
-    if (running) return running;
+    if (running) {
+      if (origin !== 'by-hand' || running.origin === 'by-hand') return running.job;
+      // The app's own search can be refused at the cap; the student's press then makes its own.
+      return running.job.catch((e) => {
+        if (!isDailyCap(e)) throw e;
+        return this.draftPortal(opportunityId);
+      });
+    }
     const job = this.draftPortalOnce(opportunityId).finally(() => this.drafting.delete(opportunityId));
-    this.drafting.set(opportunityId, job);
+    this.drafting.set(opportunityId, { job, origin });
     return job;
   }
 
-  private drafting = new Map<string, Promise<Portal | null>>();
+  private drafting = new Map<string, { job: Promise<Portal | null>; origin: AiOrigin | undefined }>();
 
   private async draftPortalOnce(opportunityId: string): Promise<Portal | null> {
     const app = this.applications.get(opportunityId);
@@ -1347,6 +1357,8 @@ export class AgentSystem {
           }),
         );
       } catch (e) {
+        // Refused at the cap: nothing was looked for, so nothing is written down as looked for.
+        if (isDailyCap(e)) throw e;
         console.error('application drafter failed:', errorText(e));
         missed = 'The agents could not look for the questions this time. Try again in a moment, or add them yourself as tabs.';
       }
@@ -1383,8 +1395,15 @@ export class AgentSystem {
    */
   trigger(trigger: Trigger, origin: AiOrigin = trigger === 'manual' ? 'by-hand' : 'automatic'): Promise<void> {
     if (this.running) {
-      this.queued ??= { trigger, origin };
+      // One run waits. A search the student asked for takes the place of one the app queued itself.
+      if (!this.queued || (this.queued.origin === 'automatic' && origin === 'by-hand')) this.queued = { trigger, origin };
       return this.running;
+    }
+    if (origin === 'automatic' && aiCounter().capReached()) {
+      console.log(`[agents] not starting the ${trigger} search: today's limit for automatic AI use is reached`);
+      // A follow-up's kind must not carry over to the next search the student asks for.
+      this.focus = null;
+      return Promise.resolve();
     }
     const controller = new AbortController();
     this.abort = controller;
@@ -1423,12 +1442,19 @@ export class AgentSystem {
     return true;
   }
 
-  /** The first call to find the balance exhausted ends the search: nothing else is started or retried. */
-  private endForBalance(e: BalanceExhaustedError) {
+  /**
+   * The first call to run into a limit ends the search: nothing else is started or retried. The daily
+   * cap ends only a search the app started itself, and leaves one the student asked for waiting.
+   */
+  private endForBalance(e: RunLimitError) {
     if (!this.running || this.fatal) return;
+    const cap = isDailyCap(e);
+    if (cap && this.lastOrigin !== 'automatic') return;
     this.fatal = e;
-    this.queued = null;
-    this.focus = null;
+    if (!cap || this.queued?.origin !== 'by-hand') {
+      this.queued = null;
+      this.focus = null;
+    }
     this.abort?.abort();
   }
 
@@ -2035,7 +2061,7 @@ export class AgentSystem {
         log('System', this.shouldFill() ? `${shown} of ${this.opts.feedTarget} opportunities found so far. Searching again for more.` : `${shown} of ${this.opts.feedTarget} opportunities found after ${this.fillRuns + 1} searches in a row. The agents will look again on the next run.`);
       }
     } catch (e) {
-      const fatal = this.fatal ?? (e instanceof BalanceExhaustedError ? e : null);
+      const fatal = this.fatal ?? (e instanceof RunLimitError ? e : null);
       /** One reason for the whole run: every agent, job and review still waiting is settled with it. */
       const failRun = (message: string) => {
         run.status = 'failed';

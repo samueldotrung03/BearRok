@@ -1,0 +1,2 @@
+UNVERIFIED: no limit message in this computer's backend.log. Wording from public Codex CLI reports
+ERROR: You've hit your usage limit. Upgrade to Plus to continue using Codex, or try again later.

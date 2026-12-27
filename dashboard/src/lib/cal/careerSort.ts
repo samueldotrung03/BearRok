@@ -18,6 +18,12 @@ export const eventKey = (e: Pick<GoogleEvent, 'id' | 'calendarId'>) => `${e.cale
 
 const BATCH = 60;
 
+/** The sorting request. The page sends it on its own as events load, so it says `auto`. */
+export const sortRequest = (batch: [string, GoogleEvent][]): RequestInit => ({
+  method: 'POST',
+  body: JSON.stringify({ auto: true, events: batch.map(([key, e]) => ({ id: key, title: e.title, calendar: e.calendarName ?? null, location: e.location })) }),
+});
+
 /**
  * The Google events the calendar shows. With the filter on, only ones sorted as personal are
  * hidden; one not sorted yet stays until it has been, so nothing vanishes on a guess.
@@ -52,10 +58,7 @@ export function useCareerSort(events: GoogleEvent[], on: boolean): { verdicts: R
     const batch = unsorted.slice(0, BATCH);
     setSorting(unsorted.length);
     void live
-      .request('/calendar/sort', {
-        method: 'POST',
-        body: JSON.stringify({ events: batch.map(([key, e]) => ({ id: key, title: e.title, calendar: e.calendarName ?? null, location: e.location })) }),
-      })
+      .request('/calendar/sort', sortRequest(batch))
       .then(async (res) => {
         if (stopped) return;
         if (!res.ok) {

@@ -646,6 +646,7 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
 
   // The calendar's "Career only" filter: the agents' model sorts the student's own calendar events
   // into career-related and personal. Only titles, calendar names and places are sent, 80 at most.
+  // The page sorts on its own as events load, and says so with { auto: true }.
   app.post(`${base}/calendar/sort`, async (c) => {
     const system = await systemOf(c);
     const body = await c.req.json().catch(() => ({}));
@@ -653,7 +654,7 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
     const events = (Array.isArray(body?.events) ? body.events : [])
       .slice(0, 80)
       .flatMap((e: any) => (text(e?.id, 300) && text(e?.title, 200) ? [{ id: text(e.id, 300)!, title: text(e.title, 200)!, calendar: text(e.calendar, 120), location: text(e.location, 120) }] : []));
-    return c.json({ verdicts: await system.sortCalendarEvents(events) });
+    return c.json({ verdicts: await withOrigin(body?.auto === true ? 'automatic' : 'by-hand', () => system.sortCalendarEvents(events)) });
   });
 
   // Where the student's Google connection stands, for Settings and the Calendar page. Never a token.

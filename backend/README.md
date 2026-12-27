@@ -68,8 +68,10 @@ All responses are JSON. CORS is open. Types are in `src/types.ts` (zod schemas, 
 | `GET /api/searches/:id` | | `{ search, opportunities }` Poll this about once a second. |
 | `GET /api/searches` | | `{ searches }` latest 20 |
 | `GET /api/health` | | `{ ok, store, live, model }` |
+| `GET /api/ai/usage` | | `{ day, automatic, byHand, byPurpose, cap, capReached }` today's model calls |
+| `PUT /api/ai/usage` | `{ "cap": 150 }` (1 to 5000 automatic calls a day) | the same as the `GET` |
 
-Errors are `{ "error": "message" }` with 400, 404 or 409.
+Errors are `{ "error": "message" }` with 400, 404 or 409, and 429 when work the app sent on its own (`"auto": true` in the body) is refused at the daily cap.
 
 ### Search states (`search.status`)
 

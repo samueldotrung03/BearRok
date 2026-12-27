@@ -14,6 +14,7 @@ import { config } from './config.ts';
 import type { GrokResult, GrokTool } from './grok.ts';
 import { fullestAnswer } from './grokCli.ts';
 import { HARNESSES, runCli } from './harness.ts';
+import { providerLimit } from './quota.ts';
 
 /**
  * OpenAI's strict schemas want every property listed as required and no extra properties. A
@@ -90,6 +91,9 @@ export async function codexCliJson<S extends z.ZodType>(opts: {
         }
         return { data: fullestAnswer(answer, opts.schema), citations: [] };
       } catch (e) {
+        // A second try would be refused the same way.
+        const limit = e instanceof Error ? providerLimit(e.message) : null;
+        if (limit) throw limit;
         lastError = e;
         if (e instanceof StoppedError || (e instanceof Error && /not found|timed out/.test(e.message))) break;
       }

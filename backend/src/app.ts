@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { mountActivity } from './activity/api.ts';
+import { aiCounter } from './ai/counter.ts';
 import { withOrigin } from './ai/origin.ts';
 import { FileRunHistory } from './activity/history.ts';
 import { ActivityHub } from './activity/hub.ts';
@@ -14,6 +15,7 @@ import { mountDesktopAuth } from './desktopAuth.ts';
 import { transport } from './harness.ts';
 import { mountHarnesses, type Checker } from './harnessApi.ts';
 import { Engine, UserError, type Deps, type Mode } from './pipeline.ts';
+import { isDailyCap } from './quota.ts';
 import type { Store } from './store/index.ts';
 
 /**
@@ -71,6 +73,20 @@ export function createApp(
 
   app.get('/api/searches', async (c) => c.json({ searches: await store.listSearches(20) }));
 
+  // Today's model calls, and the daily cap on the ones the app makes on its own.
+  const usage = () => ({ ...aiCounter().today(), cap: aiCounter().cap(), capReached: aiCounter().capReached() });
+  app.get('/api/ai/usage', (c) => c.json(usage()));
+  app.put('/api/ai/usage', async (c) => {
+    const body = await c.req.json().catch(() => ({}));
+    try {
+      aiCounter().setCap(body?.cap);
+    } catch (e) {
+      if (!(e instanceof RangeError)) throw e;
+      throw new UserError('The daily limit must be a whole number from 1 to 5000.', 400);
+    }
+    return c.json(usage());
+  });
+
   // Each student's memory is kept in the same store, under their account.
   if (agents) {
     // The Agents page's live view watches every student's agents from the moment they are made.
@@ -92,6 +108,8 @@ export function createApp(
   app.onError((err, c) => {
     if (err instanceof UserError) return c.json({ error: err.message }, err.status as 400);
     if (err instanceof HttpError) return c.json({ error: err.message }, err.status);
+    // Only the cap's own sentence is passed on: other limit errors quote a command-line app.
+    if (isDailyCap(err)) return c.json({ error: err.message }, 429);
     console.error(err);
     return c.json({ error: 'internal error' }, 500);
   });

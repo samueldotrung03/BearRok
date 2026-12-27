@@ -2,6 +2,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { localDay } from '../agents/autoMode.ts';
+import { DAILY_CAP_MESSAGE, RunLimitError } from '../quota.ts';
 import { currentOrigin, type AiOrigin } from './origin.ts';
 
 export interface DayCount {
@@ -106,7 +107,10 @@ export const configureAiCounter = (counter: AiCounter): void => {
   shared = counter;
 };
 
-/** Count one model call, about to be made, under the origin of the work it is part of. */
+/**
+ * Count one model call, about to be made, under the origin of the work it is part of. Work the app
+ * started on its own is refused once today's cap is reached.
+ */
 export function countAi(purpose: string): void {
   let origin = currentOrigin();
   if (!origin) {
@@ -115,5 +119,6 @@ export function countAi(purpose: string): void {
     if (process.env.NODE_TEST_CONTEXT) throw new Error(`AI call without an origin: ${purpose}`);
     origin = 'automatic';
   }
+  if (origin === 'automatic' && shared.capReached()) throw new RunLimitError('daily cap', DAILY_CAP_MESSAGE);
   shared.record(origin, purpose);
 }

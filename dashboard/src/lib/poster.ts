@@ -3,7 +3,7 @@
 // Also keeps the poster readable whatever colours it was given.
 import { formatLabel, typeMeta } from '../components/meta.ts';
 import type { Opportunity, Poster } from '../types.ts';
-import { daysUntil } from './time.ts';
+import { daysUntil, shortDate } from './time.ts';
 
 /** Colours per kind of opportunity for a poster built from facts. */
 const LOOKS: Record<Opportunity['type'], { layout: Poster['layout']; typeface: Poster['typeface']; palette: Poster['palette'] }> = {
@@ -15,15 +15,13 @@ const LOOKS: Record<Opportunity['type'], { layout: Poster['layout']; typeface: P
   scholarship: { layout: 'formal', typeface: 'serif', palette: { background: '#f3efe6', text: '#14244d', accent: '#c8102e' } },
 };
 
-const short = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
 /** A poster from the card's facts alone: its kind, title, format, place and dates. */
 export function posterFromFacts(o: Opportunity): Poster {
   const look = LOOKS[o.type];
   const photo = o.image && (o.imageKind === 'stock' || o.imageKind === 'generated') && look.layout !== 'formal';
   const stats: Poster['stats'] = [];
-  if (o.deadline) stats.push({ value: short(o.deadline), label: 'Deadline' });
-  if (o.startTime) stats.push({ value: short(o.startTime), label: 'Starts' });
+  if (o.deadline) stats.push({ value: shortDate(o.deadline), label: 'Deadline' });
+  if (o.startTime) stats.push({ value: shortDate(o.startTime), label: 'Starts' });
   const chips = [o.format ? formatLabel[o.format] : null, o.location].filter((c): c is string => Boolean(c)).slice(0, 3);
   const kicker = [o.format === 'online' ? 'Online' : null, typeMeta[o.type].label].filter(Boolean).join(' ').toUpperCase();
   return {

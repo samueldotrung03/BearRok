@@ -2,7 +2,7 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { opportunities } from '../../data/sample.ts';
 
 const store = new Map<string, string>();
@@ -17,6 +17,13 @@ async function wrap(child: ReturnType<typeof createElement>) {
   // React marks the joins between pieces of text; they are taken out so sentences read whole.
   return renderToString(createElement(MemoryRouter, null, createElement(AuthProvider, null, createElement(StoreProvider, null, createElement(LiveProvider, null, child))))).replace(/<!-- -->/g, '');
 }
+
+const startZone = process.env.TZ;
+afterEach(() => {
+  vi.useRealTimers();
+  if (startZone === undefined) delete process.env.TZ;
+  else process.env.TZ = startZone;
+});
 
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
 
@@ -42,6 +49,18 @@ describe('saved details', { timeout: 120_000 }, () => {
     expect(html).toContain('Set it to To apply or Applying and the deadline goes on your Google Calendar');
     expect(html).toContain('href="https://apply.example.org/form"');
     expect(html).toContain('Official page');
+  });
+
+  it.each(['America/Los_Angeles', 'UTC', 'Asia/Ho_Chi_Minh'])('shows a deadline given only as a date on its own day, with no time made up, in %s', async (zone) => {
+    const { SavedDetails } = await import('./SavedDetails.tsx');
+    process.env.TZ = zone;
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 24, 17) });
+    const show = (deadline: string) => wrap(createElement(SavedDetails, { opportunity: { ...opportunities[0]!, id: 'opp-test-date', deadline }, application: undefined }));
+    const written = (time: object) => new Date(2027, 0, 25, 17).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', ...time });
+    const day = await show('2027-01-25');
+    expect(day).toContain(`${written({})}<`);
+    expect(day).toContain('Due tomorrow');
+    expect(await show(new Date(2027, 0, 25, 17).toISOString())).toContain(`${written({ hour: 'numeric', minute: '2-digit' })}<`);
   });
 
   it('offers to add a deadline when none is known, and shows the calendar link once applying', async () => {

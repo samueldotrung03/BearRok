@@ -8,7 +8,7 @@ import type { ApplicationStatus, Opportunity, OpportunityType } from '../types.t
 import { STATUSES, statusLabel } from './applications.ts';
 import { calendarItems, dayKey, kindLabel, type CalendarItem } from './calendar.ts';
 import { planFor } from './roadmap.ts';
-import { dueLabel, shortDate } from './time.ts';
+import { daysUntil, dueLabel, shortDate } from './time.ts';
 
 /** Something the student can do straight from an answer. Nothing happens until they click. */
 export interface AssistantAction {
@@ -67,6 +67,8 @@ export function respond(input: string, state: AppState, now = Date.now(), pool: 
   const plan = planFor(state);
   const items = calendarItems(state, now, pool).filter((item) => !item.done);
   const today = dayKey(now);
+  // A deadline is over from its own moment, even earlier today; anything else once its day is.
+  const over = (item: CalendarItem) => (item.kind === 'deadline' ? daysUntil(item.date, now) < 0 : item.day < today);
   const named = findOpportunity(text, visible);
 
   if (!text) return help();
@@ -105,10 +107,10 @@ export function respond(input: string, state: AppState, now = Date.now(), pool: 
 
   if (has(text, 'today', 'this week', 'what should i do', 'what do i do', 'next', 'focus', 'priorit')) {
     const end = dayKey(now + 6 * DAY);
-    const week = items.filter((item) => item.day >= today && item.day <= end);
+    const week = items.filter((item) => !over(item) && item.day <= end);
     const musts = week.filter((item) => item.priority === 'must');
     const shoulds = week.filter((item) => item.priority === 'should');
-    const overdue = items.filter((item) => item.day < today && item.kind !== 'reminder');
+    const overdue = items.filter((item) => over(item) && item.kind !== 'reminder');
     if (week.length === 0 && overdue.length === 0) {
       return {
         text: plan.next ? `Nothing is due this week. A good use of the time is your next roadmap step: ${plan.next.title}.` : 'Nothing is due this week and every roadmap step is done.',
@@ -123,7 +125,7 @@ export function respond(input: string, state: AppState, now = Date.now(), pool: 
   }
 
   if (has(text, 'deadline', 'due', 'closing', 'when')) {
-    const deadlines = items.filter((item) => item.kind === 'deadline' && item.day >= today).slice(0, 5);
+    const deadlines = items.filter((item) => item.kind === 'deadline' && !over(item)).slice(0, 5);
     if (deadlines.length === 0) {
       const soon = ranked.filter((o) => o.deadline).sort((a, b) => a.deadline!.localeCompare(b.deadline!)).slice(0, 3);
       return {

@@ -1,15 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { applicationInfo, initialState, opportunities } from '../data/sample.ts';
+import type { TrackedApplication } from '../state/live.tsx';
 import { explain, rankFeedDetailed } from '../state/ranking.ts';
 import type { AppState } from '../state/store.ts';
 import type { Opportunity } from '../types.ts';
 import { googleCalendarUrl, icsFile, remindersFor } from './applications.ts';
 import { readinessOf } from './apps/readiness.ts';
+import { respond } from './assistant.ts';
 import { calendarItems, dayKey } from './calendar.ts';
+import { menuBarData } from './menuBar.ts';
 import { dueNotifications, nextUpcoming } from './notify/plan.ts';
+import { daysLeftLabel, longDate } from './portal/dates.ts';
+import { deadlineLabel } from './portal/list.ts';
+import { posterFromFacts } from './poster.ts';
 import { buildOpportunityRoadmap } from './roadmap.ts';
 import { coachLine } from './roadmapMatch.ts';
 import { careerJourney } from './roadmapx/journey.ts';
+import { shortDate as searchDate } from './search.ts';
 import { daysUntil, deadlineAt, dueLabel, shortDate } from './time.ts';
 import { calendarDaysUntil, candidateActions, closingThisWeek } from './today/today.ts';
 
@@ -19,6 +26,14 @@ const base = opportunities.find((o) => o.id === 'opp-northwind-swe')!;
 const due = (deadline: string | null): Opportunity => ({ ...base, deadline });
 const blank: AppState = { ...initialState, saved: [], liked: [], opened: [], dismissed: [], applications: {}, doneSteps: [], extraSteps: [], goalId: 'path-swe' };
 const applying: AppState = { ...blank, applications: { [base.id]: { status: 'applying', drafts: {}, materialsDone: [] } } };
+/** The menu bar's line for one posting, which is the same saved or applying, or undefined when it lists none. */
+const menuLine = (deadline: string, now: number) => {
+  const menu = { signedIn: true, searching: false, ranked: [], postings: [due(deadline)], now };
+  const application = { opportunityId: base.id, status: 'applying', deadline } as TrackedApplication;
+  const saved = menuBarData({ ...menu, applications: {}, saved: [base.id] }).deadlines[0]?.label;
+  expect(menuBarData({ ...menu, applications: { [base.id]: application }, saved: [] }).deadlines[0]?.label).toBe(saved);
+  return saved;
+};
 /** A local time on a January 2027 day, in whichever zone the test runs. */
 const jan = (day: number, hour = 9, minute = 0) => new Date(2027, 0, day, hour, minute).getTime();
 
@@ -99,6 +114,44 @@ describe.each(['America/Los_Angeles', 'Asia/Tokyo', 'Pacific/Auckland'])('a dead
   });
 });
 
+describe.each(['America/Los_Angeles', 'UTC', 'Asia/Ho_Chi_Minh'])('one deadline on every screen, in %s', (zone) => {
+  beforeEach(() => {
+    process.env.TZ = zone;
+  });
+  const DATE = '2027-01-25';
+
+  it('has the same day', () => {
+    for (const deadline of [DATE, new Date(2027, 0, 25, 23, 59).toISOString(), new Date(2027, 0, 25, 0, 30).toISOString()]) {
+      expect(shortDate(deadline)).toBe('Jan 25');
+      expect(posterFromFacts(due(deadline)).stats[0]).toEqual({ value: 'Jan 25', label: 'Deadline' });
+      expect(longDate(deadline)).toBe('January 25, 2027');
+      expect(deadlineLabel(deadline, jan(24, 17))).toMatch(/^Jan 25 /);
+      expect(searchDate(deadline, new Date(2027, 0, 24))).toBe('Jan 25');
+    }
+  });
+
+  it('counts the same days', () => {
+    for (const [now, feed, application, menu] of [
+      [jan(24, 17), 'Due tomorrow', '1 day left', 'tomorrow'],
+      [jan(25, 17), 'Due today', 'Due today', 'today'],
+      [jan(25, 23, 30), 'Due today', 'Due today', 'today'],
+    ] as const) {
+      expect(dueLabel(DATE, now)).toBe(feed);
+      expect(daysLeftLabel(DATE, now)).toBe(application);
+      expect(deadlineLabel(DATE, now)).toBe(`Jan 25 · ${application.replace('Due', 'due')}`);
+      expect(menuLine(DATE, now)).toBe(`${base.title} · ${menu}`);
+    }
+  });
+
+  it('is over everywhere the day after', () => {
+    expect(dueLabel(DATE, jan(26, 9))).toBe('Closed');
+    expect(daysLeftLabel(DATE, jan(26, 9))).toBe('Closed 1 day ago');
+    expect(daysLeftLabel(DATE, jan(28, 9))).toBe('Closed 3 days ago');
+    expect(deadlineLabel(DATE, jan(26, 9))).toBe('Jan 25 · closed');
+    expect(menuLine(DATE, jan(26, 9))).toBeUndefined();
+  });
+});
+
 describe('a deadline with a time of day', () => {
   it.each(['America/Los_Angeles', 'Asia/Tokyo'])('stays at the moment it names, in %s', (zone) => {
     process.env.TZ = zone;
@@ -137,6 +190,32 @@ describe('a deadline with a time of day', () => {
     expect(listed(jan(25, 17))).toEqual([0, 0]);
   });
 
+  it('is closed from that moment on every screen, not due today and not a day ago', () => {
+    const noon = new Date(2027, 0, 25, 12).toISOString();
+    const labels = (now: number) => [dueLabel(noon, now), daysLeftLabel(noon, now), deadlineLabel(noon, now), menuLine(noon, now)];
+    expect(labels(jan(25, 11))).toEqual(['Due today', 'Due today', 'Jan 25 · due today', `${base.title} · today`]);
+    expect(labels(jan(25, 17))).toEqual(['Closed', 'Closed today', 'Jan 25 · closed', undefined]);
+    expect(labels(jan(26, 9))).toEqual(['Closed', 'Closed 1 day ago', 'Jan 25 · closed', undefined]);
+  });
+
+  it('is not the next deadline the assistant names once it has closed', () => {
+    const noon = due(new Date(2027, 0, 25, 12).toISOString());
+    const later = { ...base, id: 'opp-later', title: 'Later posting', deadline: new Date(2027, 0, 28, 12).toISOString() };
+    const state = { ...applying, saved: [later.id] };
+    const ask = (question: string, now: number) => respond(question, state, now, [noon, later]);
+    expect(ask('show my deadlines', jan(25, 11)).text).toBe(`Your next deadline is ${noon.title}, due today.`);
+    const after = ask('show my deadlines', jan(25, 17));
+    expect(after.text).toBe('Your next deadline is Later posting, 3 days left.');
+    expect(after.points!.join()).not.toContain(noon.title);
+
+    const toDo = (now: number) => Number(ask('what should I do this week?', now).text.match(/you have (\d+) thing/)![1]);
+    expect(toDo(jan(25, 11)) - toDo(jan(25, 17))).toBe(1);
+    const mine = (now: number) => ask('what should I do this week?', now).points!.filter((p) => p.endsWith(`Deadline: ${noon.title}`));
+    expect(mine(jan(25, 11))).toEqual([`Jan 25 · Deadline: ${noon.title}`]);
+    expect(mine(jan(25, 17))).toEqual([`Overdue · Jan 25 · Deadline: ${noon.title}`]);
+    expect(mine(jan(26, 9))).toEqual([`Overdue · Jan 25 · Deadline: ${noon.title}`]);
+  });
+
   it('gives the closing reason by the calendar', () => {
     const tonight = due(new Date(2027, 0, 25, 23, 59).toISOString());
     const reason = (now: number) => {
@@ -166,6 +245,8 @@ describe('days on which the clocks change', () => {
       expect(daysUntil(after, at(on))).toBe(1);
       expect(daysUntil(after, at(before))).toBe(2);
       expect(dueLabel(on, at(after))).toBe('Closed');
+      expect(menuLine(on, at(before))).toBe(`${base.title} · tomorrow`);
+      expect(menuLine(after, at(on))).toBe(`${base.title} · tomorrow`);
     }
     expect(dayKey(on)).toBe(on);
   });

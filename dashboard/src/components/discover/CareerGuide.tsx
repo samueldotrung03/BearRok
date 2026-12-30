@@ -8,7 +8,9 @@
 // agents cannot be reached, and lets the student keep the career in their career interests.
 import { ArrowRight, Check, ExternalLink, Map as MapIcon, Plus, RotateCw, Target } from 'lucide-react';
 import { useInRouterContext, useNavigate } from 'react-router';
+import { userKey } from '../../lib/localKeys.ts';
 import { GUIDES_KEY, type GuideStart } from '../../lib/roadmapx/journey.ts';
+import { useUserId } from '../../lib/useLocal.ts';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   guideState,
@@ -240,13 +242,13 @@ function VoicesBody({ data, sample }: { data: Voices; sample: boolean }) {
 }
 
 /** Hands the steps to the roadmap page and opens it there as a road. */
-function openAsRoadmap(title: string, guide: GuideStart) {
+export function openAsRoadmap(title: string, guide: GuideStart, uid: string | null) {
   try {
-    const kept = JSON.parse(localStorage.getItem(GUIDES_KEY) ?? '{}') as Record<string, GuideStart>;
-    localStorage.setItem(GUIDES_KEY, JSON.stringify({ ...kept, [title]: guide }));
-    localStorage.setItem('bearrok.roadmap.career', JSON.stringify(`custom:${title}`));
-    localStorage.setItem('bearrok.roadmap.open', JSON.stringify('career'));
-    localStorage.setItem('bearrok.roadmap.look', JSON.stringify('journey'));
+    const kept = JSON.parse(localStorage.getItem(userKey(GUIDES_KEY, uid)) ?? '{}') as Record<string, GuideStart>;
+    localStorage.setItem(userKey(GUIDES_KEY, uid), JSON.stringify({ ...kept, [title]: guide }));
+    localStorage.setItem(userKey('bearrok.roadmap.career', uid), JSON.stringify(`custom:${title}`));
+    localStorage.setItem(userKey('bearrok.roadmap.open', uid), JSON.stringify('career'));
+    localStorage.setItem(userKey('bearrok.roadmap.look', uid), JSON.stringify('journey'));
   } catch {
     // Storage can be full or blocked; the roadmap page then opens on the student's own goal.
   }
@@ -255,12 +257,13 @@ function openAsRoadmap(title: string, guide: GuideStart) {
 /** The way from the list of steps to the same steps as a road on the Roadmap page. */
 function RoadButton({ title, guide }: { title: string; guide: GuideStart }) {
   const navigate = useNavigate();
+  const uid = useUserId();
   return (
     <button
       type="button"
       className="dc-road"
       onClick={() => {
-        openAsRoadmap(title, guide);
+        openAsRoadmap(title, guide, uid);
         navigate('/roadmap');
       }}
     >

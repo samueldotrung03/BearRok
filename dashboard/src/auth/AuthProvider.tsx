@@ -21,7 +21,7 @@ import {
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isDesktop, signInThroughBrowser } from './desktop.ts';
 import { API_URL, auth } from './firebase.ts';
-import { storageKey } from '../state/store.ts';
+import { clearUserKeys } from '../lib/localKeys.ts';
 
 /** loading: still finding out. guest: looking around on sample data without an account. */
 export type AuthStatus = 'loading' | 'signedOut' | 'signedIn' | 'guest';
@@ -207,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await fetch(`${API_URL}/api/students/me`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
         try {
           localStorage.removeItem(`bearrok.onboarded.${current.uid}`);
-          localStorage.removeItem(storageKey(current.uid));
+          clearUserKeys(current.uid);
         } catch {
           // nothing to clear
         }

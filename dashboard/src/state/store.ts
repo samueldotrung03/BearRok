@@ -1,6 +1,7 @@
 // What the student has done in the app. This is the "memory" the master agent reads on its
 // next run; until the backend stores it, it lives in localStorage.
 import { withDefaults, type Preferences } from '../data/preferences.ts';
+import { MOVED_KEY } from '../lib/localKeys.ts';
 import type { Application, ApplicationStatus, ClassYear, Profile } from '../types.ts';
 
 export interface AppState {
@@ -235,8 +236,8 @@ export function isSampleStudent(state: AppState): boolean {
   return state.profile.name === 'Maya' && state.profile.school === 'UC Berkeley' && state.profile.year === 'Sophomore' && state.goalId === 'path-swe' && sampleApps >= 3;
 }
 
-/** localStorage keys "Start a clean demo" leaves alone: whether each account has finished sign-up. */
-const keptOnReset = (key: string) => key.startsWith('bearrok.onboarded.');
+/** localStorage keys "Start a clean demo" leaves alone: whether each account has finished sign-up, and that old page state has been moved. */
+const keptOnReset = (key: string) => key.startsWith('bearrok.onboarded.') || key === MOVED_KEY;
 
 /** Removes everything the app keeps on this device except sign-in and sign-up records. Returns the keys removed. */
 export function clearDemoStorage(storage: Pick<Storage, 'length' | 'key' | 'removeItem'>): string[] {

@@ -1,7 +1,13 @@
 // The shared opportunities table: one row per posting whichever student found it, with nothing
 // about any one student in it, and filters that a feed for many students needs.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { Hono } from 'hono';
 import type { Opportunity, StudentMemory } from '../src/agents/types.ts';
 import { openEmbedded } from '../src/opportunities/db.ts';
@@ -123,6 +129,35 @@ test('a posting the table refuses is left out and named, and the ones after it a
   await own.close();
 });
 
+test('a link too long for the table, or a posting with no id, does not keep the ones after it out', async () => {
+  const own = await OpportunityCatalog.open(await openEmbedded(null));
+  const at = (name: string) => `https://batch.example.com/${name}`;
+  // Postgres packs a repeated link small enough to fit, so this one never repeats.
+  let mixed = '';
+  for (let i = 0; mixed.length < 4000; i++) mixed += createHash('sha256').update(String(i)).digest('hex');
+  const batch = [posting({ id: 'long', sourceUrl: at(mixed) }), posting({ id: 'a', sourceUrl: at('a') }), posting({ id: null as never, sourceUrl: at('no-id') }), posting({ id: 'b', sourceUrl: at('b') })];
+  await assert.rejects(own.upsert(batch), (e: Error) => e.message.includes(mixed) && e.message.includes('/no-id'));
+  assert.deepEqual([(await own.byUrl(at('a')))?.id, (await own.byUrl(at('b')))?.id], ['a', 'b']);
+  assert.equal((await own.list()).total, 2);
+  await own.close();
+});
+
+test('the backfill counts what it stored for a student with a posting the table refuses', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bearrok-backfill-'));
+  const student = (...names: string[]) => ({ learned: { opportunities: names.map((name) => posting({ id: name, sourceUrl: `https://batch.example.com/${name}`, description: name === 'bad' ? 'Join us \ud83d' : 'Join us' })) } });
+  const file = join(dir, 'store.json');
+  writeFileSync(file, JSON.stringify({ students: { s1: student('a', 'bad', 'b'), s2: student('c') } }));
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/opportunities-backfill.ts', import.meta.url))], {
+    env: { ...process.env, DATABASE_URL: '', LOCAL_DATA_FILE: file, OPPORTUNITIES_DB_DIR: join(dir, 'db') },
+    encoding: 'utf8',
+  });
+  rmSync(dir, { recursive: true, force: true });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /wrote 3 postings from 2 students/);
+  assert.match(run.stdout, /now holds 3 real postings/);
+  assert.match(run.stderr, /batch\.example\.com\/bad/);
+});
+
 test('a database that cannot be reached is asked once, not once for every posting', async () => {
   let asked = 0;
   const down = await OpportunityCatalog.open({
@@ -167,6 +202,18 @@ test('saving a student memory puts its postings in the table, and a failing tabl
   await new Promise((r) => setTimeout(r, 20));
   assert.deepEqual(saved, ['s1', 's2', 's2']);
   assert.equal(reports.length, 1, 'reported once, not on every save');
+});
+
+test('a different problem with the table is reported even when one was reported before', async () => {
+  const memory = { loadStudent: async () => null, deleteStudent: async () => {}, saveStudent: async () => {} };
+  const student = { learned: { opportunities: [posting()] } } as unknown as StudentMemory;
+  const problems = ['the table refused a posting', 'the table refused a posting', 'database is down', 'database is down'];
+  const failing = { upsert: async () => Promise.reject(new Error(problems.shift())) } as unknown as OpportunityCatalog;
+  const reports: string[] = [];
+  const feeding = feedCatalog(memory, failing, (m) => reports.push(m));
+  for (let i = 0; i < 4; i++) await feeding.saveStudent('s1', student);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(reports.map((m) => m.split(': ')[1]), ['the table refused a posting', 'database is down']);
 });
 
 test('GET /api/opportunities answers with the filters applied', async () => {

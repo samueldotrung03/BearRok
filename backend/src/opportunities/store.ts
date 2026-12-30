@@ -67,8 +67,8 @@ const storable = (o: Opportunity): Opportunity => {
   return text.includes('\\u0000') ? JSON.parse(text, (_key, value) => (typeof value === 'string' ? value.replaceAll('\0', '') : value)) : o;
 };
 
-/** Postgres refused the values in this row (SQLSTATE classes 22 and 23). Any other problem would stop every row. */
-const refusedRow = (e: unknown) => /^2[23]/.test(String((e as { code?: unknown } | null)?.code ?? ''));
+/** Postgres refused the values in this row (SQLSTATE classes 22, 23 and 54). Any other problem would stop every row. */
+const refusedRow = (e: unknown) => /^(2[23]|54)/.test(String((e as { code?: unknown } | null)?.code ?? ''));
 
 const instant = (value: string | undefined, fallback: Date) => {
   const t = value ? Date.parse(value) : NaN;
@@ -104,7 +104,7 @@ export class OpportunityCatalog {
    * Adds postings, or refreshes the ones already there. A posting is known by its link, so the
    * same one found for two students is one row. An older copy never replaces a newer check.
    * Returns how many rows were written. A posting the table refuses does not keep the others out:
-   * the error that names it is thrown once they are all stored.
+   * the error that names it, and holds how many were written, is thrown once they are all stored.
    */
   async upsert(found: Opportunity[], now = new Date()): Promise<number> {
     let wrote = 0;
@@ -138,7 +138,7 @@ export class OpportunityCatalog {
       this.written.set(url, body);
       wrote++;
     }
-    if (refused.length) throw new Error(`the table refused ${refused.join(', ')}`);
+    if (refused.length) throw Object.assign(new Error(`the table refused ${refused.join(', ')}`), { wrote });
     return wrote;
   }
 

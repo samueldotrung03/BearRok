@@ -190,6 +190,18 @@ test('a run that others followed at once is still known to be live', async () =>
   await db.close();
 });
 
+test('a reaction to a posting the memory did not hold gets its link once it does', async () => {
+  const db = await openEmbedded(null);
+  const log = await UsageLog.open(db);
+  const m = memory([{ opportunityId: 'real', action: 'save', at: '2026-11-02T10:00:00.000Z' }]);
+  await log.record(eventsIn('uid-hal', { ...m, learned: { ...m.learned, opportunities: [] } }));
+  const stored = async () => (await db.query('select subject, data from usage_events')).rows;
+  assert.deepEqual(await stored(), [{ subject: 'real', data: 'unknown' }]);
+  await log.record(eventsIn('uid-hal', m));
+  assert.deepEqual(await stored(), [{ subject: LINK, data: 'live' }]);
+  await db.close();
+});
+
 test('the same reaction listed twice does not stop the others from being stored', async () => {
   const db = await openEmbedded(null);
   const log = await UsageLog.open(db);

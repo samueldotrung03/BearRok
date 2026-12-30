@@ -16,7 +16,7 @@ const catalog = await openCatalog(config.opportunitiesDb.url, config.opportuniti
 let wrote = 0;
 for (const memory of Object.values(students)) {
   // One student's bad posting is reported, and the other students are still copied.
-  wrote += await catalog.upsert(memory.learned?.opportunities ?? []).catch((e) => (console.error(e instanceof Error ? e.message : e), 0));
+  wrote += await catalog.upsert(memory.learned?.opportunities ?? []).catch((e) => (console.error(e instanceof Error ? e.message : e), e?.wrote ?? 0));
 }
 const counts = await catalog.counts();
 console.log(`wrote ${wrote} postings from ${Object.keys(students).length} students to ${catalog.where}`);

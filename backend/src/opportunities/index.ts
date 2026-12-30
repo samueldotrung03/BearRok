@@ -18,10 +18,10 @@ type Memory = Pick<Store, 'loadStudent' | 'saveStudent' | 'deleteStudent'>;
 /**
  * Every time a student's memory is saved, the postings in it are also written to the shared
  * table. The student's save never waits on the table and never fails because of it: a problem
- * there is reported once and the postings go in with the next save.
+ * there is reported once, until it changes, and the postings go in with the next save.
  */
 export function feedCatalog(memory: Memory, catalog: OpportunityCatalog, report: (message: string) => void = console.error): Memory {
-  let told = false;
+  let told = '';
   let last: Promise<unknown> = Promise.resolve();
   return {
     loadStudent: (id) => memory.loadStudent(id),
@@ -32,10 +32,11 @@ export function feedCatalog(memory: Memory, catalog: OpportunityCatalog, report:
       last = last
         .then(() => catalog.upsert(found))
         .then(
-          () => (told = false),
+          () => (told = ''),
           (e) => {
-            if (!told) report(`could not write to the shared opportunities table: ${e instanceof Error ? e.message : e}`);
-            told = true;
+            const problem = `could not write to the shared opportunities table: ${e instanceof Error ? e.message : e}`;
+            if (problem !== told) report(problem);
+            told = problem;
           },
         );
       return memory.saveStudent(id, m);

@@ -36,6 +36,8 @@ const posting = (over: Partial<Opportunity> = {}): Opportunity => ({
   ...over,
 });
 
+const NOW = new Date('2026-11-22T12:00:00.000Z');
+
 let catalog: OpportunityCatalog;
 before(async () => {
   catalog = await OpportunityCatalog.open(await openEmbedded(null));
@@ -67,7 +69,7 @@ test('filters by kind, words and deadline, soonest deadline first; samples only 
     posting({ id: 'opp-3', type: 'research', title: 'Summer Research Program', organizer: 'A Lab', sourceUrl: 'https://lab.example.edu/summer', tags: [], deadline: null }),
     posting({ id: 'opp-4', origin: 'prepared', title: 'Invented Sample Internship', sourceUrl: 'https://sample.example.com/a' }),
   ]);
-  const titles = async (q: Parameters<OpportunityCatalog['list']>[0]) => (await catalog.list(q)).opportunities.map((o) => o.id);
+  const titles = async (q: Parameters<OpportunityCatalog['list']>[0]) => (await catalog.list(q, NOW)).opportunities.map((o) => o.id);
   // No known deadline sorts last; the sample is left out.
   assert.deepEqual(await titles({}), ['opp-2', 'opp-1', 'opp-3']);
   assert.deepEqual(await titles({ type: 'hackathon' }), ['opp-2']);
@@ -92,6 +94,61 @@ test('a deadline that is not a date, and a posting with no usable link, do not b
   ]);
   assert.equal(wrote, 1);
   assert.equal((await catalog.byUrl('https://rolling.example.com/apply'))?.deadline, 'rolling');
+});
+
+test('a day that is not in the calendar, or a character the table cannot hold, does not keep other postings out', async () => {
+  const own = await OpportunityCatalog.open(await openEmbedded(null));
+  const at = (name: string) => `https://batch.example.com/${name}`;
+  const wrote = await own.upsert([
+    posting({ id: 'a', sourceUrl: at('a') }),
+    posting({ id: 'b', sourceUrl: at('b'), deadline: '2027-02-30' }),
+    posting({ id: 'c', sourceUrl: at('c'), title: 'Data\u0000 Intern', tags: ['go\u0000'], description: 'Pipelines\u0000 and tables.' }),
+    posting({ id: 'd', sourceUrl: at('d'), deadline: '2028-02-29' }),
+  ]);
+  assert.equal(wrote, 4);
+  assert.equal((await own.byUrl(at('b')))?.deadline, '2027-02-30', 'the record keeps what the page said');
+  const c = await own.byUrl(at('c'));
+  assert.deepEqual([c?.title, c?.tags, c?.description], ['Data Intern', ['go'], 'Pipelines and tables.']);
+  assert.deepEqual((await own.list({ deadlineFrom: '2027-02-01' }, NOW)).opportunities.map((o) => o.id), ['d']);
+  await own.close();
+});
+
+test('a posting the table refuses is left out and named, and the ones after it are stored', async () => {
+  const own = await OpportunityCatalog.open(await openEmbedded(null));
+  // Half of an emoji, as when a page's text is cut in the middle of one.
+  const batch = [posting({ id: 'bad', sourceUrl: 'https://batch.example.com/bad', description: 'Join us \ud83d' }), posting({ id: 'good', sourceUrl: 'https://batch.example.com/good' })];
+  await assert.rejects(own.upsert(batch), /batch\.example\.com\/bad/);
+  assert.equal((await own.byUrl('https://batch.example.com/good'))?.id, 'good');
+  assert.equal(await own.byUrl('https://batch.example.com/bad'), null);
+  await own.close();
+});
+
+test('a database that cannot be reached is asked once, not once for every posting', async () => {
+  let asked = 0;
+  const down = await OpportunityCatalog.open({
+    query: async (text) => {
+      if (!text.startsWith('insert')) return { rows: [] };
+      asked++;
+      throw Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' });
+    },
+    close: async () => {},
+    where: 'nowhere',
+  });
+  await assert.rejects(down.upsert([posting(), posting({ sourceUrl: 'https://example.com/other' })]), /ECONNREFUSED/);
+  assert.equal(asked, 1);
+});
+
+test('postings that have closed come after the ones still open', async () => {
+  const own = await OpportunityCatalog.open(await openEmbedded(null));
+  const due = (id: string, deadline: string | null) => posting({ id, sourceUrl: `https://order.example.com/${id}`, deadline });
+  await own.upsert([due('closed', '2026-11-20'), due('today', '2026-11-22'), due('later', '2026-12-10'), due('unknown', null)]);
+  const ids = async (now: Date, query = {}) => (await own.list(query, now)).opportunities.map((o) => o.id);
+  assert.deepEqual(await ids(NOW), ['today', 'later', 'unknown', 'closed']);
+  // 11 p.m. on the 22nd in Berkeley is already the 23rd in UTC.
+  assert.deepEqual(await ids(new Date('2026-11-23T07:00:00.000Z')), ['today', 'later', 'unknown', 'closed']);
+  assert.deepEqual(await ids(new Date('2026-11-24T07:00:00.000Z')), ['later', 'unknown', 'closed', 'today']);
+  assert.deepEqual(await ids(NOW, { deadlineTo: '2026-12-31', limit: 2, offset: 1 }), ['later', 'closed']);
+  await own.close();
 });
 
 test('saving a student memory puts its postings in the table, and a failing table does not fail the save', async () => {
@@ -121,4 +178,14 @@ test('GET /api/opportunities answers with the filters applied', async () => {
   assert.deepEqual([body.total, body.opportunities.map((o) => o.id)], [1, ['opp-2']]);
   const counts = (await (await app.request('/api/opportunities/counts')).json()) as { live: number };
   assert.equal(counts.live, 6);
+});
+
+test('GET /api/opportunities says when a filter cannot be used', async () => {
+  const app = new Hono();
+  mountOpportunities(app, catalog);
+  const status = async (query: string) => (await app.request(`/api/opportunities?${query}`)).status;
+  for (const query of ['deadlineFrom=2027-02-30', 'deadlineTo=2027-13-01', 'deadlineFrom=0000-01-01', 'deadlineFrom=soon', 'offset=99999999999999999999999', 'q=%00', 'type=%00'])
+    assert.equal(await status(query), 400, query);
+  for (const query of ['', 'deadlineFrom=', 'deadlineFrom=2028-02-29', 'offset=1000000', 'limit=99999999999999999999999', 'q=robotics'])
+    assert.equal(await status(query), 200, query);
 });

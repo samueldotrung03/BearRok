@@ -107,6 +107,8 @@ test('a visit counts once a day, and the summary gives return, save and apply nu
       memory(
         [
           { opportunityId: 'real', action: 'save', at: '2026-11-01T12:00:00.000Z' },
+          // Taken back on the 2nd, saved again on the 3rd.
+          { opportunityId: 'real', action: 'save', at: '2026-11-02T12:00:00.000Z' },
           { opportunityId: 'real', action: 'save', at: '2026-11-03T12:00:00.000Z' },
           { opportunityId: 'real', action: 'apply', at: '2026-11-09T12:00:00.000Z' },
           { opportunityId: 'made-up', action: 'save', at: '2026-11-09T12:05:00.000Z' },
@@ -126,9 +128,75 @@ test('a visit counts once a day, and the summary gives return, save and apply nu
   assert.deepEqual(s.weekTwoReturn, { eligible: 2, returned: 1, rate: 0.5 });
   // Two students saved the real posting (Ana twice, counted once); one of them applied. Samples stay out.
   assert.deepEqual(s.postings, { found: 4, saved: 2, applied: 1, savedPerFound: 0.5, appliedPerSaved: 0.5 });
-  assert.deepEqual(s.actions.live, { visit: 5, save: 3, apply: 1, run: 1 });
+  assert.deepEqual(s.actions.live, { visit: 5, save: 3, unsave: 1, apply: 1, run: 1 });
   assert.deepEqual(s.actions.sample, { save: 1 });
   assert.deepEqual(problems, []);
+});
+
+test('a save that was taken back is not a saved posting, and rows from before that was told apart are put right', async () => {
+  const db = await openEmbedded(null);
+  const log = await UsageLog.open(db);
+  const save = (at: string) => ({ opportunityId: 'real', action: 'save', at: `2026-11-0${at}T10:00:00.000Z` });
+  const saved = async () => (await log.summary()).postings.saved;
+  await log.record(eventsIn('uid-dee', memory([save('1')])));
+  assert.equal(await saved(), 1);
+  await log.record(eventsIn('uid-dee', memory([save('1'), save('2')])));
+  assert.equal(await saved(), 0);
+  await log.record(eventsIn('uid-dee', memory([save('1'), save('2'), save('3')])));
+  assert.equal(await saved(), 1);
+
+  // An earlier version stored the second click as one more save.
+  await log.record(eventsIn('uid-eve', memory([save('1'), save('2')])).map((e) => ({ ...e, action: 'save' })));
+  assert.equal(await saved(), 2);
+  const restarted = await UsageLog.open(db);
+  await restarted.record(eventsIn('uid-eve', memory([save('1'), save('2')])));
+  assert.equal(await saved(), 1);
+  // Someone who started over and saves the posting again has it saved.
+  await restarted.record(eventsIn('uid-eve', memory([save('5')])));
+  assert.equal(await saved(), 2);
+  assert.equal((await log.summary()).postings.appliedPerSaved, 0);
+
+  // An application to a posting no longer saved is not one to a saved posting.
+  const apply = { opportunityId: 'real', action: 'apply', at: '2026-11-07T10:00:00.000Z' };
+  await restarted.record(eventsIn('uid-dee', memory([save('1'), save('2'), save('3'), save('6'), apply])));
+  assert.deepEqual((await log.summary()).postings, { found: 0, saved: 1, applied: 1, savedPerFound: null, appliedPerSaved: 0 });
+  await db.close();
+});
+
+test('a run that others followed at once is still known to be live', async () => {
+  const db = await openEmbedded(null);
+  const log = await UsageLog.open(db);
+  const run = (n: number, added = 2) => ({ number: n, status: 'complete', startedAt: `2026-11-02T0${n}:00:00.000Z`, finishedAt: `2026-11-02T0${n}:05:00.000Z`, stats: { added } });
+  const after = (runs: ReturnType<typeof run>[], found: { at: string; origin: string }[]) => {
+    const last = runs.at(-1)!;
+    const m = memory([], runs, { number: last.number, startedAt: last.startedAt, mode: 'live' });
+    m.learned.opportunities = found.map((f, i) => ({ id: `p${i}`, origin: f.origin, sourceUrl: `https://jobs.example.com/${i}`, foundAt: f.at })) as unknown as typeof m.learned.opportunities;
+    return m;
+  };
+  const first = { at: '2026-11-02T01:02:00.000Z', origin: 'live' };
+  const sample = { at: '2026-11-02T02:02:00.000Z', origin: 'prepared' };
+  const kinds = (m: StudentMemory) => eventsIn('uid-fay', m).map((e) => e.data);
+  // Run 3 found nothing, so nothing says what it was.
+  assert.deepEqual(kinds(after([run(1), run(2), run(3, 0), run(4)], [first, sample])), ['live', 'sample', 'unknown', 'live']);
+
+  // A run stored as unknown is put right once the memory says what it was, and stays that way.
+  await log.record(eventsIn('uid-fay', after([run(1), run(2)], [])));
+  assert.equal((await log.summary()).postings.found, 2);
+  log.queue(eventsIn('uid-fay', after([run(1), run(2)], [first])));
+  await log.idle();
+  assert.equal((await log.summary()).postings.found, 4);
+  await log.record(eventsIn('uid-fay', after([run(1), run(2)], [])));
+  assert.equal((await log.summary()).postings.found, 4);
+  await db.close();
+});
+
+test('the same reaction listed twice does not stop the others from being stored', async () => {
+  const db = await openEmbedded(null);
+  const log = await UsageLog.open(db);
+  const like = { opportunityId: 'real', action: 'like', at: '2026-11-02T10:00:00.000Z' };
+  assert.equal(await log.record(eventsIn('uid-gus', memory([like, like, { ...like, action: 'open' }]))), 2);
+  assert.deepEqual((await log.summary()).actions.live, { like: 1, open: 1 });
+  await db.close();
 });
 
 test('with nothing to divide by, a rate is unknown, not zero', async () => {

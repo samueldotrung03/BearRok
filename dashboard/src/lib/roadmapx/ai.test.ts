@@ -47,6 +47,13 @@ describe('the roadmap Grok writes', () => {
     expect(roadmapRequest(initialState, 'x', { opportunity: { ...job, location: null }, status: 'to_apply' }, []).posting!.location).toBeNull();
   });
 
+  it('keeps a long deadline text inside what the backend accepts', () => {
+    const deadline = (text: string | null) => roadmapRequest(initialState, 'x', { opportunity: { ...job, deadline: text }, status: 'to_apply' }, []).posting!.deadline;
+    expect(deadline('Rolling, with a priority review of early applications in March')).toBe('Rolling, with a priority review of early');
+    expect(deadline('2027-01-15T23:59:59.000-08:00')).toBe('2027-01-15T23:59:59.000-08:00');
+    expect(deadline(null)).toBeNull();
+  });
+
   it('asks again when the profile or the status changes, and not when a step is ticked off', () => {
     const key = (state: typeof initialState, status: 'to_apply' | 'applied' = 'to_apply') => requestKey(roadmapRequest(state, 'x', { opportunity: job, status }, []));
     expect(key({ ...initialState, doneSteps: ['anything'] })).toBe(key(initialState));

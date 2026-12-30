@@ -82,7 +82,7 @@ export function roadmapRequest(state: AppState, goal: string, dest: Destination 
           description: '',
           tags: o.tags.slice(0, 20).map((s) => clip(s, 120)),
           location: o.location === null ? null : clip(o.location, 120),
-          deadline: o.deadline,
+          deadline: o.deadline === null ? null : clip(o.deadline, 40),
           materials: (info?.materials ?? []).slice(0, 12).map((s) => clip(s, 200)),
           prompts: (info?.prompts ?? []).slice(0, 12).map((s) => clip(s, 400)),
           sourceUrl: clip(o.sourceUrl, 400),

@@ -11,6 +11,7 @@ const nursing = roadmapRequest(initialState, 'Nursing', null, []);
 const design = roadmapRequest(initialState, 'Design', null, []);
 
 let asked: { goal: string; fresh?: boolean }[];
+/** What the writer answers with; 0 is a backend that cannot be reached. */
 let status: number;
 /** Set to make the writer take its time. */
 let ready: Promise<void> | undefined;
@@ -43,6 +44,7 @@ beforeEach(() => {
     asked.push(JSON.parse(String(init.body)) as (typeof asked)[number]);
     const roadmap = { summary: `answer ${asked.length}`, phases: [{ steps: [{}] }] };
     await ready;
+    if (status === 0) throw new TypeError('Failed to fetch');
     return new Response(JSON.stringify({ roadmap, citations: [], writer: 'cli' }), { status });
   });
 });
@@ -93,6 +95,22 @@ describe('the written roadmap', () => {
     await page.look(design);
     expect(page.summary()).toBe('answer 3');
     expect(asked).toHaveLength(3);
+  });
+
+  it.each([
+    [502, 'failed'],
+    [0, 'off'],
+  ])('keeps the roadmap on screen when a rewrite ends in a %i', async (code, shown) => {
+    const page = open();
+    await page.look(nursing);
+    status = code;
+    await page.rewrite();
+    expect(asked).toHaveLength(2);
+    expect([page.status(), page.summary()]).toEqual([shown, 'answer 1']);
+
+    const later = open();
+    await later.look(nursing);
+    expect([later.status(), later.summary()]).toEqual(['ready', 'answer 1']);
   });
 
   it.each([

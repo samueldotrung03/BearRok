@@ -79,7 +79,8 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
     }
     void call.then((result) => {
       if (!current) return;
-      setFound(typeof result === 'string' ? { key, status: result, answer: null } : { key, status: 'ready', answer: result });
+      // When a rewrite fails, the roadmap it was to replace stays.
+      setFound(typeof result === 'string' ? { key, status: result, answer: kept()[key] ?? null } : { key, status: 'ready', answer: result });
     });
     return () => {
       current = false;

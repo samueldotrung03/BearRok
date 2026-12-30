@@ -3,8 +3,14 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { initialState } from '../../data/sample.ts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { initialState, opportunities } from '../../data/sample.ts';
+import type { Opportunity } from '../../types.ts';
+import { planFor } from '../roadmap.ts';
+
+/** The feed the page is given. */
+let feed: Opportunity[] = [];
+vi.mock('../../state/live.tsx', async (load) => ({ ...(await load<typeof import('../../state/live.tsx')>()), useOpportunities: () => feed }));
 
 const store = new Map<string, string>();
 const memoryStorage = {
@@ -31,7 +37,10 @@ async function render(saved?: unknown) {
 
 // Importing a page pulls in the app shell. Under the suite's two workers the first import takes longer than Vitest's five-second default.
 describe('Today page', { timeout: 120_000 }, () => {
-  beforeEach(() => store.clear());
+  beforeEach(() => {
+    store.clear();
+    feed = [];
+  });
 
   it('renders every section for the sample student', async () => {
     const html = await render();
@@ -46,5 +55,14 @@ describe('Today page', { timeout: 120_000 }, () => {
     expect(html).toContain('Nothing tracked yet');
     expect(html).toContain('None tracked yet');
     expect(html).not.toContain('Do today');
+  });
+
+  it('counts the steps of a posting in the feed on the roadmap card', async () => {
+    feed = [{ ...opportunities[0]!, id: 'live-1' }];
+    const state = { ...initialState, extraSteps: ['live-1'], doneSteps: [] };
+    const plan = planFor(state, feed);
+    expect(plan.extras.length).toBeGreaterThan(0);
+    const html = (await render(state)).replaceAll('<!-- -->', '');
+    expect(html).toContain(`0 of ${plan.steps.length} steps done`);
   });
 });

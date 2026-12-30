@@ -7,7 +7,7 @@ export const userKey = (key: string, uid: string | null): string => (uid ? `${ke
 /** What became of the values saved before keys had an account in them: the account they are moving to, then '1' for good. */
 export const MOVED_KEY = 'bearrok.local.moved';
 
-const PAGE_KEYS = ['bearrok.applications.', 'bearrok.calendar.', 'bearrok.discover.', 'bearrok.notify.', 'bearrok.roadmap.', 'bearrok.search.'];
+const PAGE_KEYS = ['bearrok.applications.', 'bearrok.calendar.', 'bearrok.discover.', 'bearrok.notify.', 'bearrok.portal.', 'bearrok.roadmap.', 'bearrok.search.'];
 /** Not a page's own state: the guest's id for the agents, and roadmaps kept by what was asked. */
 const SHARED_KEYS = ['bearrok.discover.asker', 'bearrok.roadmap.written'];
 /** Kept for each account since before the change: its saved state and that it finished sign-up. */
@@ -40,9 +40,17 @@ export function moveSharedValues(uid: string): void {
       const value = localStorage.getItem(key);
       if (value === null) continue; // gone since, in another tab
       const own = userKey(key, uid);
-      if (localStorage.getItem(own) === null) localStorage.setItem(own, value);
+      const there = localStorage.getItem(own);
       // Something else there was saved after the move was cut short; then both are kept.
-      if (localStorage.getItem(own) === value) localStorage.removeItem(key);
+      if (there !== null && there !== value) continue;
+      // Removed first, so a full storage has room for the copy, and put back if there still is none.
+      localStorage.removeItem(key);
+      try {
+        localStorage.setItem(own, value);
+      } catch (error) {
+        localStorage.setItem(key, value);
+        throw error;
+      }
     }
     localStorage.setItem(MOVED_KEY, '1');
   } catch {

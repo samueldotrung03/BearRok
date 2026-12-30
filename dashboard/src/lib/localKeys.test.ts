@@ -1,47 +1,78 @@
-import { act, createElement } from 'react';
+import { act, createElement, isValidElement, type FunctionComponent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PortalWorkspace } from '../components/applications/portal/PortalWorkspace.tsx';
+import { usePortalLoad, type PortalLoad } from '../components/applications/portal/usePortalLoad.ts';
 import { openAsRoadmap } from '../components/discover/CareerGuide.tsx';
+import { suggest } from '../data/searchSuggestions.ts';
+import { Search } from '../pages/Search.tsx';
 import { clearDemoStorage } from '../state/store.ts';
 import { StoreProvider } from '../state/StoreProvider.tsx';
 import { clearUserKeys, MOVED_KEY, moveSharedValues, userKey } from './localKeys.ts';
 import { loadSent, notifyEnabled, saveSent } from './notify/browser.ts';
+import { clearPending, keepPending, readPending } from './portal/pending.ts';
+import type { PortalTab } from './portal/types.ts';
 import { GUIDES_KEY } from './roadmapx/journey.ts';
 import { useLocal } from './useLocal.ts';
 
 const account = vi.hoisted(() => ({ uid: null as string | null }));
 vi.mock('../auth/AuthProvider.tsx', () => ({
-  useAuth: () => (account.uid ? { status: 'signedIn', user: { uid: account.uid }, backend: 'checking' } : { status: 'signedOut', user: null }),
+  useAuth: () => (account.uid ? { status: 'signedIn', user: { uid: account.uid }, backend: 'checking', getToken: async () => null } : { status: 'signedOut', user: null, getToken: async () => null }),
 }));
+const page = vi.hoisted(() => ({ request: async (_path: string, _init?: RequestInit) => new Response('{}'), shown: null as unknown, write: (_patch: Partial<PortalTab>) => {} }));
+vi.mock('../state/live.tsx', async (original) => ({ ...(await original<object>()), useLive: () => ({ request: page.request }) }));
+// A page hands over what it would show instead of drawing it.
+vi.mock('../components/Page.tsx', async (original) => ({
+  ...(await original<object>()),
+  Page: ({ children }: { children: unknown }) => {
+    page.shown = children;
+    return null;
+  },
+}));
+vi.mock('../components/applications/portal/PortalHeader.tsx', () => ({ PortalHeader: () => null }));
+vi.mock('../components/applications/portal/TabList.tsx', () => ({ TabList: () => null }));
+vi.mock('../components/applications/portal/TabEditor.tsx', () => ({
+  TabEditor: ({ onChange }: { onChange: typeof page.write }) => {
+    page.write = onChange;
+    return null;
+  },
+}));
+vi.mock('../data/searchSuggestions.ts', async (original) => ({ ...(await original<object>()), suggest: vi.fn(() => []) }));
 
 let data: Map<string, string>;
 /** Runs before every change to storage, so a test can make one fail or let another tab in. */
 let beforeWrite = () => {};
+/** How many characters storage holds, keys and values together. */
+let limit = Infinity;
+const size = () => [...data].reduce((sum, [key, value]) => sum + key.length + value.length, 0);
 const saved = (key: string) => (data.has(key) ? (JSON.parse(data.get(key)!) as unknown) : undefined);
 
-/** React's own renderer over a page that shows nothing, so only these few members are ever asked for. */
+/** React's own renderer over pages that show nothing or empty boxes, so only these few members are ever asked for. */
+const box = () => ({ nodeType: 1, setAttribute() {}, appendChild() {}, removeChild() {} });
+function open(component: FunctionComponent) {
+  const root = createRoot({ nodeType: 1, tagName: 'DIV', addEventListener() {}, appendChild() {}, removeChild() {}, ownerDocument: { nodeType: 9, addEventListener() {}, defaultView: null, createElement: box } } as unknown as Element);
+  return {
+    as: (uid: string | null) => {
+      account.uid = uid;
+      return act(async () => root.render(createElement(StoreProvider, null, createElement(component))));
+    },
+    leave: () => act(async () => root.unmount()),
+  };
+}
+
 function mount(key: string) {
-  const root = createRoot({ nodeType: 1, tagName: 'DIV', addEventListener() {}, ownerDocument: { nodeType: 9, addEventListener() {}, defaultView: null } } as unknown as Element);
   const seen: { value: string[]; set: (next: string[] | ((now: string[]) => string[])) => void } = { value: [], set: () => {} };
   function Page() {
     [seen.value, seen.set] = useLocal<string[]>(key, []);
     return null;
   }
-  const render = () => act(async () => root.render(createElement(StoreProvider, null, createElement(Page))));
-  return {
-    seen,
-    as: (uid: string | null) => {
-      account.uid = uid;
-      return render();
-    },
-    set: (next: string[] | ((now: string[]) => string[])) => act(async () => seen.set(next)),
-    leave: () => act(async () => root.unmount()),
-  };
+  return { ...open(Page), seen, set: (next: string[] | ((now: string[]) => string[])) => act(async () => seen.set(next)) };
 }
 
 beforeEach(() => {
   data = new Map();
   beforeWrite = () => {};
+  limit = Infinity;
   account.uid = null;
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('window', { HTMLIFrameElement: class {} });
@@ -53,6 +84,7 @@ beforeEach(() => {
     getItem: (key: string) => data.get(key) ?? null,
     setItem: (key: string, value: string) => {
       beforeWrite();
+      if (size() - (data.has(key) ? key.length + data.get(key)!.length : 0) + key.length + value.length > limit) throw new Error('QuotaExceededError');
       data.set(key, value);
     },
     removeItem: (key: string) => {
@@ -139,8 +171,123 @@ describe('page state in a browser two students share', () => {
   });
 });
 
+describe('answers not yet saved to the account', () => {
+  const tab = (body: string): PortalTab => ({ id: 't1', kind: 'note', title: 'Note', prompt: '', wordLimit: null, body, files: [], source: 'student', done: false, updatedAt: '' });
+
+  it('are read, cleared and deleted for the student who wrote them', () => {
+    keepPending('opp-1', [tab("A's essay")], 'uid-a');
+    expect([readPending('opp-1', 'uid-b'), readPending('opp-1', null)]).toEqual([null, null]);
+    keepPending('opp-1', [tab("B's essay")], 'uid-b');
+    clearPending('opp-1', [tab("A's essay")], 'uid-b');
+    clearPending('opp-1', [tab("B's essay")], 'uid-b');
+    expect([readPending('opp-1', 'uid-b'), readPending('opp-1', 'uid-a')?.[0]?.body]).toEqual([null, "A's essay"]);
+    clearUserKeys('uid-a');
+    expect(data.size).toBe(0);
+  });
+
+  it('are put back for that student only, also when the account changes under an open application', async () => {
+    page.request = async () => new Response(JSON.stringify({ application: { title: 'Lab' }, portal: { tabs: [tab(`${account.uid} from the account`)], drafted: null } }));
+    const seen: [string | null, PortalLoad][] = [];
+    const Shown: FunctionComponent<{ load: PortalLoad }> = ({ load }) => {
+      seen.push([account.uid, load]);
+      return null;
+    };
+    const portal = open(() => createElement(Shown, { load: usePortalLoad('opp-1').load }));
+    const last = () => {
+      const load = seen.at(-1)![1];
+      return load.state === 'ready' ? [load.portal.tabs[0]!.body, load.restored] : load.state;
+    };
+    keepPending('opp-1', [tab("A's essay")], 'uid-a');
+    await portal.as('uid-a');
+    expect(last()).toEqual(["A's essay", true]);
+    await portal.as('uid-b');
+    expect(last()).toEqual(['uid-b from the account', false]);
+    // Not even for one frame: the workspace sends what it is given to the account at once.
+    expect(JSON.stringify(seen.filter(([uid]) => uid === 'uid-b'))).not.toContain("A's essay");
+    await portal.leave();
+  });
+
+  it('are never sent to the account of the next student', async () => {
+    vi.stubGlobal('window', { HTMLIFrameElement: class {}, addEventListener() {}, removeEventListener() {} });
+    vi.stubGlobal('document', { addEventListener() {}, removeEventListener() {} });
+    const sent: [string | null, string][] = [];
+    let reachable = false;
+    page.request = async (_path, init) => {
+      if (init?.method === 'PUT') sent.push([account.uid, String(init.body)]);
+      if (init?.method === 'PUT' && !reachable) return new Response('{}', { status: 503 });
+      return new Response(JSON.stringify({ application: { title: 'Lab', status: 'applying' }, portal: { tabs: [tab(`${account.uid} from the account`)], drafted: null } }));
+    };
+    const visit = async (uid: string) => {
+      const portal = open(() => {
+        const { load } = usePortalLoad('opp-1');
+        return load.state === 'ready' ? createElement(PortalWorkspace, { id: 'opp-1', ...load }) : null;
+      });
+      await portal.as(uid);
+      return portal;
+    };
+    const first = await visit('uid-a');
+    await act(async () => page.write({ body: "A's essay" }));
+    await first.leave();
+    reachable = true;
+    sent.length = 0;
+    await (await visit('uid-b')).leave();
+    expect(sent).toEqual([]);
+    expect(readPending('opp-1', 'uid-a')?.[0]?.body).toBe("A's essay");
+    await (await visit('uid-a')).leave();
+    expect(sent).toEqual([['uid-a', expect.stringContaining("A's essay")]]);
+    expect(readPending('opp-1', 'uid-a')).toBeNull();
+  });
+
+  it('from before the change go to the only student this browser has known, or stay for a guest', () => {
+    const plain = 'bearrok.portal.pending.opp-1';
+    const before = JSON.stringify([tab('no name on it')]);
+    const readers = (accounts: string[]) => {
+      data = new Map([[plain, before], ...accounts.map((uid): [string, string] => [`bearrok.onboarded.${uid}`, '1'])]);
+      moveSharedValues('uid-a');
+      moveSharedValues('uid-b');
+      return ['uid-a', 'uid-b', null].filter((uid) => readPending('opp-1', uid) !== null);
+    };
+    expect(readers(['uid-a'])).toEqual(['uid-a']);
+    expect(readers(['uid-a', 'uid-b'])).toEqual([null]);
+    expect(readers(['uid-b'])).toEqual([null]);
+    expect(readers([])).toEqual([null]);
+  });
+});
+
+it("does not show one student the other's last search", { timeout: 120_000 }, async () => {
+  const find = (node: ReactNode, type: string): Record<string, (event: object) => void> | null => {
+    if (Array.isArray(node)) return node.reduce((found, child) => found ?? find(child, type), null);
+    if (!isValidElement<{ children?: ReactNode }>(node)) return null;
+    return node.type === type ? (node.props as never) : find(node.props.children, type);
+  };
+  const query = () => vi.mocked(suggest).mock.lastCall![0];
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ results: [], contextParts: [], ai: false })));
+  const visit = async (uid: string | null) => {
+    const search = open(Search);
+    await search.as(uid);
+    return search;
+  };
+  const first = await visit('uid-a');
+  await act(async () => find(page.shown as ReactNode, 'input')!.onChange!({ target: { value: "A's search" } }));
+  await act(async () => find(page.shown as ReactNode, 'form')!.onSubmit!({ preventDefault() {} }));
+  await first.leave();
+  const back = await visit('uid-a');
+  expect(query()).toBe("A's search");
+  await back.as('uid-b');
+  expect(query()).toBe('');
+  await back.leave();
+
+  const again = await visit('uid-a');
+  await act(async () => find(page.shown as ReactNode, 'input')!.onChange!({ target: { value: "A's search" } }));
+  await act(async () => find(page.shown as ReactNode, 'form')!.onSubmit!({ preventDefault() {} }));
+  await again.leave();
+  const next = await visit('uid-b');
+  expect(query()).toBe('');
+  await next.leave();
+});
+
 describe('values saved before they were kept per student', () => {
-  const old = { [KEY]: '["old"]', 'bearrok.roadmap.notes': '{"s":"note"}', 'bearrok.applications.notes.opp-1': '"mine"', 'bearrok.discover.answers': '{}', 'bearrok.search.recent': '[]' };
+  const old = { [KEY]: '["old"]', 'bearrok.roadmap.notes': '{"s":"note"}', 'bearrok.applications.notes.opp-1': '"mine"', 'bearrok.discover.answers': '{}', 'bearrok.search.recent': '[]', 'bearrok.portal.pending.opp-1': '[]' };
   const elsewhere = { 'bearrok.dashboard.v3': '{}', 'bearrok.settings': '{}', 'bearrok.discover.asker': '"id"', 'bearrok.roadmap.written': '{}', 'other.site': '1' };
 
   it('are there when that student opens the page, and gone for the next one', async () => {
@@ -222,7 +369,7 @@ describe('values saved before they were kept per student', () => {
     const full = () => {
       throw new Error('QuotaExceededError');
     };
-    // The mark, a copy and a removal for each value, and the mark again.
+    // The mark, a removal and a copy for each value, and the mark again.
     const changes = Array.from({ length: 2 + 2 * Object.keys(old).length }, (_, i) => i + 1);
 
     it('loses nothing and is finished at the next sign-in', () => {
@@ -231,6 +378,18 @@ describe('values saved before they were kept per student', () => {
         for (const [key, value] of Object.entries(old)) expect([data.get(key), data.get(userKey(key, 'uid-a'))], `${key}, change ${change}`).toContain(value);
         moveSharedValues('uid-a');
         expect(Object.fromEntries(data), `change ${change}`).toEqual(moved);
+      }
+    });
+
+    it('is never hidden behind an empty page when storage is full', async () => {
+      const value = JSON.stringify(['x'.repeat(500)]);
+      for (let room = 0; room <= 700; room += 10) {
+        data = new Map(Object.entries({ ...before, [KEY]: value }));
+        limit = size() + room;
+        const calendar = mount(KEY);
+        await calendar.as('uid-a');
+        await calendar.leave();
+        expect([data.get(userKey(KEY, 'uid-a')) ?? data.get(KEY), room], 'after the visit').toEqual([value, room]);
       }
     });
 

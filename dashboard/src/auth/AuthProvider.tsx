@@ -216,7 +216,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setGuestFlag(false);
         await firebaseSignOut(auth);
       },
-      getToken: async () => (auth.currentUser ? auth.currentUser.getIdToken() : null),
+      // Not another student's after a change of account: a page it closes still sends its last edits.
+      getToken: async () => (auth.currentUser?.uid === user?.uid ? auth.currentUser : user)?.getIdToken() ?? null,
     }),
     [ready, user, guest, backend, signInEnabled, setGuestFlag],
   );

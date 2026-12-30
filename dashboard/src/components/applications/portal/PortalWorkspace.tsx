@@ -8,6 +8,7 @@ import { TAB_LIMITS, mergeFound, moveBy, moveToGap, newTab, progressOf, removeTa
 import type { Portal, PortalApplication, PortalTab, PortalTabKind } from '../../../lib/portal/types.ts';
 import { useLive } from '../../../state/live.tsx';
 import { clearPending, keepPending } from '../../../lib/portal/pending.ts';
+import { useUserId } from '../../../lib/useLocal.ts';
 import { useStore } from '../../../state/StoreProvider.tsx';
 import type { ApplicationStatus } from '../../../types.ts';
 import { Card } from '../../Page.tsx';
@@ -99,6 +100,7 @@ export function PortalWorkspace({ id, application, portal, restored = false }: {
   const liveRef = useRef(live);
   liveRef.current = live;
   const { dispatch } = useStore();
+  const uid = useUserId();
   const base = `/applications/${encodeURIComponent(id)}`;
 
   const [tabs, setTabs] = useState<PortalTab[]>(portal.tabs);
@@ -143,7 +145,7 @@ export function PortalWorkspace({ id, application, portal, restored = false }: {
         }
         if (!res.ok) throw new Error(`The account answered ${res.status}`);
         setSaveProblem(null);
-        clearPending(id, list);
+        clearPending(id, list, uid);
       },
       onState: setSaveState,
     });
@@ -173,7 +175,7 @@ export function PortalWorkspace({ id, application, portal, restored = false }: {
     tabsRef.current = next;
     setTabs(next);
     // Kept on this computer until the account has it.
-    keepPending(id, next);
+    keepPending(id, next, uid);
     saver.current?.change(next, immediate);
   };
 

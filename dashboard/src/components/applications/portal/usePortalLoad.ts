@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Portal, PortalApplication } from '../../../lib/portal/types.ts';
 import { readPending } from '../../../lib/portal/pending.ts';
+import { useUserId } from '../../../lib/useLocal.ts';
 import { useLive } from '../../../state/live.tsx';
 
 export type PortalLoad =
@@ -19,6 +20,13 @@ export function usePortalLoad(id: string | undefined): { load: PortalLoad; retry
   request.current = live.request;
   const [load, setLoad] = useState<PortalLoad>(id ? { state: 'loading' } : { state: 'missing' });
   const [attempt, setAttempt] = useState(0);
+  const uid = useUserId();
+  const [owner, setOwner] = useState(uid);
+  // Closed before anything is drawn: the workspace would save one student's answers to the other's account.
+  if (owner !== uid) {
+    setOwner(uid);
+    setLoad(id ? { state: 'loading' } : { state: 'missing' });
+  }
 
   useEffect(() => {
     if (!id) {
@@ -36,7 +44,7 @@ export function usePortalLoad(id: string | undefined): { load: PortalLoad; retry
         const body = (await res.json()) as { application?: PortalApplication; portal?: Portal };
         if (cancelled) return;
         if (!body.application || !body.portal) return setLoad({ state: 'missing' });
-        const pending = readPending(id);
+        const pending = readPending(id, uid);
         setLoad({ state: 'ready', application: body.application, portal: { tabs: pending ?? body.portal.tabs ?? [], drafted: body.portal.drafted ?? null }, restored: pending !== null });
       } catch {
         if (!cancelled) setLoad({ state: 'offline' });
@@ -45,7 +53,7 @@ export function usePortalLoad(id: string | undefined): { load: PortalLoad; retry
     return () => {
       cancelled = true;
     };
-  }, [id, attempt]);
+  }, [id, uid, attempt]);
 
   return { load, retry: () => setAttempt((n) => n + 1) };
 }

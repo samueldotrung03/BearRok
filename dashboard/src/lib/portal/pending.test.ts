@@ -11,11 +11,11 @@ const tab = (body: string): PortalTab => ({ id: 't1', kind: 'note', title: 'Note
 describe('portal edits kept until saved', () => {
   beforeEach(() => store.clear());
   it('keeps unsaved edits, and clears them only when the account has the same ones', () => {
-    keepPending('a', [tab('first draft')]);
-    keepPending('a', [tab('first draft, more')]);
-    clearPending('a', [tab('first draft')]);
-    expect(readPending('a')?.[0]?.body).toBe('first draft, more');
-    clearPending('a', [tab('first draft, more')]);
-    expect(readPending('a')).toBeNull();
+    keepPending('a', [tab('first draft')], null);
+    keepPending('a', [tab('first draft, more')], null);
+    clearPending('a', [tab('first draft')], null);
+    expect(readPending('a', null)?.[0]?.body).toBe('first draft, more');
+    clearPending('a', [tab('first draft, more')], null);
+    expect(readPending('a', null)).toBeNull();
   });
 });

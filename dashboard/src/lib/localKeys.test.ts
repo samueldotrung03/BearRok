@@ -5,13 +5,16 @@ import { PortalWorkspace } from '../components/applications/portal/PortalWorkspa
 import { usePortalLoad, type PortalLoad } from '../components/applications/portal/usePortalLoad.ts';
 import { openAsRoadmap } from '../components/discover/CareerGuide.tsx';
 import { suggest } from '../data/searchSuggestions.ts';
+import { initialState } from '../data/sample.ts';
 import { Search } from '../pages/Search.tsx';
+import { useAiRoadmap } from '../state/aiRoadmap.ts';
 import { clearDemoStorage } from '../state/store.ts';
 import { StoreProvider } from '../state/StoreProvider.tsx';
 import { clearUserKeys, MOVED_KEY, moveSharedValues, userKey } from './localKeys.ts';
 import { loadSent, notifyEnabled, saveSent } from './notify/browser.ts';
 import { clearPending, keepPending, readPending } from './portal/pending.ts';
 import type { PortalTab } from './portal/types.ts';
+import { requestKey, roadmapRequest } from './roadmapx/ai.ts';
 import { GUIDES_KEY } from './roadmapx/journey.ts';
 import { useLocal } from './useLocal.ts';
 
@@ -76,6 +79,7 @@ beforeEach(() => {
   account.uid = null;
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('window', { HTMLIFrameElement: class {} });
+  vi.stubGlobal('fetch', async () => new Response('{}', { status: 503 }));
   vi.stubGlobal('localStorage', {
     get length() {
       return data.size;
@@ -254,6 +258,85 @@ describe('answers not yet saved to the account', () => {
   });
 });
 
+describe('a written roadmap', () => {
+  const WRITTEN = 'bearrok.roadmap.written';
+  // Two new accounts with no profile ask for exactly the same thing.
+  const request = roadmapRequest(initialState, 'Nursing', null, []);
+  const answer = (summary: string) => ({ roadmap: { summary, phases: [{ steps: [{}] }] }, citations: [], writer: 'cli' });
+  let asked: string[];
+  /** Set to make the writer take its time. */
+  let ready: Promise<void> | undefined;
+  /** Every summary shown so far, with the student it was shown to. */
+  let shown: [string | null, string | undefined][];
+  const visit = () =>
+    open(() => {
+      const { answer: now } = useAiRoadmap(request);
+      return createElement(() => {
+        shown.push([account.uid, now?.roadmap.summary]);
+        return null;
+      });
+    });
+  const last = () => shown.at(-1)![1];
+
+  beforeEach(() => {
+    asked = [];
+    ready = undefined;
+    shown = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (!url.endsWith('/roadmap')) return new Response('{}', { status: 503 });
+      const uid = String(account.uid);
+      asked.push(uid);
+      await ready;
+      return new Response(JSON.stringify(answer(`for ${uid}`)));
+    });
+  });
+
+  it('is shown to the student it was written for, and kept and deleted with their account', async () => {
+    const page = visit();
+    await page.as('uid-a');
+    expect(last()).toBe('for uid-a');
+    await page.as('uid-b');
+    expect(last()).toBe('for uid-b');
+    expect(shown).not.toContainEqual(['uid-b', 'for uid-a']);
+    await page.as('uid-a');
+    expect([last(), asked]).toEqual(['for uid-a', ['uid-a', 'uid-b']]);
+    await page.leave();
+    clearUserKeys('uid-a');
+    expect([...data.keys()].filter((key) => key.startsWith(WRITTEN))).toEqual([userKey(WRITTEN, 'uid-b')]);
+  });
+
+  it('is not shared while it is still being written', async () => {
+    let finish = () => {};
+    ready = new Promise((resolve) => (finish = resolve));
+    const page = visit();
+    await page.as('uid-a');
+    await page.as('uid-b');
+    expect(asked).toEqual(['uid-a', 'uid-b']);
+    await act(async () => finish());
+    expect(last()).toBe('for uid-b');
+    expect(shown).not.toContainEqual(['uid-b', 'for uid-a']);
+    const kept = (uid: string) => Object.values(saved(userKey(WRITTEN, uid)) as object).map((one: ReturnType<typeof answer>) => one.roadmap.summary);
+    expect([kept('uid-a'), kept('uid-b')]).toEqual([['for uid-a'], ['for uid-b']]);
+    await page.leave();
+  });
+
+  it('from before the change is used by the only student this browser has known, and by nobody else', async () => {
+    const before = JSON.stringify({ [requestKey(request)]: answer('from before') });
+    const seenBy = async (known: string[], uid: string) => {
+      data = new Map([[WRITTEN, before], ...known.map((one): [string, string] => [`bearrok.onboarded.${one}`, '1'])]);
+      const page = visit();
+      await page.as(uid);
+      await page.leave();
+      return last();
+    };
+    expect(await seenBy(['uid-a'], 'uid-a')).toBe('from before');
+    expect(asked).toEqual([]);
+    expect(await seenBy(['uid-a', 'uid-b'], 'uid-a')).toBe('for uid-a');
+    expect(await seenBy(['uid-a'], 'uid-b')).toBe('for uid-b');
+    expect(data.get(WRITTEN)).toBe(before);
+  });
+});
+
 it("does not show one student the other's last search", { timeout: 120_000 }, async () => {
   const find = (node: ReactNode, type: string): Record<string, (event: object) => void> | null => {
     if (Array.isArray(node)) return node.reduce((found, child) => found ?? find(child, type), null);
@@ -287,8 +370,8 @@ it("does not show one student the other's last search", { timeout: 120_000 }, as
 });
 
 describe('values saved before they were kept per student', () => {
-  const old = { [KEY]: '["old"]', 'bearrok.roadmap.notes': '{"s":"note"}', 'bearrok.applications.notes.opp-1': '"mine"', 'bearrok.discover.answers': '{}', 'bearrok.search.recent': '[]', 'bearrok.portal.pending.opp-1': '[]' };
-  const elsewhere = { 'bearrok.dashboard.v3': '{}', 'bearrok.settings': '{}', 'bearrok.discover.asker': '"id"', 'bearrok.roadmap.written': '{}', 'other.site': '1' };
+  const old = { [KEY]: '["old"]', 'bearrok.roadmap.notes': '{"s":"note"}', 'bearrok.applications.notes.opp-1': '"mine"', 'bearrok.discover.answers': '{}', 'bearrok.search.recent': '[]', 'bearrok.portal.pending.opp-1': '[]', 'bearrok.roadmap.written': '{}' };
+  const elsewhere = { 'bearrok.dashboard.v3': '{}', 'bearrok.settings': '{}', 'bearrok.discover.asker': '"id"', 'other.site': '1' };
 
   it('are there when that student opens the page, and gone for the next one', async () => {
     data.set('bearrok.onboarded.uid-a', '1');

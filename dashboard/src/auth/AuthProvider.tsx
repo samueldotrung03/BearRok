@@ -95,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [guest, setGuest] = useState(readGuest);
   const [backend, setBackend] = useState<BackendStatus>('checking');
   const [signInEnabled, setSignInEnabled] = useState<boolean | null>(null);
+  const deleted = useRef<string | null>(null);
   useEffect(() => void forgetGoogleTokens(), []);
 
   useEffect(
@@ -203,7 +204,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!current) return;
         const token = await current.getIdToken();
         // Firebase first: if it refuses (it wants a recent sign-in), nothing has been removed yet.
-        await deleteUser(current);
+        // Marked before that, as pages close and send their last edits while it is still under way.
+        deleted.current = current.uid;
+        await deleteUser(current).catch((error: unknown) => {
+          deleted.current = null;
+          throw error;
+        });
         await fetch(`${API_URL}/api/students/me`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
         try {
           localStorage.removeItem(`bearrok.onboarded.${current.uid}`);
@@ -216,8 +222,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setGuestFlag(false);
         await firebaseSignOut(auth);
       },
-      // Not another student's after a change of account: a page it closes still sends its last edits.
-      getToken: async () => (auth.currentUser?.uid === user?.uid ? auth.currentUser : user)?.getIdToken() ?? null,
+      // Not another student's after a change of account: a page it closes still sends its last edits, unless the account is deleted.
+      getToken: async () => {
+        if (auth.currentUser?.uid === user?.uid) return auth.currentUser?.getIdToken() ?? null;
+        return user && user.uid !== deleted.current ? user.getIdToken() : null;
+      },
     }),
     [ready, user, guest, backend, signInEnabled, setGuestFlag],
   );

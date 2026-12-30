@@ -8,8 +8,8 @@ export const userKey = (key: string, uid: string | null): string => (uid ? `${ke
 export const MOVED_KEY = 'bearrok.local.moved';
 
 const PAGE_KEYS = ['bearrok.applications.', 'bearrok.calendar.', 'bearrok.discover.', 'bearrok.notify.', 'bearrok.portal.', 'bearrok.roadmap.', 'bearrok.search.'];
-/** Not a page's own state: the guest's id for the agents, and roadmaps kept by what was asked. */
-const SHARED_KEYS = ['bearrok.discover.asker', 'bearrok.roadmap.written'];
+/** Not a page's own state: the guest's id for the agents. */
+const SHARED_KEYS = ['bearrok.discover.asker'];
 /** Kept for each account since before the change: its saved state and that it finished sign-up. */
 const ACCOUNT_KEYS = ['bearrok.dashboard.v3.', 'bearrok.onboarded.'];
 

@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { API_URL } from '../auth/firebase.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { userKey } from '../lib/localKeys.ts';
 import { requestKey, type AiAnswer, type RoadmapRequest } from '../lib/roadmapx/ai.ts';
+import { useUserId } from '../lib/useLocal.ts';
 
 export type AiStatus =
   | 'writing' // asked, no answer yet
@@ -11,17 +13,17 @@ export type AiStatus =
   | 'off' // the backend has no model connected, or cannot be reached
   | 'failed'; // a model is connected but this roadmap could not be written
 
-const KEPT = 'bearrok.roadmap.written';
+const WRITTEN = 'bearrok.roadmap.written';
 const LIMIT = 16;
 
-function kept(): Record<string, AiAnswer> {
+function read(KEPT: string): Record<string, AiAnswer> {
   try {
     return JSON.parse(localStorage.getItem(KEPT) ?? '{}') as Record<string, AiAnswer>;
   } catch {
     return {};
   }
 }
-function keep(key: string, answer: AiAnswer) {
+function keep(key: string, answer: AiAnswer, KEPT: string, kept: () => Record<string, AiAnswer>) {
   try {
     const all = Object.entries({ ...kept(), [key]: answer }).slice(-LIMIT);
     localStorage.setItem(KEPT, JSON.stringify(Object.fromEntries(all)));
@@ -30,12 +32,18 @@ function keep(key: string, answer: AiAnswer) {
   }
 }
 
-/** Requests in flight, so two views of one roadmap share one call. */
-const asking = new Map<string, Promise<AiAnswer | 'off' | 'failed'>>();
+/** Each account's requests in flight, so two views of one roadmap share one call. */
+const calls = new Map<string, Map<string, Promise<AiAnswer | 'off' | 'failed'>>>();
 
 /** Asks for the written roadmap. With `on` false it asks for nothing and reports no writer. */
 export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiStatus; answer: AiAnswer | null; rewrite: () => void } {
   const auth = useAuth();
+  const uid = useUserId();
+  // Two students can ask for the same thing, but the answer is written from one's own résumé.
+  const KEPT = userKey(WRITTEN, uid);
+  const kept = () => read(KEPT);
+  if (!calls.has(KEPT)) calls.set(KEPT, new Map());
+  const asking = calls.get(KEPT)!;
   const key = requestKey(request);
   const who = auth.status === 'signedIn' ? 'me' : 'demo';
   const [found, setFound] = useState<{ key: string; status: AiStatus; answer: AiAnswer | null }>({ key: '', status: 'writing', answer: null });
@@ -63,7 +71,7 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
           if (!res.ok) return res.status === 502 ? 'failed' : 'off';
           const answer = (await res.json()) as AiAnswer;
           if (!answer.roadmap?.phases?.some((phase) => phase.steps.length > 0)) return 'failed';
-          keep(key, answer);
+          keep(key, answer, KEPT, kept);
           return answer;
         } catch {
           return 'off';
@@ -82,7 +90,13 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
     };
     // The key stands for the whole request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, who, auth.status, again, on]);
+  }, [key, uid, who, auth.status, again, on]);
+
+  const [owner, setOwner] = useState(uid);
+  if (owner !== uid) {
+    setOwner(uid);
+    setFound({ key: '', status: 'writing', answer: null });
+  }
 
   // An answer for another roadmap is never shown while this one is being fetched.
   const mine = found.key === key;

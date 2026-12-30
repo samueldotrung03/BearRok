@@ -23,7 +23,8 @@ function kept(): Record<string, AiAnswer> {
 }
 function keep(key: string, answer: AiAnswer) {
   try {
-    const all = Object.entries({ ...kept(), [key]: answer }).slice(-LIMIT);
+    const { [key]: _old, ...others } = kept();
+    const all = Object.entries({ ...others, [key]: answer }).slice(-LIMIT);
     localStorage.setItem(KEPT, JSON.stringify(Object.fromEntries(all)));
   } catch {
     // Storage is full or blocked; the roadmap is simply written again next time.
@@ -53,7 +54,7 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
       setFound({ key, status: 'ready', answer: saved });
       return;
     }
-    setFound({ key, status: 'writing', answer: null });
+    setFound((was) => ({ key, status: 'writing', answer: fresh && was.key === key ? was.answer : null }));
     let call = asking.get(key);
     if (!call) {
       call = (async () => {
@@ -80,7 +81,7 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
     void call.then((result) => {
       if (!current) return;
       // When a rewrite fails, the roadmap it was to replace stays.
-      setFound(typeof result === 'string' ? { key, status: result, answer: kept()[key] ?? null } : { key, status: 'ready', answer: result });
+      setFound((was) => (typeof result === 'string' ? { key, status: result, answer: was.answer ?? kept()[key] ?? null } : { key, status: 'ready', answer: result }));
     });
     return () => {
       current = false;
@@ -92,5 +93,5 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
   // An answer for another roadmap is never shown while this one is being fetched.
   const mine = found.key === key;
   if (!on) return { status: 'off', answer: null, rewrite: () => {} };
-  return { status: mine ? found.status : 'writing', answer: mine ? found.answer : null, rewrite: () => setAgain((n) => n + 1) };
+  return { status: mine ? found.status : 'writing', answer: mine && found.status !== 'writing' ? found.answer : null, rewrite: () => setAgain((n) => n + 1) };
 }

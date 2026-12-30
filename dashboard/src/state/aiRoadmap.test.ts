@@ -13,6 +13,8 @@ const design = roadmapRequest(initialState, 'Design', null, []);
 let asked: { goal: string; fresh?: boolean }[];
 /** What the writer answers with; 0 is a backend that cannot be reached. */
 let status: number;
+/** Set when the browser has no room left to store anything. */
+let full: boolean;
 /** Set to make the writer take its time. */
 let ready: Promise<void> | undefined;
 
@@ -35,11 +37,18 @@ function open() {
 beforeEach(() => {
   asked = [];
   status = 200;
+  full = false;
   ready = undefined;
   const data = new Map<string, string>();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('window', { HTMLIFrameElement: class {} });
-  vi.stubGlobal('localStorage', { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => void data.set(key, value) });
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (full) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      data.set(key, value);
+    },
+  });
   vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
     asked.push(JSON.parse(String(init.body)) as (typeof asked)[number]);
     const roadmap = { summary: `answer ${asked.length}`, phases: [{ steps: [{}] }] };
@@ -111,6 +120,39 @@ describe('the written roadmap', () => {
     const later = open();
     await later.look(nursing);
     expect([later.status(), later.summary()]).toEqual(['ready', 'answer 1']);
+  });
+
+  it('keeps the roadmap on screen when a rewrite fails and the browser could not store it', async () => {
+    const page = open();
+    await page.look(nursing);
+    full = true;
+    await page.rewrite();
+    expect(page.summary()).toBe('answer 2');
+    status = 502;
+    let finish = () => {};
+    ready = new Promise((resolve) => (finish = resolve));
+    await page.rewrite();
+    await page.rewrite();
+    expect([page.status(), page.summary()]).toEqual(['writing', undefined]);
+    await act(async () => finish());
+    expect([page.status(), page.summary()]).toEqual(['failed', 'answer 2']);
+    await page.look(design);
+    expect([page.status(), page.summary()]).toEqual(['failed', undefined]);
+  });
+
+  it('drops the roadmap written longest ago when it holds too many', async () => {
+    const page = open();
+    const goals = Array.from({ length: 17 }, (_, i) => roadmapRequest(initialState, `Goal ${i}`, null, []));
+    for (const goal of goals.slice(0, 16)) await page.look(goal);
+    await page.look(goals[0]!);
+    await page.rewrite();
+    await page.look(goals[16]!);
+    expect(asked).toHaveLength(18);
+    await page.look(goals[0]!);
+    expect(page.summary()).toBe('answer 17');
+    expect(asked).toHaveLength(18);
+    await page.look(goals[1]!);
+    expect(asked).toHaveLength(19);
   });
 
   it.each([

@@ -216,6 +216,21 @@ test('a different problem with the table is reported even when one was reported 
   assert.deepEqual(reports.map((m) => m.split(': ')[1]), ['the table refused a posting', 'database is down']);
 });
 
+test('two students who each hold a refused posting are each reported once, however often they save', async () => {
+  const own = await OpportunityCatalog.open(await openEmbedded(null));
+  const memory = { loadStudent: async () => null, deleteStudent: async () => {}, saveStudent: async () => {} };
+  const student = (name: string) => ({ learned: { opportunities: [posting({ sourceUrl: `https://batch.example.com/${name}`, description: 'Join us \ud83d' })] } }) as unknown as StudentMemory;
+  const reports: string[] = [];
+  const feeding = feedCatalog(memory, own, (m) => reports.push(m));
+  for (let i = 0; i < 3; i++) for (const name of ['s1', 's2']) await feeding.saveStudent(name, student(name));
+  // A save with nothing refused comes after them, and the next refusal is news again.
+  await feeding.saveStudent('s3', { learned: { opportunities: [posting()] } } as unknown as StudentMemory);
+  await feeding.saveStudent('s1', student('s1'));
+  for (let i = 0; i < 200 && reports.length < 3; i++) await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(reports.map((m) => m.match(/batch\.example\.com\/(s\d)/)?.[1]), ['s1', 's2', 's1']);
+  await own.close();
+});
+
 test('GET /api/opportunities answers with the filters applied', async () => {
   const app = new Hono();
   mountOpportunities(app, catalog);

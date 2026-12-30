@@ -8,6 +8,12 @@ export function deadlineAt(deadline: string): Date {
   return new Date(/^\d{4}-\d{2}-\d{2}$/.test(deadline) ? `${deadline}T23:59:59` : deadline);
 }
 
+/** Soonest deadline first. No deadline, or one that is not a date, comes last. */
+export function compareDeadlines(a: string | null, b: string | null): number {
+  const at = (deadline: string | null) => (deadline && deadlineAt(deadline).getTime()) || Infinity;
+  return at(a) === at(b) ? 0 : at(a) - at(b);
+}
+
 /** The same time of day, a number of calendar days earlier, whatever the clocks do in between. */
 export function daysBefore(date: Date, days: number): Date {
   const earlier = new Date(date);

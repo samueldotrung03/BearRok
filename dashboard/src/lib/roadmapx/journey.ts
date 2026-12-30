@@ -11,7 +11,7 @@ import { followUpSteps } from '../apps/followup.ts';
 import { careerKey } from '../discover/names.ts';
 import { evidenceFor } from '../pathways.ts';
 import { buildOpportunityRoadmap, currentRoadmap } from '../roadmap.ts';
-import { deadlineAt } from '../time.ts';
+import { compareDeadlines, deadlineAt } from '../time.ts';
 import { buildCoachContext, estimateHours, formatHours, whyStep } from './context.ts';
 import { modelName } from '../modelName.ts';
 
@@ -801,7 +801,7 @@ export function destinations(state: AppState, list: Opportunity[], byId: Map<str
       const opportunity = byId.get(id);
       return opportunity ? [{ opportunity, status: application.status }] : [];
     })
-    .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || (a.opportunity.deadline ?? '9').localeCompare(b.opportunity.deadline ?? '9'));
+    .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || compareDeadlines(a.opportunity.deadline, b.opportunity.deadline));
   if (tracked.length > 0) return tracked;
   return jobChoices(state, list, suggest).map((opportunity) => ({ opportunity, status: null }));
 }
@@ -819,7 +819,7 @@ export function activeApplications(state: AppState, byId: Map<string, Opportunit
       const opportunity = byId.get(id);
       return opportunity ? [{ opportunity, status: application.status }] : [];
     })
-    .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || (a.opportunity.deadline ?? '9').localeCompare(b.opportunity.deadline ?? '9'));
+    .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || compareDeadlines(a.opportunity.deadline, b.opportunity.deadline));
 }
 
 export interface Point {

@@ -47,7 +47,7 @@ import {
   type OnlyFilter,
 } from '../lib/filters.ts';
 import { planFor } from '../lib/roadmap.ts';
-import { daysUntil, dueLabel, shortDate } from '../lib/time.ts';
+import { compareDeadlines, daysUntil, dueLabel, shortDate } from '../lib/time.ts';
 import { explain, rankFeedDetailed, signalLabel, type RankedOpportunity } from '../state/ranking.ts';
 import { useStore } from '../state/StoreProvider.tsx';
 import type { Format, Opportunity, OpportunityType } from '../types.ts';
@@ -395,8 +395,7 @@ export function Feed() {
   ];
   // "Best match" keeps the ranker's order; the other two sort on one field, with blanks last.
   if (sort === 'deadline') {
-    const time = (o: Opportunity) => (o.deadline ? new Date(o.deadline).getTime() : Infinity);
-    results.sort((x, y) => time(x) - time(y));
+    results.sort((x, y) => compareDeadlines(x.deadline, y.deadline));
   } else if (sort === 'newest') {
     results.sort((x, y) => new Date(y.foundAt).getTime() - new Date(x.foundAt).getTime());
   }

@@ -1,22 +1,30 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applicationInfo, initialState, opportunities } from '../data/sample.ts';
 import type { TrackedApplication } from '../state/live.tsx';
 import { explain, rankFeedDetailed } from '../state/ranking.ts';
 import type { AppState } from '../state/store.ts';
 import type { Opportunity } from '../types.ts';
 import { googleCalendarUrl, icsFile, remindersFor } from './applications.ts';
+import { sortItems } from './apps/board.ts';
 import { readinessOf } from './apps/readiness.ts';
 import { respond } from './assistant.ts';
 import { calendarItems, dayKey } from './calendar.ts';
+import { emptyFilters, matches } from './filters.ts';
 import { menuBarData } from './menuBar.ts';
 import { dueNotifications, nextUpcoming } from './notify/plan.ts';
 import { daysLeftLabel, longDate } from './portal/dates.ts';
-import { deadlineLabel } from './portal/list.ts';
+import { deadlineLabel, sortApplications, type ListApplication } from './portal/list.ts';
 import { posterFromFacts } from './poster.ts';
-import { buildOpportunityRoadmap } from './roadmap.ts';
+import { buildOpportunityRoadmap, planFor } from './roadmap.ts';
 import { coachLine } from './roadmapMatch.ts';
-import { careerJourney } from './roadmapx/journey.ts';
+import { buildCoachContext, dueShort, dueWords } from './roadmapx/context.ts';
+import { roadmapAsText } from './roadmapx/exportText.ts';
+import { activeApplications, careerJourney, destinations } from './roadmapx/journey.ts';
+import { groupByWeek } from './roadmapx/timeline.ts';
 import { shortDate as searchDate } from './search.ts';
+import { spotlight } from './spotlight.ts';
 import { daysUntil, deadlineAt, dueLabel, shortDate } from './time.ts';
 import { calendarDaysUntil, candidateActions, closingThisWeek } from './today/today.ts';
 
@@ -143,6 +151,52 @@ describe.each(['America/Los_Angeles', 'UTC', 'Asia/Ho_Chi_Minh'])('one deadline 
     }
   });
 
+  it('is the day of an event whose roadmap was started, from its start alone', () => {
+    const event: Opportunity = { ...due(null), type: 'event', startTime: DATE };
+    const roadmap = (now: number) => {
+      vi.useFakeTimers({ toFake: ['Date'], now });
+      const ctx = buildCoachContext({ ...blank, extraSteps: [event.id] }, 6, now, [event]);
+      vi.useRealTimers();
+      return { ctx, go: ctx.steps.find((s) => s.id.endsWith(':attend'))! };
+    };
+    for (const [now, short, words] of [
+      [jan(24, 17), 'Due tomorrow', 'due tomorrow'],
+      [jan(25, 9), 'Due today', 'due today'],
+      [jan(26, 9), 'Overdue by 1 day', 'overdue by 1 day'],
+    ] as const) {
+      const { ctx, go } = roadmap(now);
+      expect(dueShort(go.due!, now)).toBe(short);
+      expect(dueWords(go.due!, now)).toBe(words);
+      expect(roadmapAsText(ctx)).toContain(`${go.title} (by Jan 25,`);
+    }
+    expect(dueShort(DATE, jan(1))).toBe('Due Jan 25');
+    const evening = { ...roadmap(jan(24)).go, id: 'evening', due: new Date(2027, 0, 24, 20).toISOString() };
+    expect(groupByWeek([roadmap(jan(24)).go, evening], jan(24))[0]!.steps.map((s) => s.id)[0]).toBe('evening');
+  });
+
+  it('sorts after everything the day before and passes the same filter as its label', () => {
+    const date = { ...due(DATE), id: 'date' };
+    const evening = { ...due(new Date(2027, 0, 24, 20).toISOString()), id: 'evening' };
+    const morning = { ...due(new Date(2027, 0, 25, 9).toISOString()), id: 'morning' };
+    const text = { ...due('Rolling'), id: 'text' };
+    const none = { ...due(null), id: 'none' };
+    const list = [none, text, date, morning, evening];
+    const soonest = ['evening', 'morning', 'date'];
+    const rows = list.map((o) => ({ ...o, opportunityId: o.id, progress: { done: 0, total: 0 } })) as unknown as ListApplication[];
+    expect(sortApplications(rows, 'soonest').map((a) => a.opportunityId).slice(0, 3)).toEqual(soonest);
+    expect(sortItems(list.map((opportunity) => ({ opportunity, score: 0 })), 'deadline').map((i) => i.opportunity.id).slice(0, 3)).toEqual(soonest);
+    const applications = Object.fromEntries(list.map((o) => [o.id, { status: 'applying' as const, drafts: {}, materialsDone: [] }]));
+    const byId = new Map(list.map((o) => [o.id, o]));
+    expect(activeApplications({ ...blank, applications }, byId).map((d) => d.opportunity.id).slice(0, 3)).toEqual(soonest);
+    expect(destinations({ ...blank, applications }, list, byId).map((d) => d.opportunity.id).slice(0, 3)).toEqual(soonest);
+    const named = list.map((o) => ({ ...o, title: o.id }));
+    expect(respond('show my deadlines', { ...blank, saved: [] }, jan(20), named).points).toEqual(soonest.map((id) => expect.stringContaining(`· ${id}`)));
+
+    const week = (now: number) => matches(date, { ...emptyFilters, deadline: 'week' }, { saved: [], liked: [], roadmap: new Set(), now });
+    expect([dueLabel(DATE, jan(17, 17)), week(jan(17, 17))]).toEqual(['8 days left', false]);
+    expect([dueLabel(DATE, jan(18, 0, 30)), week(jan(18, 0, 30))]).toEqual(['7 days left', true]);
+  });
+
   it('is over everywhere the day after', () => {
     expect(dueLabel(DATE, jan(26, 9))).toBe('Closed');
     expect(daysLeftLabel(DATE, jan(26, 9))).toBe('Closed 1 day ago');
@@ -196,6 +250,18 @@ describe('a deadline with a time of day', () => {
     expect(labels(jan(25, 11))).toEqual(['Due today', 'Due today', 'Jan 25 · due today', `${base.title} · today`]);
     expect(labels(jan(25, 17))).toEqual(['Closed', 'Closed today', 'Jan 25 · closed', undefined]);
     expect(labels(jan(26, 9))).toEqual(['Closed', 'Closed 1 day ago', 'Jan 25 · closed', undefined]);
+  });
+
+  it('is not what a step is measured by: one for an event under way is due today, not closed', () => {
+    const event = opportunities.find((o) => o.type === 'event' && o.startTime)!;
+    const evening = new Date(event.startTime!).setHours(23, 59, 59, 999);
+    const started = { ...blank, extraSteps: [event.id] };
+    const plan = planFor(started);
+    const go = plan.steps.find((s) => s.due === event.startTime)!;
+    expect(spotlight(go.title, started, evening).flatMap((g) => g.items).find((i) => i.id === `step-${go.id}`)!.subtitle).toBe('Due today');
+    const last = { ...started, doneSteps: plan.steps.filter((s) => s !== go).map((s) => s.id) };
+    expect(respond('how is my roadmap?', last, evening).text).toContain(`Next: ${go.title}, due today.`);
+    expect(coachLine({ ...plan, next: go }, evening)).toContain('It is due today.');
   });
 
   it('is not the next deadline the assistant names once it has closed', () => {
@@ -307,5 +373,35 @@ describe('steps of a posting that has closed', () => {
     const line = (now: number) => coachLine({ roadmap: { goalId: 'path-swe', goal: 'x', phases: [] } as never, planned: [], extras: [], steps: [next], doneCount: 0, percent: 0, next }, now);
     expect(line(new Date(2027, 1, 1, 9).getTime())).toContain('It is overdue.');
     expect(line(new Date(2026, 11, 31, 9).getTime())).toContain('It is due today.');
+  });
+});
+
+describe('the day of a deadline', () => {
+  /** Dates read without lib/time.ts that cannot be a deadline or a start given only as a day. */
+  const allowed: Record<string, string[]> = {
+    'components/calendar/DayView.tsx': ['new Date(item.date)'], // the time of day, on a day already chosen
+    'components/calendar/EventCard.tsx': ['new Date(iso)'], // the same, for a timed item
+    'components/calendar/TimeGrid.tsx': ['new Date(iso)', 'new Date(iso)', 'new Date(item.date)'], // the same
+    'components/discover/AskAgents.tsx': ['new Date(iso)', 'new Date(iso)'], // when a question was answered
+    'components/discover/CareerGuide.tsx': ['new Date(iso)', 'new Date(iso)'], // when a guide was written
+    'components/agents/AgentSettings.tsx': ['new Date(iso)'], // when the agents run
+    'lib/activity/view.ts': ['new Date(iso)', 'new Date(iso)'], // when an agent did something
+    'lib/cal/google.ts': ['new Date(iso)'], // a Google event with a time
+    'lib/calendar.ts': ['new Date(date)'], // a number; text goes through deadlineAt()
+    'lib/menuBar.ts': ['new Date(deadline)'], // a number deadlineAt() gave
+    'lib/portal/list.ts': ['Date.parse(deadline)', 'Date.parse(iso)'], // only whether it is a date at all
+    'lib/roadmapx/milestones.ts': ['new Date(iso)'], // when a step was done
+  };
+
+  it('is worked out in one place', () => {
+    const src = join(process.cwd(), 'src');
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !/\.test\.ts$|liquid-glass|^lib.time\.ts$/.test(f));
+    const name = String.raw`(?:\w+[!?]?\.)*(?:deadline|startTime|due|date|iso)\b!?`;
+    const read = new RegExp(String.raw`(?:new Date|Date\.parse)\(${name}\)|(?:deadline|startTime|due)\b[!?]*\.slice\(0, ?10\)|\bdeadline\b[^;\n]{0,8}\.localeCompare\(`, 'g');
+    const found = files.flatMap((f): [string, string[]][] => {
+      const hits = readFileSync(join(src, f), 'utf8').match(read);
+      return hits ? [[f.replaceAll('\\', '/'), [...hits].sort()]] : [];
+    });
+    expect(Object.fromEntries(found)).toEqual(allowed);
   });
 });

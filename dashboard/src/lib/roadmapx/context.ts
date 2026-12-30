@@ -9,6 +9,7 @@ import type { AppState } from '../../state/store.ts';
 import type { OpportunityType, Profile, RoadmapStep, StepKind } from '../../types.ts';
 import { evidenceFor } from '../pathways.ts';
 import { planFor } from '../roadmap.ts';
+import { calendarDaysUntil, shortDate } from '../time.ts';
 
 export const DAY = 86_400_000;
 
@@ -129,11 +130,7 @@ export function buildCoachContext(state: AppState, hoursPerWeek: number, now = D
  * words in line with the date shown next to them: a step dated today says "due today".
  */
 export function daysLeft(due: string, now: number): number {
-  const day = (time: number) => {
-    const d = new Date(time);
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  };
-  return Math.round((day(new Date(due).getTime()) - day(now)) / DAY);
+  return calendarDaysUntil(due, now);
 }
 
 /** The short label under a step, in the same style as the rest of the app. */
@@ -143,7 +140,7 @@ export function dueShort(due: string, now: number): string {
   if (days === 0) return 'Due today';
   if (days === 1) return 'Due tomorrow';
   if (days <= 14) return `${days} days left`;
-  return `Due ${new Date(due).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+  return `Due ${shortDate(due)}`;
 }
 
 export function formatHours(hours: number): string {

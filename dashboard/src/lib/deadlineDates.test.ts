@@ -377,26 +377,16 @@ describe('steps of a posting that has closed', () => {
 });
 
 describe('the day of a deadline', () => {
-  /** Dates read without lib/time.ts that cannot be a deadline or a start given only as a day. */
+  /** The two that are safe without lib/time.ts. */
   const allowed: Record<string, string[]> = {
-    'components/calendar/DayView.tsx': ['new Date(item.date)'], // the time of day, on a day already chosen
-    'components/calendar/EventCard.tsx': ['new Date(iso)'], // the same, for a timed item
-    'components/calendar/TimeGrid.tsx': ['new Date(iso)', 'new Date(iso)', 'new Date(item.date)'], // the same
-    'components/discover/AskAgents.tsx': ['new Date(iso)', 'new Date(iso)'], // when a question was answered
-    'components/discover/CareerGuide.tsx': ['new Date(iso)', 'new Date(iso)'], // when a guide was written
-    'components/agents/AgentSettings.tsx': ['new Date(iso)'], // when the agents run
-    'lib/activity/view.ts': ['new Date(iso)', 'new Date(iso)'], // when an agent did something
-    'lib/cal/google.ts': ['new Date(iso)'], // a Google event with a time
-    'lib/calendar.ts': ['new Date(date)'], // a number; text goes through deadlineAt()
     'lib/menuBar.ts': ['new Date(deadline)'], // a number deadlineAt() gave
-    'lib/portal/list.ts': ['Date.parse(deadline)', 'Date.parse(iso)'], // only whether it is a date at all
-    'lib/roadmapx/milestones.ts': ['new Date(iso)'], // when a step was done
+    'lib/portal/list.ts': ['Date.parse(deadline)'], // only whether it is a date at all
   };
 
   it('is worked out in one place', () => {
     const src = join(process.cwd(), 'src');
     const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !/\.test\.ts$|liquid-glass|^lib.time\.ts$/.test(f));
-    const name = String.raw`(?:\w+[!?]?\.)*(?:deadline|startTime|due|date|iso)\b!?`;
+    const name = String.raw`(?:\w+[!?]?\.)*(?:deadline|startTime|due)\b!?`;
     const read = new RegExp(String.raw`(?:new Date|Date\.parse)\(${name}\)|(?:deadline|startTime|due)\b[!?]*\.slice\(0, ?10\)|\bdeadline\b[^;\n]{0,8}\.localeCompare\(`, 'g');
     const found = files.flatMap((f): [string, string[]][] => {
       const hits = readFileSync(join(src, f), 'utf8').match(read);

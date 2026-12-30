@@ -61,6 +61,13 @@ const sortLabel: Record<Sort, string> = {
   newest: 'Newest first',
 };
 
+/** "Best match" keeps the ranker's order; the other two sort on one field, with blanks last. */
+export function sortCards(cards: Opportunity[], sort: Sort): Opportunity[] {
+  if (sort === 'deadline') return cards.sort((x, y) => compareDeadlines(x.deadline, y.deadline));
+  if (sort === 'newest') return cards.sort((x, y) => new Date(y.foundAt).getTime() - new Date(x.foundAt).getTime());
+  return cards;
+}
+
 /** Everything a student might type to find a card again. */
 function matchesQuery(o: Opportunity, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -383,7 +390,7 @@ export function Feed() {
   const searched = live.map((r) => r.opportunity).filter((o) => matchesQuery(o, query));
   // A kind chosen in the categories that the agents have found none of at all.
   const emptyKind = filters.types.length === 1 && !slides.some((r) => r.opportunity.type === filters.types[0]) ? filters.types[0]! : null;
-  const results = searched.filter((o) => matches(o, filters, context));
+  const results = sortCards(searched.filter((o) => matches(o, filters, context)), sort);
   // How many cards a choice would leave, with the search and the other filters as they are.
   const countWith = (change: Partial<Filters>) => searched.filter((o) => matches(o, { ...filters, ...change }, context)).length;
   const activeChips: { label: string; remove: () => void }[] = [
@@ -393,12 +400,6 @@ export function Feed() {
     ...filters.only.map((value) => ({ label: onlyLabel[value], remove: () => patch({ only: toggled(filters.only, value) }) })),
     ...chosenFields.map((value) => ({ label: value, remove: () => patch({ fields: toggled(chosenFields, value) }) })),
   ];
-  // "Best match" keeps the ranker's order; the other two sort on one field, with blanks last.
-  if (sort === 'deadline') {
-    results.sort((x, y) => compareDeadlines(x.deadline, y.deadline));
-  } else if (sort === 'newest') {
-    results.sort((x, y) => new Date(y.foundAt).getTime() - new Date(x.foundAt).getTime());
-  }
 
   const total = slides.length + 1; // the last screen is the "caught up" slide
 

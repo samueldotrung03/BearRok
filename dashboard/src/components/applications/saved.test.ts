@@ -4,6 +4,14 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { opportunities } from '../../data/sample.ts';
+import type { Opportunity } from '../../types.ts';
+
+// What the agents found, for the tests that need cards on the page.
+const found = vi.hoisted(() => ({ cards: [] as Opportunity[] }));
+vi.mock('../../state/live.tsx', async (original) => {
+  const live = await original<typeof import('../../state/live.tsx')>();
+  return { ...live, useLive: () => ({ ...live.useLive(), opportunities: found.cards }) };
+});
 
 const store = new Map<string, string>();
 Object.assign(globalThis, {
@@ -94,6 +102,16 @@ describe('saved details', { timeout: 120_000 }, () => {
 });
 
 describe('saved page', { timeout: 120_000 }, () => {
+  it('lists the soonest deadline first', async () => {
+    const { Saved } = await import('../../pages/Saved.tsx');
+    found.cards = [6, 2, 4].map((days) => ({ ...opportunities[0]!, id: `opp-in-${days}`, title: `Closes in ${days}`, deadline: inDays(days) }));
+    store.set('bearrok.dashboard.v3', JSON.stringify({ saved: found.cards.map((o) => o.id), applications: {}, dismissed: [] }));
+    const html = await wrap(createElement(Saved));
+    found.cards = [];
+    store.clear();
+    expect([...new Set(html.match(/Closes in \d/g))]).toEqual(['Closes in 2', 'Closes in 4', 'Closes in 6']);
+  });
+
   it('is the Saved list, and /saved?view=sheet opens the Saved spreadsheet', async () => {
     const { Saved } = await import('../../pages/Saved.tsx');
     const list = await wrap(createElement(Saved));

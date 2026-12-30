@@ -15,6 +15,8 @@ vi.mock('../auth/AuthProvider.tsx', () => ({
 }));
 
 let data: Map<string, string>;
+/** Runs before every change to storage, so a test can make one fail or let another tab in. */
+let beforeWrite = () => {};
 const saved = (key: string) => (data.has(key) ? (JSON.parse(data.get(key)!) as unknown) : undefined);
 
 /** React's own renderer over a page that shows nothing, so only these few members are ever asked for. */
@@ -39,6 +41,7 @@ function mount(key: string) {
 
 beforeEach(() => {
   data = new Map();
+  beforeWrite = () => {};
   account.uid = null;
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('window', { HTMLIFrameElement: class {} });
@@ -48,8 +51,14 @@ beforeEach(() => {
     },
     key: (index: number) => [...data.keys()][index] ?? null,
     getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
-    removeItem: (key: string) => void data.delete(key),
+    setItem: (key: string, value: string) => {
+      beforeWrite();
+      data.set(key, value);
+    },
+    removeItem: (key: string) => {
+      beforeWrite();
+      data.delete(key);
+    },
   });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -131,10 +140,11 @@ describe('page state in a browser two students share', () => {
 });
 
 describe('values saved before they were kept per student', () => {
-  const old = { [KEY]: '["old"]', 'bearrok.roadmap.notes': '{"s":"note"}', 'bearrok.applications.notes.opp-1': '"mine"', 'bearrok.discover.answers': '{}' };
+  const old = { [KEY]: '["old"]', 'bearrok.roadmap.notes': '{"s":"note"}', 'bearrok.applications.notes.opp-1': '"mine"', 'bearrok.discover.answers': '{}', 'bearrok.search.recent': '[]' };
   const elsewhere = { 'bearrok.dashboard.v3': '{}', 'bearrok.settings': '{}', 'bearrok.discover.asker': '"id"', 'bearrok.roadmap.written': '{}', 'other.site': '1' };
 
   it('are there when that student opens the page, and gone for the next one', async () => {
+    data.set('bearrok.onboarded.uid-a', '1');
     data.set(KEY, JSON.stringify(['old']));
     const page = mount(KEY);
     await page.as('uid-a');
@@ -143,8 +153,8 @@ describe('values saved before they were kept per student', () => {
     expect(page.seen.value).toEqual([]);
   });
 
-  it('go to the first student who signs in, once', () => {
-    data = new Map(Object.entries({ ...old, ...elsewhere }));
+  it.each(['bearrok.dashboard.v3.uid-a', 'bearrok.onboarded.uid-a'])('go to the only student this browser has known, once, by %s', (known) => {
+    data = new Map(Object.entries({ ...old, ...elsewhere, [known]: '1' }));
     moveSharedValues('uid-a');
     for (const [key, value] of Object.entries(old)) {
       expect(data.get(userKey(key, 'uid-a')), key).toBe(value);
@@ -161,7 +171,105 @@ describe('values saved before they were kept per student', () => {
     expect(data.get(KEY)).toBe('["guest"]');
   });
 
+  it('stay where they are, in nobody\'s account, when another student used this browser', async () => {
+    const before = { ...old, ...elsewhere, 'bearrok.dashboard.v3.uid-a': '{}', 'bearrok.onboarded.uid-a': '1' };
+    data = new Map(Object.entries(before));
+    // What the Calendar page shows, and sends to the signed-in student's Google Calendar, is this value.
+    const page = mount(KEY);
+    await page.as('uid-b');
+    expect(page.seen.value).toEqual([]);
+    for (const [key, value] of Object.entries(before)) expect(data.get(key), key).toBe(value);
+
+    // The first student's account does not take them either, not even once the other one is deleted.
+    await page.as('uid-a');
+    expect(page.seen.value).toEqual([]);
+    clearUserKeys('uid-b');
+    localStorage.removeItem('bearrok.onboarded.uid-b');
+    moveSharedValues('uid-a');
+    for (const [key, value] of Object.entries(old)) expect(data.get(key), key).toBe(value);
+  });
+
+  it('stay where they are when two students used this browser, whoever signs in first', () => {
+    data = new Map(Object.entries({ ...old, 'bearrok.dashboard.v3.uid-a': '{}', 'bearrok.dashboard.v3.uid-b': '{}' }));
+    moveSharedValues('uid-a');
+    moveSharedValues('uid-b');
+    for (const [key, value] of Object.entries(old)) expect(data.get(key), key).toBe(value);
+    expect(data.has(userKey(KEY, 'uid-a')) || data.has(userKey(KEY, 'uid-b'))).toBe(false);
+  });
+
+  it('stay where they are when no student has signed in on this browser before', () => {
+    data = new Map(Object.entries({ ...old, ...elsewhere }));
+    moveSharedValues('uid-a');
+    data.set('bearrok.dashboard.v3.uid-a', '{}');
+    moveSharedValues('uid-a');
+    for (const [key, value] of Object.entries(old)) expect(data.get(key), key).toBe(value);
+    expect([...data.keys()].filter((key) => key.endsWith('.uid-a'))).toEqual(['bearrok.dashboard.v3.uid-a']);
+  });
+
+  describe('when the move is cut short', () => {
+    const before = { ...old, ...elsewhere, 'bearrok.onboarded.uid-a': '1' };
+    const moved = { ...Object.fromEntries(Object.entries(old).map(([key, value]) => [userKey(key, 'uid-a'), value])), ...elsewhere, 'bearrok.onboarded.uid-a': '1', [MOVED_KEY]: '1' };
+    /** Starts from the old values and runs `then` just before the given change to storage. */
+    const interruptAt = (change: number, then: () => void) => {
+      data = new Map(Object.entries(before));
+      let n = 0;
+      beforeWrite = () => {
+        if (++n === change) then();
+      };
+      moveSharedValues('uid-a');
+      beforeWrite = () => {};
+    };
+    const full = () => {
+      throw new Error('QuotaExceededError');
+    };
+    // The mark, a copy and a removal for each value, and the mark again.
+    const changes = Array.from({ length: 2 + 2 * Object.keys(old).length }, (_, i) => i + 1);
+
+    it('loses nothing and is finished at the next sign-in', () => {
+      for (const change of changes) {
+        interruptAt(change, full);
+        for (const [key, value] of Object.entries(old)) expect([data.get(key), data.get(userKey(key, 'uid-a'))], `${key}, change ${change}`).toContain(value);
+        moveSharedValues('uid-a');
+        expect(Object.fromEntries(data), `change ${change}`).toEqual(moved);
+      }
+    });
+
+    it('is not taken over by another student who signs in before it is finished', () => {
+      const others = { 'bearrok.onboarded.uid-b': '1', [userKey(KEY, 'uid-b')]: '["B"]' };
+      // Without even the first mark nothing has been given to anyone, and now two students are known.
+      for (const change of changes) {
+        interruptAt(change, full);
+        moveSharedValues('uid-b');
+        expect([...data.keys()].filter((key) => key.includes('uid-b')), `change ${change}`).toEqual([]);
+        for (const [key, value] of Object.entries(others)) data.set(key, value);
+        moveSharedValues('uid-a');
+        expect(Object.fromEntries(data), `change ${change}`).toEqual({ ...(change === 1 ? before : moved), ...others, [MOVED_KEY]: '1' });
+      }
+    });
+
+    it('comes out the same when another tab moves them at the same time', () => {
+      for (const change of changes) {
+        interruptAt(change, () => moveSharedValues('uid-a'));
+        expect(Object.fromEntries(data), `before change ${change}`).toEqual(moved);
+      }
+    });
+
+    it('puts nothing back when another tab clears the device at the same time', () => {
+      interruptAt(2, () => data.clear());
+      expect([...data.values()]).not.toContain(null);
+    });
+
+    it('does not replace what the student has saved since', () => {
+      interruptAt(2, full);
+      data.set(userKey(KEY, 'uid-a'), '["newer"]');
+      moveSharedValues('uid-a');
+      expect(data.get(userKey(KEY, 'uid-a'))).toBe('["newer"]');
+      expect(data.get(KEY)).toBe('["old"]');
+    });
+  });
+
   it('are not moved again after the device is cleared', () => {
+    data.set('bearrok.onboarded.uid-a', '1');
     moveSharedValues('uid-a');
     clearDemoStorage(localStorage);
     data.set(KEY, '["guest"]');

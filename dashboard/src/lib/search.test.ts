@@ -1,17 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { addRecent, answerParts, clearRecent, recentSearches, shortDate } from './search.ts';
+import { describe, expect, it } from 'vitest';
+import { addRecent, answerParts, recentSearches, shortDate } from './search.ts';
 
 // Importing a page pulls in the app shell. Under the suite's two workers the first import takes longer than Vitest's five-second default.
 describe('search', { timeout: 120_000 }, () => {
-  beforeEach(() => {
-    const data = new Map<string, string>();
-    globalThis.localStorage = {
-      getItem: (k: string) => data.get(k) ?? null,
-      setItem: (k: string, v: string) => void data.set(k, v),
-      removeItem: (k: string) => void data.delete(k),
-    } as Storage;
-  });
-
   it('reads the answer into paragraphs, bold runs and citations that point at real results', () => {
     const parts = answerParts('The **Stripe** internship is open [1], and Lyft has one [2] [9].\n\n## Also\nSee [3].', 2);
     expect(parts).toHaveLength(2);
@@ -30,14 +21,13 @@ describe('search', { timeout: 120_000 }, () => {
     expect(parts[1]).toEqual([{ kind: 'text', text: 'Also\nSee ', bold: false }, { kind: 'text', text: '.', bold: false }]);
   });
 
-  it('keeps recent searches newest first, once each, and clears them', () => {
+  it('keeps recent searches newest first, once each', () => {
     let list = addRecent([], 'stripe internship', 'internship');
     list = addRecent(list, 'hackathons', 'hackathon');
     list = addRecent(list, 'Stripe Internship', 'all');
     expect(list.map((r) => r.q)).toEqual(['Stripe Internship', 'hackathons']);
-    expect(recentSearches()).toEqual(list);
-    expect(clearRecent()).toEqual([]);
-    expect(recentSearches()).toEqual([]);
+    expect(recentSearches([...list, { kind: 'all' }, null])).toEqual(list);
+    expect(recentSearches({ q: 'not a list' })).toEqual([]);
   });
 
   it('writes deadlines short, with the year only when it is not this year', () => {

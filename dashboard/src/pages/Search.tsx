@@ -13,10 +13,10 @@ import { logoUrl, suggest, type Company, type Suggestion } from '../data/searchS
 import {
   addRecent,
   answerParts,
-  clearRecent,
   DEFAULT_FILTERS,
   KINDS,
   ORIGIN_LABEL,
+  RECENT_KEY,
   recentSearches,
   searchOwn,
   searchWeb,
@@ -24,10 +24,12 @@ import {
   shortDate,
   TIMES,
   type Origin,
+  type Recent,
   type SearchAnswer,
   type SearchFilters,
   type SearchResult,
 } from '../lib/search.ts';
+import { useLocal } from '../lib/useLocal.ts';
 import '../styles/search.css';
 import { modelName } from '../lib/modelName.ts';
 
@@ -63,7 +65,8 @@ export function Search() {
   const [filters, setFilters] = useState<SearchFilters>(kept.filters);
   const [run, setRun] = useState<Run>(() => restoredRun(kept.run));
   const [text, setText] = useState(kept.run.q);
-  const [recent, setRecent] = useState(recentSearches);
+  const [savedRecent, setRecent] = useLocal<Recent[]>(RECENT_KEY, []);
+  const recent = useMemo(() => recentSearches(savedRecent), [savedRecent]);
   const [tab, setTab] = useState<'all' | Origin>('all');
   const abort = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -88,7 +91,7 @@ export function Search() {
     abort.current = ctrl;
     setText(q);
     setTab('all');
-    setRecent((list) => addRecent(list, q, f.kind));
+    setRecent((list) => addRecent(recentSearches(list), q, f.kind));
     setRun({ ...EMPTY, q, phase: 'own' });
     const token = await auth.getToken().catch(() => null);
     let own: SearchResult[] = [];
@@ -191,7 +194,7 @@ export function Search() {
                 active={active}
                 onHover={setActive}
                 onPick={pick}
-                onClearRecent={() => setRecent(clearRecent())}
+                onClearRecent={() => setRecent([])}
               />
             )}
           </div>

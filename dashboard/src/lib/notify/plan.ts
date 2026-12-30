@@ -3,7 +3,7 @@
 // was already sent is never announced again.
 import type { CalendarItem } from '../calendar.ts';
 import { dayKey, kindLabel } from '../calendar.ts';
-import { shortDate } from '../time.ts';
+import { deadlineAt, shortDate } from '../time.ts';
 
 export type NotifyItem = Pick<CalendarItem, 'id' | 'date' | 'day' | 'title' | 'kind' | 'priority' | 'why' | 'done'>;
 
@@ -58,7 +58,7 @@ function candidateFor(item: NotifyItem, today: string, now: number): Candidate |
   if (item.kind === 'deadline') {
     // Only deadlines the student committed to; a deadline already past its time is closed.
     if (item.priority !== 'must' || days < 0 || days > 3) return null;
-    if (new Date(item.date).getTime() < now) return null;
+    if (deadlineAt(item.date).getTime() < now) return null;
     if (days === 0) {
       return { key: `${item.id}@due-today`, title: `Due today: ${item.title}`, body: join('The application closes today.', reason), urgency: 0, date: item.date, line: `${item.title} (due today)` };
     }
@@ -125,7 +125,7 @@ export function dueNotifications(items: NotifyItem[], now: number, alreadySent: 
 export function nextUpcoming(items: NotifyItem[], now: number): PlannedNotification | null {
   const today = dayKey(now);
   const next = items
-    .filter((item) => !item.done && item.day >= today && !(item.kind === 'deadline' && new Date(item.date).getTime() < now))
+    .filter((item) => !item.done && item.day >= today && !(item.kind === 'deadline' && deadlineAt(item.date).getTime() < now))
     .sort((a, b) => a.day.localeCompare(b.day) || (a.priority === b.priority ? 0 : a.priority === 'must' ? -1 : 1) || a.date.localeCompare(b.date))[0];
   if (!next) return null;
   const days = daysBetween(today, next.day);

@@ -11,6 +11,7 @@ import { followUpSteps } from '../apps/followup.ts';
 import { careerKey } from '../discover/names.ts';
 import { evidenceFor } from '../pathways.ts';
 import { buildOpportunityRoadmap, currentRoadmap } from '../roadmap.ts';
+import { deadlineAt } from '../time.ts';
 import { buildCoachContext, estimateHours, formatHours, whyStep } from './context.ts';
 import { modelName } from '../modelName.ts';
 
@@ -286,7 +287,7 @@ export function careerJourney(base: AppState, now = Date.now(), skip: string[] =
     if (!opportunityPaths[o.id]?.includes(roadmap.goalId) || linked.has(o.id) || state.dismissed.includes(o.id)) continue;
     const kind: StepKind = o.type === 'club' ? 'join' : o.type === 'event' || o.type === 'hackathon' ? 'attend' : 'apply';
     add(kind, [
-      option(`opp-${o.id}`, kind, kind === 'join' ? `Join ${o.title}` : kind === 'attend' ? `Go to ${o.title}` : `${o.title} at ${o.organizer}`, `From ${o.organizer}, in your feed for this career. ${o.deadline ? `It closes ${new Date(o.deadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : 'No closing date is listed.'}`, {
+      option(`opp-${o.id}`, kind, kind === 'join' ? `Join ${o.title}` : kind === 'attend' ? `Go to ${o.title}` : `${o.title} at ${o.organizer}`, `From ${o.organizer}, in your feed for this career. ${o.deadline ? `It closes ${deadlineAt(o.deadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : 'No closing date is listed.'}`, {
         hours: kind === 'apply' ? 4 : 2,
         done: done.has(`opt-${roadmap.goalId}:opp-${o.id}`) || state.applications[o.id]?.status === 'applied',
         strength: state.applications[o.id] ? 'You are tracking this' : state.saved.includes(o.id) ? 'You saved this' : null,

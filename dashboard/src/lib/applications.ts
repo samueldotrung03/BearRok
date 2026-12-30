@@ -2,6 +2,7 @@
 // section 6 of backend/AGENT_SYSTEM.md: four statuses, reminders at 7 days, 2 days and the day of
 // the deadline while the student still has to apply, and a calendar entry that needs no sign-in.
 import type { Application, ApplicationInfo, ApplicationStatus, Opportunity } from '../types.ts';
+import { daysBefore, deadlineAt } from './time.ts';
 
 export const STATUSES: ApplicationStatus[] = ['interested', 'to_apply', 'applying', 'applied'];
 
@@ -13,8 +14,6 @@ export const statusLabel: Record<ApplicationStatus, string> = {
   applied: 'Applied',
 };
 
-const DAY = 86_400_000;
-
 export interface Reminder {
   label: string;
   at: string;
@@ -25,14 +24,14 @@ export interface Reminder {
 /** Reminders exist only while there is still something to send, and only when a deadline is known. */
 export function remindersFor(status: ApplicationStatus, deadline: string | null, now = Date.now()): Reminder[] {
   if (!deadline || (status !== 'to_apply' && status !== 'applying')) return [];
-  const due = new Date(deadline).getTime();
+  const due = deadlineAt(deadline);
   return [
     { label: '7 days before', days: 7 },
     { label: '2 days before', days: 2 },
     { label: 'On the day', days: 0 },
   ].map(({ label, days }) => {
-    const at = due - days * DAY;
-    return { label, at: new Date(at).toISOString(), past: at < now };
+    const at = daysBefore(due, days);
+    return { label, at: at.toISOString(), past: at.getTime() < now };
   });
 }
 
@@ -49,7 +48,7 @@ const dateStamp = (date: Date) => `${date.getFullYear()}${pad(date.getMonth() + 
 
 /** An all-day entry on the deadline: the start day and, as calendars expect, the day after. */
 function allDay(deadline: string): [string, string] {
-  const start = new Date(deadline);
+  const start = deadlineAt(deadline);
   return [dateStamp(start), dateStamp(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1))];
 }
 

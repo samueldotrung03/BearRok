@@ -2,10 +2,9 @@
 // written, what is gathered and how much time is left for the rest. The deadline is only ever the
 // posting's own: when the posting states none, the next action is to confirm it, never to assume one.
 import { statusLabel } from '../applications.ts';
+import { daysUntil } from '../time.ts';
 import type { Application, ApplicationInfo, ApplicationStatus, Opportunity } from '../../types.ts';
 import { countWords, findBlanks, parseLimit, shortPrompt } from './text.ts';
-
-const DAY = 86_400_000;
 
 export type DraftState = 'empty' | 'started' | 'ready';
 
@@ -55,10 +54,9 @@ export interface Readiness {
   urgency: number;
 }
 
-/** Whole days until a deadline, counting the rest of today as part of day 0. */
+/** Calendar days until a deadline: 0 on its day, negative once it has passed. */
 export function daysLeftUntil(deadline: string | null, now = Date.now()): number | null {
-  if (!deadline) return null;
-  return Math.ceil((new Date(deadline).getTime() - now) / DAY);
+  return deadline ? daysUntil(deadline, now) : null;
 }
 
 function why(daysLeft: number | null, remaining: number): string {

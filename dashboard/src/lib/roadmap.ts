@@ -4,6 +4,7 @@ import { applicationInfo, opportunities, pathProfiles, roadmaps, skillOptions } 
 import { extraStepId, type AppState } from '../state/store.ts';
 import type { ApplicationInfo, Opportunity, Roadmap, RoadmapStep, StepKind } from '../types.ts';
 import { evidenceFor, orderByEvidence } from './pathways.ts';
+import { daysBefore, deadlineAt } from './time.ts';
 
 /**
  * The roadmap for a goal as the student sees it: the plan's steps, ordered inside each phase by
@@ -13,8 +14,6 @@ export function currentRoadmap(goalId: string): Roadmap {
   const roadmap = roadmaps.find((r) => r.goalId === goalId) ?? roadmaps[0]!;
   return orderByEvidence(roadmap, evidenceFor(roadmap, pathProfiles));
 }
-
-const DAY = 86_400_000;
 
 /**
  * Builds the roadmap for one opportunity, when the student asks for it: what to get ready and by
@@ -28,10 +27,14 @@ export function buildOpportunityRoadmap(
   now = Date.now(),
 ): RoadmapStep[] {
   const end = o.deadline ?? o.startTime;
-  // A date that many days before the deadline, never in the past. Null when no date is stated.
+  // A date that many days before the deadline, or null when no date is stated. While the posting is
+  // open a day already gone by becomes today; once it has closed the dates stay put and are overdue.
   const before = (days: number): string | null => {
     if (!end) return null;
-    return new Date(Math.max(now, new Date(end).getTime() - days * DAY)).toISOString();
+    const closes = deadlineAt(end);
+    const due = daysBefore(closes, days);
+    if (due.getTime() >= now || closes.getTime() < now) return due.toISOString();
+    return new Date(Math.min(closes.getTime(), new Date(now).setHours(23, 59, 59, 0))).toISOString();
   };
   const steps: RoadmapStep[] = [];
   const add = (key: string, kind: StepKind, title: string, detail: string, due: string | null) =>

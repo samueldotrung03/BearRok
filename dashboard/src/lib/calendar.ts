@@ -8,7 +8,7 @@ import { extraStepId } from '../state/store.ts';
 import { remindersFor, statusLabel } from './applications.ts';
 import { evidenceFor } from './pathways.ts';
 import { planFor } from './roadmap.ts';
-import { shortDate } from './time.ts';
+import { deadlineAt, shortDate } from './time.ts';
 
 export type CalendarKind = 'deadline' | 'reminder' | 'starts' | 'step';
 /** "must": the student committed to it. "should": it helps, and nothing breaks if it slips. */
@@ -39,7 +39,7 @@ export const kindLabel: Record<CalendarKind, string> = {
 };
 
 export function dayKey(date: Date | string | number): string {
-  const d = new Date(date);
+  const d = typeof date === 'string' ? deadlineAt(date) : new Date(date);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 

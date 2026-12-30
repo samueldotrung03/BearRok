@@ -1,6 +1,6 @@
 // Asks the backend's writer for a roadmap and keeps the answer, so the page can show the
 // rule-built draft at once and swap in Grok's roadmap when it arrives.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../auth/firebase.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { requestKey, type AiAnswer, type RoadmapRequest } from '../lib/roadmapx/ai.ts';
@@ -40,11 +40,15 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
   const who = auth.status === 'signedIn' ? 'me' : 'demo';
   const [found, setFound] = useState<{ key: string; status: AiStatus; answer: AiAnswer | null }>({ key: '', status: 'writing', answer: null });
   const [again, setAgain] = useState(0);
+  const rewritten = useRef(0);
 
   useEffect(() => {
     if (auth.status === 'loading' || !on) return;
     let current = true;
-    const saved = again === 0 ? kept()[key] : undefined;
+    // Each click on Rewrite asks for one new answer, for the roadmap on screen when it was clicked.
+    const fresh = again !== rewritten.current;
+    rewritten.current = again;
+    const saved = fresh || asking.has(key) ? undefined : kept()[key];
     if (saved) {
       setFound({ key, status: 'ready', answer: saved });
       return;
@@ -58,9 +62,9 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
           const res = await fetch(`${API_URL}/api/students/${who}/roadmap`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-            body: JSON.stringify(request),
+            body: JSON.stringify(fresh ? { ...request, fresh } : request),
           });
-          if (!res.ok) return res.status === 502 ? 'failed' : 'off';
+          if (!res.ok) return res.status === 503 ? 'off' : 'failed';
           const answer = (await res.json()) as AiAnswer;
           if (!answer.roadmap?.phases?.some((phase) => phase.steps.length > 0)) return 'failed';
           keep(key, answer);

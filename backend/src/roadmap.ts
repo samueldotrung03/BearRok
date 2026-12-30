@@ -57,6 +57,8 @@ export const RoadmapRequest = z.object({
   done: list(30, 200),
   /** Recommendations the student said are not for them. */
   setAside: list(30, 200),
+  /** Write it again even when this request was answered before. The new answer replaces the kept one. */
+  fresh: z.boolean().default(false),
 });
 export type RoadmapRequest = z.infer<typeof RoadmapRequest>;
 
@@ -199,13 +201,17 @@ export type RoadmapWriter = (request: RoadmapRequest) => Promise<GrokResult<Road
 export function cached(write: RoadmapWriter, limit = 200): RoadmapWriter {
   const kept = new Map<string, Promise<GrokResult<Roadmap>>>();
   return (request) => {
-    const key = createHash('sha256').update(JSON.stringify(request)).digest('hex');
-    let answer = kept.get(key);
+    const { fresh, ...asked } = request;
+    const key = createHash('sha256').update(JSON.stringify(asked)).digest('hex');
+    let answer = fresh ? undefined : kept.get(key);
     if (!answer) {
-      answer = write(request);
-      kept.set(key, answer);
+      const written = write(request);
+      answer = written;
+      kept.set(key, written);
       // A failed call is not remembered, and the oldest answers make room.
-      answer.catch(() => kept.delete(key));
+      written.catch(() => {
+        if (kept.get(key) === written) kept.delete(key);
+      });
       if (kept.size > limit) kept.delete(kept.keys().next().value!);
     }
     return answer;

@@ -108,8 +108,8 @@ export interface RoadmapGlance {
   next: RoadmapStep[];
 }
 
-export function roadmapGlance(state: AppState, limit = 3): RoadmapGlance {
-  const plan = planFor(state);
+export function roadmapGlance(state: AppState, found: Opportunity[], limit = 3): RoadmapGlance {
+  const plan = planFor(state, found);
   return {
     goal: plan.roadmap.goal,
     percent: plan.percent,

@@ -64,7 +64,7 @@ export function respond(input: string, state: AppState, now = Date.now(), pool: 
   const text = input.toLowerCase().trim();
   const visible = pool.filter((o) => !state.dismissed.includes(o.id));
   const ranked = rankFeed(visible, state, now);
-  const plan = planFor(state);
+  const plan = planFor(state, pool);
   const items = calendarItems(state, now, pool).filter((item) => !item.done);
   const today = dayKey(now);
   const named = findOpportunity(text, visible);

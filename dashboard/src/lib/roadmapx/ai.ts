@@ -80,8 +80,8 @@ export function roadmapRequest(state: AppState, goal: string, dest: Destination 
           type: o.type,
           // The app holds no full description; the writer reads the posting at its source.
           description: '',
-          tags: o.tags.slice(0, 20),
-          location: o.location,
+          tags: o.tags.slice(0, 20).map((s) => clip(s, 120)),
+          location: o.location === null ? null : clip(o.location, 120),
           deadline: o.deadline,
           materials: (info?.materials ?? []).slice(0, 12).map((s) => clip(s, 200)),
           prompts: (info?.prompts ?? []).slice(0, 12).map((s) => clip(s, 400)),

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { initialState, opportunities } from '../../data/sample.ts';
 import type { AppState } from '../../state/store.ts';
 import type { Opportunity } from '../../types.ts';
-import { currentRoadmap } from '../roadmap.ts';
+import { currentRoadmap, planFor } from '../roadmap.ts';
 import {
   briefSentence,
   buildToday,
@@ -152,6 +152,23 @@ describe('the brief', () => {
       saved: ['test-past', 'test-far'],
     };
     expect(closingThisWeek(state, list, NOW)).toEqual([]);
+  });
+});
+
+describe('a roadmap started for a posting the agents found', () => {
+  const live = { ...opportunities.find((o) => o.id === 'opp-northwind-swe')!, id: 'live-1', title: 'Live Systems Intern', deadline: inDays(30) };
+  const started: AppState = { ...fresh, extraSteps: [live.id] };
+  const steps = planFor(started, [live]).extras;
+
+  it('counts toward the progress shown', () => {
+    const done = { ...started, doneSteps: steps.slice(0, 3).map((s) => s.id) };
+    const plan = planFor(done, [live]);
+    expect(buildToday(done, [live], NOW).progress).toMatchObject({ doneSteps: 3, totalSteps: plan.steps.length, percent: plan.percent });
+  });
+
+  it('offers its next step once the goal has none left', () => {
+    const state = { ...started, doneSteps: allPlannedSteps };
+    expect(candidateActions(state, [live], NOW).map((a) => a.id)).toContain(`step-${steps[0]!.id}`);
   });
 });
 

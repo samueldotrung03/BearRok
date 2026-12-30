@@ -214,7 +214,7 @@ export function candidateActions(state: AppState, list: Opportunity[], now = Dat
 
   // The roadmap's next step is always a candidate, dated or not, so the list is never empty
   // while there is still a plan to work on.
-  const plan = planFor(state);
+  const plan = planFor(state, list);
   const next = plan.next;
   if (next && !actions.some((a) => a.id === `step-${next.id}`)) {
     const own = next.opportunityId ? byId.get(next.opportunityId) : undefined;
@@ -265,8 +265,8 @@ export function newForYou(state: AppState, list: Opportunity[], now = Date.now()
     .map((ranked) => ({ opportunity: ranked.opportunity, signal: signalLabel[ranked.signals[0] ?? 'explore'] }));
 }
 
-export function progressSummary(state: AppState): ProgressSummary {
-  const plan = planFor(state);
+export function progressSummary(state: AppState, list: Opportunity[]): ProgressSummary {
+  const plan = planFor(state, list);
   const counts = new Map<ApplicationStatus, number>();
   for (const application of Object.values(state.applications)) counts.set(application.status, (counts.get(application.status) ?? 0) + 1);
   return {
@@ -341,7 +341,7 @@ export function buildToday(state: AppState, list: Opportunity[], now = Date.now(
     closing,
     fresh,
     newForYou: newForYou(state, list, now),
-    progress: progressSummary(state),
+    progress: progressSummary(state, list),
     questions: askQuestions({ closing, fresh }),
   };
 }

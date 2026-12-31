@@ -187,8 +187,9 @@ const DAY_MS = 86_400_000;
  * UTC in its place would be the evening before for a student in California.
  */
 export function storedDeadline(deadline: string): string {
-  const at = new Date(deadline).toISOString();
-  return at.slice(0, 10) === deadline ? deadline : at;
+  const text = deadline.trim();
+  const at = new Date(text).toISOString();
+  return at.slice(0, 10) === text ? text : at;
 }
 
 /** A week before, two days before, and the day of the deadline. Ones already in the past are left out. */

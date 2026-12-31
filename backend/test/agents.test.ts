@@ -856,7 +856,7 @@ test('deadlines: a posting with none on its own pages gets one from another list
 });
 
 test('deadlines: another listing\'s day is the same day in every time zone, and its time is kept', async () => {
-  for (const [given, stored] of [['2027-01-15', '2027-01-15'], ['2027-01-15T17:00:00-08:00', '2027-01-16T01:00:00.000Z']] as const) {
+  for (const [given, stored] of [['2027-01-15', '2027-01-15'], ['2027-01-15 ', '2027-01-15'], ['2027-01-15T17:00:00-08:00', '2027-01-16T01:00:00.000Z']] as const) {
     class Listed extends SimBrain {
       override async extract(...args: Parameters<SimBrain['extract']>) {
         const c = await super.extract(...args);
@@ -878,7 +878,7 @@ test('deadlines: another listing\'s day is the same day in every time zone, and 
     const days = Object.fromEntries(['America/Los_Angeles', 'UTC', 'Asia/Ho_Chi_Minh'].map((zone) => [zone, shown(zone)]));
     const same = ['2027-01-15', '2027-01-08'];
     const next = ['2027-01-16', '2027-01-09'];
-    assert.deepEqual(days, given === stored ? { 'America/Los_Angeles': same, UTC: same, 'Asia/Ho_Chi_Minh': same } : { 'America/Los_Angeles': same, UTC: next, 'Asia/Ho_Chi_Minh': next });
+    assert.deepEqual(days, stored.length === 10 ? { 'America/Los_Angeles': same, UTC: same, 'Asia/Ho_Chi_Minh': same } : { 'America/Los_Angeles': same, UTC: next, 'Asia/Ho_Chi_Minh': next });
   }
 });
 

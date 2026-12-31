@@ -34,6 +34,9 @@ export function daysUntil(iso: string, now = Date.now()): number {
   return now > deadlineAt(iso).getTime() ? Math.min(-1, days) : days;
 }
 
+/** The browser's time zone, for the backend to write days as they fall for the student. */
+export const timeZoneQuery = () => `timeZone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
+
 export function relativeTime(iso: string, now = Date.now()): string {
   const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
   if (minutes < 1) return 'just now';

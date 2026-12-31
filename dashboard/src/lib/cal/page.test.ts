@@ -3,7 +3,16 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { opportunities } from '../../data/sample.ts';
+import type { Opportunity } from '../../types.ts';
+
+// What the agents found, for the tests that need postings on the page.
+const found = vi.hoisted(() => ({ cards: [] as Opportunity[] }));
+vi.mock('../../state/live.tsx', async (original) => {
+  const live = await original<typeof import('../../state/live.tsx')>();
+  return { ...live, useLive: () => ({ ...live.useLive(), opportunities: found.cards }) };
+});
 
 const store = new Map<string, string>();
 const memoryStorage = {
@@ -40,6 +49,19 @@ describe('Calendar page', { timeout: 120_000 }, () => {
     expect(html).toMatch(/Plan my week|Hide the week plan/);
     expect(html).toContain('Grok will plan once the agents are connected');
     expect(html).toContain('cx-block'); // the sample week has work to place
+  });
+
+  it('does not list a deadline that closed this morning as something to do today, and lets a long clash line shrink', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 25, 17) });
+    found.cards = [9, 20, 21, 22].map((hour) => ({ ...opportunities[0]!, id: `opp-${hour}`, title: `Closes at ${hour}`, deadline: new Date(2027, 0, 25, hour).toISOString(), startTime: null }));
+    const applications = Object.fromEntries(found.cards.map((o) => [o.id, { status: 'to_apply', drafts: {}, materialsDone: [] }]));
+    const html = (await render('month', { 'bearrok.dashboard.v3': { applications, saved: [], liked: [], dismissed: [], extraSteps: [], doneSteps: [] } })).replace(/<!-- -->/g, '').replace(/&quot;/g, '"');
+    found.cards = [];
+    vi.useRealTimers();
+    expect(html).toContain('Today you have to: "Closes at 20", "Closes at 21" and "Closes at 22".');
+    expect(html).toContain('Jan 25: Closes at 20 + Closes at 21 + Closes at 22');
+    // A plain grid is as wide as its longest line, and pushed the page past the window.
+    expect(html).toMatch(/class="[^"]*\bgrid-cols-1\b[^"]*"><button[^>]*cx-danger/);
   });
 
   it('survives malformed saved state', async () => {

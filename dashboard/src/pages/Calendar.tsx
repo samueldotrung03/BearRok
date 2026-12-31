@@ -160,7 +160,7 @@ export function Calendar() {
     [today, hours, all, ctx, personal],
   );
   const brief = useMemo(
-    () => localAssistant.brief({ today, name: state.profile.name, items: own, conflicts, plan }),
+    () => localAssistant.brief({ today, now: Date.now(), name: state.profile.name, items: own, conflicts, plan }),
     [today, state.profile.name, own, conflicts, plan],
   );
   const visibleBlocks = useMemo(

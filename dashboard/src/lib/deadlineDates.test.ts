@@ -10,6 +10,9 @@ import { googleCalendarUrl, icsFile, remindersFor } from './applications.ts';
 import { sortItems } from './apps/board.ts';
 import { readinessOf } from './apps/readiness.ts';
 import { respond } from './assistant.ts';
+import { buildBrief } from './cal/brief.ts';
+import { findConflicts, mergeItems } from './cal/items.ts';
+import { targetsFrom } from './cal/planner.ts';
 import { calendarItems, dayKey } from './calendar.ts';
 import { emptyFilters, matches } from './filters.ts';
 import { menuBarData } from './menuBar.ts';
@@ -262,6 +265,28 @@ describe('a deadline with a time of day', () => {
     const last = { ...started, doneSteps: plan.steps.filter((s) => s !== go).map((s) => s.id) };
     expect(respond('how is my roadmap?', last, evening).text).toContain(`Next: ${go.title}, due today.`);
     expect(coachLine({ ...plan, next: go }, evening)).toContain('It is due today.');
+  });
+
+  it('is past, not something to do today, on the calendar page once it has closed', () => {
+    const closing = (id: string, hour: number): Opportunity => ({ ...due(new Date(2027, 0, 25, hour).toISOString()), id, title: id });
+    const found = [closing('morning', 9), closing('evening', 20), closing('night', 23)];
+    const state = { ...blank, applications: Object.fromEntries(found.map((o) => [o.id, { status: 'to_apply' as const, drafts: {}, materialsDone: [] }])) };
+    const page = (now: number, list = found) => {
+      const items = mergeItems(calendarItems(state, now, list), []).filter((item) => item.kind === 'deadline');
+      const conflicts = findConflicts(items, now);
+      const brief = buildBrief({ today: '2027-01-25', now, name: 'Maya', items, conflicts, plan: null });
+      const work = targetsFrom(items, { stepKinds: new Map(), progress: new Map() }, now);
+      return { headline: brief.headline, lines: brief.lines.map((l) => l.text), clash: conflicts[0]?.items.map((i) => i.title), work: work.map((t) => t.title) };
+    };
+    expect(page(jan(25, 8))).toMatchObject({ headline: 'Maya, today has 3 things you have to do.', clash: ['morning', 'evening', 'night'], work: ['morning', 'evening', 'night'] });
+    const later = page(jan(25, 17));
+    expect(later).toMatchObject({ headline: 'Maya, today has 2 things you have to do.', clash: ['evening', 'night'], work: ['evening', 'night'] });
+    expect(later.lines[0]).toBe('Today you have to: "evening" and "night".');
+    expect(later.lines).toContainEqual(expect.stringMatching(/^"morning" is past its date/));
+    const next = page(jan(25, 17), [found[0]!, { ...found[1]!, deadline: '2027-01-28' }]);
+    expect(next.headline).toMatch(/^Nothing is due today, Maya\. "evening" closes .*in 3 days/);
+    // The clash of a day gone by stays on that day.
+    expect(page(jan(26, 9)).clash).toEqual(['morning', 'evening', 'night']);
   });
 
   it('is not the next deadline the assistant names once it has closed', () => {

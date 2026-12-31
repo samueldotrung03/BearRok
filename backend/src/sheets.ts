@@ -100,14 +100,32 @@ export function applicationTrackerItems(items: TrackerItem[]): TrackerItem[] {
   return items.filter((item) => item.application != null && LATER_STATUS.has(item.application.status));
 }
 
-/** The tracker as rows of text, header first. The same rows feed the app's sheet and the Google Sheet. */
-export function trackerRows(items: TrackerItem[], now: Date): string[][] {
-  const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : '');
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The day a time falls on in the time zone; a date that names only a day is that day everywhere. */
+const dayIn = (iso: string, timeZone: string) =>
+  DAY_ONLY.test(iso) || Number.isNaN(Date.parse(iso)) ? iso.slice(0, 10) : new Date(iso).toLocaleDateString('sv-SE', { timeZone });
+
+/**
+ * Days left as every other screen counts them: 0 on the deadline's day while it is still open,
+ * negative once it has passed. One that names only a day is open until that day ends.
+ */
+function daysLeft(deadline: string, now: Date, timeZone: string): number {
+  const days = (Date.parse(dayIn(deadline, timeZone)) - Date.parse(dayIn(now.toISOString(), timeZone))) / 86_400_000;
+  return !DAY_ONLY.test(deadline) && Date.parse(deadline) < now.getTime() ? -1 : days;
+}
+
+/**
+ * The tracker as rows of text, header first. The same rows feed the app's sheet and the Google
+ * Sheet. Days are the student's own in `timeZone`; without one (an older app) they are UTC days.
+ */
+export function trackerRows(items: TrackerItem[], now: Date, timeZone: string | null = null): string[][] {
+  const day = (iso: string | null | undefined) => (!iso ? '' : timeZone ? dayIn(iso, timeZone) : iso.slice(0, 10));
   return [
     TRACKER_HEADER,
     ...items.map(({ opportunity: o, application: a, savedAt }) => {
       const deadline = a?.deadline ?? o?.deadline ?? null;
-      const days = deadline ? Math.ceil((Date.parse(deadline) - now.getTime()) / 86_400_000) : null;
+      const days = !deadline ? null : timeZone ? daysLeft(deadline, now, timeZone) : Math.ceil((Date.parse(deadline) - now.getTime()) / 86_400_000);
       const source = deadline ? (o?.deadlineSource === 'listing' ? `Another listing: ${o.evidence.find((e) => e.field === 'deadline')?.url ?? ''}`.trim() : a && !o?.deadline ? 'Added by you' : "Organizer's page") : '';
       return [
         o?.title ?? a?.title ?? '',

@@ -1,7 +1,7 @@
 // The calendar page's own list: the store's dated items (src/lib/calendar.ts) plus what the
 // student added by hand or accepted from the week plan. Also the rules the views share: filters,
 // how loaded a day is, and which days have more than one commitment.
-import type { CalendarItem, CalendarKind, Priority } from '../calendar.ts';
+import { dayKey, isOver, type CalendarItem, type CalendarKind, type Priority } from '../calendar.ts';
 import { dayDate } from './days.ts';
 
 /** google: an event from the student's own Google Calendar. */
@@ -127,13 +127,15 @@ export interface Conflict {
  * Days where two or more separate commitments land at once. A deadline and the roadmap step to
  * submit that same application are one commitment, not two, so they are counted once. Reminders
  * only point at a deadline, and accepted work blocks are time the student chose, so neither counts.
+ * Nor does a deadline that closed earlier today.
  */
-export function findConflicts(items: CxItem[]): Conflict[] {
+export function findConflicts(items: CxItem[], now = Date.now()): Conflict[] {
   const conflicts: Conflict[] = [];
   for (const [day, list] of groupByDay(items)) {
     const seen = new Map<string, CxItem>();
     for (const item of list) {
       if (item.done || item.priority !== 'must' || item.kind === 'reminder' || item.hours !== null) continue;
+      if (day === dayKey(now) && isOver(item, now)) continue;
       const key = item.opportunityId ?? item.id;
       if (!seen.has(key)) seen.set(key, item);
     }

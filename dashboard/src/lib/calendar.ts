@@ -8,7 +8,7 @@ import { extraStepId } from '../state/store.ts';
 import { remindersFor, statusLabel } from './applications.ts';
 import { evidenceFor } from './pathways.ts';
 import { planFor } from './roadmap.ts';
-import { deadlineAt, shortDate } from './time.ts';
+import { daysUntil, deadlineAt, shortDate } from './time.ts';
 
 export type CalendarKind = 'deadline' | 'reminder' | 'starts' | 'step';
 /** "must": the student committed to it. "should": it helps, and nothing breaks if it slips. */
@@ -42,6 +42,10 @@ export function dayKey(date: Date | string | number): string {
   const d = typeof date === 'string' ? deadlineAt(date) : new Date(date);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+/** Whether an item is over: a deadline from its own moment, even earlier today; anything else once its day is. */
+export const isOver = (item: { kind: string; date: string; day: string }, now: number): boolean =>
+  item.kind === 'deadline' ? daysUntil(item.date, now) < 0 : item.day < dayKey(now);
 
 /** The postings a page should read: the feed and the saved list, so an empty feed stays empty. */
 export function postingPool(live: Opportunity[], saved: Opportunity[]): Opportunity[] {

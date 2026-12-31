@@ -42,6 +42,32 @@ test('tracker: every saved posting is a row with its status, deadline, details a
   if (undated) assert.equal(rows[2]![col('Deadline')], 'Not stated');
 });
 
+test('tracker: with the student\'s time zone, days are the ones the app shows; without one, nothing changes', async () => {
+  const s = await student();
+  const o = s.student().feed[0]!.opportunity;
+  const row = (deadline: string, now: string, zone?: string | null) => {
+    const [, cells] = trackerRows([{ opportunity: { ...o, deadline, startTime: deadline }, application: null, savedAt: now }], new Date(now), zone);
+    assert.equal(cells!.length, TRACKER_HEADER.length);
+    assert.ok(cells!.every((cell) => typeof cell === 'string'));
+    return ['Deadline', 'Days left', 'Starts', 'Saved on'].map((name) => cells![TRACKER_HEADER.indexOf(name)]);
+  };
+  // Each at 5 PM on December 30 where the student is.
+  for (const [zone, offset] of [['America/Los_Angeles', '-08:00'], ['Asia/Ho_Chi_Minh', '+07:00']] as const) {
+    const at = (time: string) => new Date(`${time}${offset}`).toISOString();
+    const now = at('2026-12-30T17:00:00');
+    assert.deepEqual(row('2026-12-30', now, zone), ['2026-12-30', '0', '2026-12-30', '2026-12-30'], `${zone}: a day, today`);
+    assert.deepEqual(row(at('2026-12-30T23:59:00'), now, zone), ['2026-12-30', '0', '2026-12-30', '2026-12-30'], `${zone}: tonight`);
+    assert.deepEqual(row(at('2026-12-30T09:00:00'), now, zone), ['2026-12-30', 'Passed', '2026-12-30', '2026-12-30'], `${zone}: this morning`);
+    assert.deepEqual(row('2026-12-29', now, zone).slice(0, 2), ['2026-12-29', 'Passed'], `${zone}: a day, yesterday`);
+    assert.deepEqual(row(at('2027-01-06T09:00:00'), now, zone).slice(0, 2), ['2027-01-06', '7'], `${zone}: next week`);
+  }
+  const evening = '2026-12-31T01:00:00.000Z';
+  for (const missing of [undefined, null]) {
+    assert.deepEqual(row('2026-12-30', evening, missing), ['2026-12-30', 'Passed', '2026-12-30', '2026-12-31']);
+    assert.deepEqual(row('2026-12-31T07:59:00.000Z', evening, missing), ['2026-12-31', '1', '2026-12-31', '2026-12-31']);
+  }
+});
+
 test('tracker: a linked sheet is updated in place, and replaced only if it was deleted', async () => {
   const calls: string[] = [];
   let gone = false;
@@ -102,6 +128,12 @@ test('tracker: the app reads the rows, links a sheet on first sync, and keeps wr
   assert.deepEqual(get.ids, [o.id]);
   assert.equal(get.linked, null);
 
+  // Late evening on January 24 in California is already January 25 in UTC.
+  s.setApplication(o.id, { status: 'to_apply', deadline: '2099-01-25T07:00:00.000Z' });
+  const deadlineIn = async (query: string) => ((await (await app.request(`/api/students/demo/sheet${query}`)).json()) as any).rows[0][TRACKER_HEADER.indexOf('Deadline')];
+  assert.equal(await deadlineIn('?tab=applications&timeZone=America%2FLos_Angeles'), '2099-01-24');
+  for (const query of ['', '?timeZone=', '?timeZone=Not%2FAZone']) assert.equal(await deadlineIn(query), '2099-01-25', query);
+
   assert.equal((await app.request('/api/students/demo/sheet/sync', { method: 'POST', headers: { 'x-google-access-token': 'tok' } })).status, 400, 'needs Google connected on the server');
   connectGoogle(s);
   const sync = async () => (await (await app.request('/api/students/demo/sheet/sync', { method: 'POST' })).json()) as any;
@@ -109,6 +141,8 @@ test('tracker: the app reads the rows, links a sheet on first sync, and keeps wr
   await sync();
   assert.equal(written[0]!.linked, null);
   assert.deepEqual(written[1]!.linked, { spreadsheetId: 'sheet-1', url: 'https://docs.google.com/spreadsheets/d/sheet-1', title: 'BearRok applications', tab: 'Applications', syncedAt: (written[1]!.linked as any).syncedAt });
+  await app.request('/api/students/demo/sheet/sync?timeZone=America%2FLos_Angeles', { method: 'POST' });
+  assert.deepEqual(written.map((w) => w.rows.applications[1]![TRACKER_HEADER.indexOf('Deadline')]), ['2099-01-25', '2099-01-25', '2099-01-24']);
   assert.equal(s.student().sheet?.spreadsheetId, 'sheet-1');
   // The link is part of what the student set, so it is kept with their account.
   assert.equal(s.memorySnapshot().profile.sheet?.spreadsheetId, 'sheet-1');

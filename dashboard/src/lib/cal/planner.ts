@@ -2,7 +2,7 @@
 // It is a set of plain rules over the calendar's own items, so it never invents a date. Input and
 // output are plain data on purpose: a model call (Grok, once the agents are connected) can take
 // the same PlanInput and return the same WeekPlan, and the page would not change.
-import type { Priority } from '../calendar.ts';
+import { dayKey, isOver, type Priority } from '../calendar.ts';
 import type { StepKind } from '../../types.ts';
 import { dayPhrase, dayRange, daysBetween, hoursLabel, weekdayOf } from './days.ts';
 import type { CxItem } from './items.ts';
@@ -132,15 +132,17 @@ const firstSentence = (text: string) => (text.match(/^.*?[.!?](\s|$)/)?.[0] ?? t
 
 /**
  * Work targets from calendar items. A roadmap "apply" step for an application whose deadline is
- * already a target is the same work, so it is dropped rather than planned twice.
+ * already a target is the same work, so it is dropped rather than planned twice. A deadline that
+ * closed earlier today leaves nothing to plan.
  */
-export function targetsFrom(items: CxItem[], ctx: EffortContext): PlanTarget[] {
+export function targetsFrom(items: CxItem[], ctx: EffortContext, now = Date.now()): PlanTarget[] {
   const deadlineOpps = new Set(
     items.filter((item) => item.kind === 'deadline' && !item.done && item.opportunityId).map((item) => item.opportunityId),
   );
   const targets: PlanTarget[] = [];
   for (const item of items) {
     if (item.kind === 'step' && item.stepId && ctx.stepKinds.get(item.stepId) === 'apply' && deadlineOpps.has(item.opportunityId)) continue;
+    if (item.day === dayKey(now) && isOver(item, now)) continue;
     const effort = estimateEffort(item, ctx);
     if (!effort) continue;
     targets.push({

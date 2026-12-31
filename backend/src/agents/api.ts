@@ -952,6 +952,7 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
   // The tracker, split the way the two pages show it. ?tab=saved is every saved posting (and an
   // Interested record). ?tab=applications is To apply, Applying and Applied. With no tab, the full
   // tracker is returned so older callers keep working. The same rows are written to the linked sheet.
+  // ?timeZone= is the student's, for the days in it; an older app sends none.
   const trackerView = (system: AgentSystem, tab: string | undefined) => {
     const items = system.trackerItems();
     if (tab === 'saved') return savedTrackerItems(items, new Set(system.student().saved));
@@ -961,7 +962,7 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
   app.get(`${base}/sheet`, async (c) => {
     const system = await systemOf(c);
     const items = trackerView(system, c.req.query('tab'));
-    const [header, ...rows] = trackerRows(items, new Date());
+    const [header, ...rows] = trackerRows(items, new Date(), validTimeZone(c.req.query('timeZone')));
     return c.json({ header, rows, ids: items.map((i) => i.opportunity?.id ?? i.application!.opportunityId), linked: system.getSheet() });
   });
 
@@ -970,11 +971,12 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
     try {
       const google = await googleAccess(system, 'sheets');
       const now = new Date();
+      const timeZone = validTimeZone(c.req.query('timeZone'));
       const items = system.trackerItems();
       const savedIds = new Set(system.student().saved);
       const written = await (opts.tracker ?? ((t, l, r, d) => writeTracker(t, l, r, d, googleFetch)))(google, target, {
-        saved: trackerRows(savedTrackerItems(items, savedIds), now),
-        applications: trackerRows(applicationTrackerItems(items), now),
+        saved: trackerRows(savedTrackerItems(items, savedIds), now, timeZone),
+        applications: trackerRows(applicationTrackerItems(items), now, timeZone),
       }, now);
       system.setSheet({ spreadsheetId: written.spreadsheetId, url: written.url, title: written.title ?? target?.title ?? null, tab: written.tab, syncedAt: now.toISOString() });
       return c.json({ linked: system.getSheet() });

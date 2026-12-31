@@ -49,6 +49,10 @@ describe('atelier styles', () => {
     expect(moved).toEqual([]);
   });
 
+  it('keeps a calendar column no wider than the window, however long a line inside it is', () => {
+    expect(read('styles/calendar.css')).toMatch(/\.cx-main,\s*\.cx-aside \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  });
+
   it('lets a tall month scroll inside the calendar frame', () => {
     expect(read('styles/calendar.css')).toMatch(/\.cx-view-box > \.cx-month-wrap[^{]*\{[^}]*overflow-y: auto/);
   });

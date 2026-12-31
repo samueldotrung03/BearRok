@@ -15,7 +15,7 @@ import { extractResumeProfile, type ResumeExtraction } from '../resumeExtract.ts
 import { cleanTimes, defaultTimes, validTimeZone } from './autoMode.ts';
 import { randomBytes } from 'node:crypto';
 import { allCalendarsIn, consentUrl, emailFromIdToken, exchangeCode, OAUTH_ENV, pkce, refreshAccess, revoke, servicesIn, type GoogleService, type OAuthClient } from '../googleOAuth.ts';
-import type { AgentSystem } from './system.ts';
+import { storedDeadline, type AgentSystem } from './system.ts';
 import { PORTAL_LIMITS } from './portal.ts';
 import { cleanThreshold } from './match.ts';
 import { AGENT_GROUPS, APPLICATION_STATUSES, CATEGORIES, CATEGORY_OF, type Action, type AgentGroup, type AgentSettings, type OppType, type Category, type ClassYear, type LinkedSheet, type Profile, type StudentPreferences } from './types.ts';
@@ -827,7 +827,7 @@ export function mountAgents(app: Hono, opts: AgentsOptions) {
     let deadline: string | null = null;
     if (typeof body.deadline === 'string' && body.deadline.trim()) {
       if (Number.isNaN(Date.parse(body.deadline))) return c.json({ error: 'The deadline is not a date.' }, 400);
-      deadline = new Date(body.deadline).toISOString();
+      deadline = storedDeadline(body.deadline.trim());
     }
     let actionUrl: string | null = null;
     if (typeof body.actionUrl === 'string' && body.actionUrl.trim()) {

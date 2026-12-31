@@ -37,7 +37,8 @@ import {
   type PersonalItem,
 } from '../lib/cal/items.ts';
 import { DEFAULT_HOURS, acceptedTitle, targetsFrom, type PlanBlock } from '../lib/cal/planner.ts';
-import { calendarItems, dayKey } from '../lib/calendar.ts';
+import { useNow } from '../lib/activity/useActivity.ts';
+import { calendarItems, dayKey, isOver } from '../lib/calendar.ts';
 import { deleteGoogleEvent, googleItems, insertGoogleEvent, updateGoogleEvent, useGoogleEvents, type EventDraft, type GoogleSyncState } from '../lib/cal/google.ts';
 import { careerOnlyEvents, useCareerSort } from '../lib/cal/careerSort.ts';
 import { authMessage } from '../auth/errors.ts';
@@ -113,6 +114,10 @@ export function Calendar() {
   // BearRok's own items: deadlines, reminders, steps and what the student added. Planning, the brief
   // and the counts are worked out from these alone.
   const own = useMemo(() => mergeItems(calendarItems(state, Date.now(), found), personal), [state, personal, found]);
+  // Deadlines still to close today: the clock runs only while there are any, and what depends on
+  // them is worked out again when one closes.
+  const closingToday = own.filter((item) => item.kind === 'deadline' && !item.done && item.day === today && !isOver(item, Date.now())).length;
+  useNow(closingToday > 0);
   // The student's Google Calendar for the weeks around what is on screen, shown with everything else.
   // Events BearRok made for a deadline are left out: the deadline itself is already here.
   const rangeFrom = addDays(startOfWeek(dayKey(month)), -7);
@@ -145,7 +150,7 @@ export function Calendar() {
   const shown = useMemo(() => all.filter((item) => matchesFilters(item, filters)), [all, filters]);
   const byDay = useMemo(() => groupByDay(shown), [shown]);
   // Clashes are found on everything, not only what the filters show: hiding a kind does not remove the clash.
-  const conflicts = useMemo(() => findConflicts(all), [all]);
+  const conflicts = useMemo(() => findConflicts(all), [all, closingToday]);
   const conflictByDay = useMemo(() => new Map(conflicts.map((c) => [c.day, c])), [conflicts]);
   const ctx = useMemo(() => effortContext(state), [state]);
   const plan = useMemo(
@@ -157,7 +162,7 @@ export function Calendar() {
         targets: targetsFrom(own, ctx),
         accepted: personal.flatMap((p) => (p.block ? [{ targetId: p.block.targetId, day: p.day, hours: p.block.hours, done: p.done }] : [])),
       }),
-    [today, hours, all, ctx, personal],
+    [today, hours, all, ctx, personal, closingToday],
   );
   const brief = useMemo(
     () => localAssistant.brief({ today, now: Date.now(), name: state.profile.name, items: own, conflicts, plan }),

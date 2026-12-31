@@ -52,7 +52,7 @@ test('portal: a custom application is made with no posting, as To apply, and not
   assert.equal(a.status, 'to_apply');
   assert.equal(a.custom, true);
   assert.equal(a.actionUrl, 'https://calrobotics.example.org/join');
-  assert.equal(a.deadline, '2026-12-10T00:00:00.000Z');
+  assert.equal(a.deadline, '2026-12-10');
   assert.equal(a.reminders.length, 3, 'reminders as for any To apply application');
   assert.equal(a.calendar.state, 'link');
   assert.deepEqual(a.portal, { tabs: [], drafted: null }, 'nothing drafted until the page asks');

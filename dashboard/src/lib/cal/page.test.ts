@@ -1,6 +1,7 @@
 // Renders the Calendar page to HTML in each view with the plan open, so a broken view or a
 // missing honesty line fails here rather than in the demo. No browser is needed.
-import { createElement } from 'react';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -62,6 +63,54 @@ describe('Calendar page', { timeout: 120_000 }, () => {
     expect(html).toContain('Jan 25: Closes at 20 + Closes at 21 + Closes at 22');
     // A plain grid is as wide as its longest line, and pushed the page past the window.
     expect(html).toMatch(/class="[^"]*\bgrid-cols-1\b[^"]*"><button[^>]*cx-danger/);
+  });
+
+  it('moves a deadline that closes while the page is open out of today, then stops its clock', async () => {
+    vi.useFakeTimers({ now: new Date(2027, 0, 25, 16, 59, 58) });
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.stubGlobal('window', { HTMLIFrameElement: class {}, setTimeout, clearTimeout, setInterval, clearInterval, addEventListener() {}, removeEventListener() {} });
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 503 }));
+    vi.stubGlobal('EventSource', class { addEventListener() {} close() {} });
+    found.cards = [17, 20].map((hour) => ({ ...opportunities[0]!, id: `opp-${hour}`, title: `Closes at ${hour}`, deadline: new Date(2027, 0, 25, hour).toISOString(), startTime: null }));
+    const applications = Object.fromEntries(found.cards.map((o) => [o.id, { status: 'to_apply', drafts: {}, materialsDone: [] }]));
+    store.set('bearrok.calendar.planOpen', 'true');
+    store.set('bearrok.calendar.hours', JSON.stringify([9, 9, 9, 9, 9, 9, 9]));
+    store.set('bearrok.dashboard.v3', JSON.stringify({ applications, saved: [], liked: [], dismissed: [], extraSteps: [], doneSteps: [] }));
+    const { Calendar } = await import('../../pages/Calendar.tsx');
+    const { StoreProvider } = await import('../../state/StoreProvider.tsx');
+    const { AuthProvider } = await import('../../auth/AuthProvider.tsx');
+    const { LiveProvider } = await import('../../state/live.tsx');
+    const shown = { headline: '', clashes: 0, planned: [] as string[] };
+    let renders = 0;
+    const look = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(look);
+      const props = (node as { props?: { brief?: { headline: string }; clashes?: object[]; plan?: { blocks: { title: string }[] }; children?: unknown } } | null)?.props;
+      if (props?.brief) Object.assign(shown, { headline: props.brief.headline, clashes: props.clashes?.length });
+      if (props?.plan) shown.planned = [...new Set(props.plan.blocks.map((b) => b.title))].filter((title) => title.startsWith('Closes'));
+      if (props) look(props.children);
+    };
+    const Page = () => {
+      // Its effects run; what it would draw is only read here.
+      renders++;
+      look(Calendar());
+      return null;
+    };
+    const root = createRoot({ nodeType: 1, tagName: 'DIV', addEventListener() {}, ownerDocument: { nodeType: 9, addEventListener() {}, defaultView: null } } as unknown as Element);
+    await act(async () => root.render(createElement(MemoryRouter, null, createElement(AuthProvider, null, createElement(StoreProvider, null, createElement(LiveProvider, null, createElement(Page)))))));
+    expect(shown).toEqual({ headline: 'Maya, today has 2 things you have to do.', clashes: 1, planned: ['Closes at 17', 'Closes at 20'] });
+    await act(() => vi.advanceTimersByTimeAsync(4000));
+    expect(shown).toEqual({ headline: 'Maya, today has one thing you have to do.', clashes: 0, planned: ['Closes at 20'] });
+    // The last one closes at 8 PM, and nothing ticks after that.
+    await act(() => vi.advanceTimersByTimeAsync(3 * 60 * 60_000));
+    expect(shown).toEqual({ headline: 'Your week is clear, Maya.', clashes: 0, planned: [] });
+    const settled = renders;
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    expect(renders).toBe(settled);
+    await act(async () => root.unmount());
+    found.cards = [];
+    vi.unstubAllGlobals();
+    Object.assign(globalThis, { localStorage: memoryStorage });
+    vi.useRealTimers();
   });
 
   it('survives malformed saved state', async () => {

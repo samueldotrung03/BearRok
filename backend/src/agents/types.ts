@@ -397,7 +397,7 @@ export type ApplicationStatus = 'interested' | 'to_apply' | 'applying' | 'applie
 export const APPLICATION_STATUSES: ApplicationStatus[] = ['interested', 'to_apply', 'applying', 'applied'];
 
 export interface Reminder {
-  /** ISO time the student should be reminded. */
+  /** ISO time the student should be reminded, or the day (YYYY-MM-DD) for a deadline that names only a day. */
   at: string;
   label: string;
 }

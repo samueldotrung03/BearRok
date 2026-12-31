@@ -20,7 +20,7 @@ afterEach(() => {
   else process.env.TZ = startZone;
 });
 
-describe.each(['America/Los_Angeles', 'Asia/Ho_Chi_Minh'])('sheet days in %s', (zone) => {
+describe.each(['America/Los_Angeles', 'UTC', 'Asia/Ho_Chi_Minh'])('sheet days in %s', (zone) => {
   it('are the ones every other screen shows', async () => {
     process.env.TZ = zone;
     const { trackerRows } = (await import(new URL('../../../../backend/src/sheets.ts', import.meta.url).href)) as { trackerRows: (items: object[], now: Date, timeZone: string) => string[][] };
@@ -31,7 +31,8 @@ describe.each(['America/Los_Angeles', 'Asia/Ho_Chi_Minh'])('sheet days in %s', (
       return [cells![SHEET_COLUMNS.indexOf('Deadline')], cells![SHEET_COLUMNS.indexOf('Days left')]];
     };
     expect([row('2026-12-30'), row(at(30, 23, 59)), row(at(30, 9))]).toEqual([['2026-12-30', '0'], ['2026-12-30', '0'], ['2026-12-30', 'Passed']]);
-    for (const deadline of ['2026-12-29', '2026-12-31', '2027-01-06', at(29, 20), at(31, 0, 30), at(37, 18)]) {
+    expect(row('2027-01-15')).toEqual(['2027-01-15', '16']);
+    for (const deadline of ['2026-12-29', '2026-12-31', '2027-01-06', '2027-01-15', at(29, 20), at(31, 0, 30), at(37, 18)]) {
       const days = daysUntil(deadline, now.getTime());
       expect(row(deadline), deadline).toEqual([dayKey(deadline), days < 0 ? 'Passed' : String(days)]);
     }

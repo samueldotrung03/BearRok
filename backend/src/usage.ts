@@ -1,10 +1,10 @@
 // Usage tracking: what students do in the app, added up into the numbers that show whether they
 // come back and act on what the agents find.
 //
-// One row per thing that happened: a day a signed-in student used the app, a save, like, dislike,
-// open or apply, and a finished agent run. A student is stored under a one-way code made from
-// their account id, never a name, an email or anything from their profile. The rows live in the
-// same Postgres database as the shared opportunities table.
+// One row per thing that happened: a day a signed-in student used the app, a save, a save taken
+// back, a like, dislike, open or apply, and a finished agent run. A student is stored under a
+// one-way code made from their account id, never a name, an email or anything from their profile.
+// The rows live in the same Postgres database as the shared opportunities table.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Hono } from 'hono';
 import type { StudentMemory } from './agents/types.ts';
@@ -19,7 +19,7 @@ export interface UsageEvent {
   /** Names the event, so the same one read twice from a memory is stored once. */
   key: string;
   student: string;
-  action: 'visit' | 'save' | 'like' | 'dislike' | 'open' | 'apply' | 'run';
+  action: 'visit' | 'save' | 'unsave' | 'like' | 'dislike' | 'open' | 'apply' | 'run';
   /** The posting's link for a reaction, the run's number for a run, the day for a visit. */
   subject: string;
   data: UsageData;
@@ -42,7 +42,8 @@ export interface UsageSummary {
   weekTwoReturn: { eligible: number; returned: number; rate: number | null };
   /**
    * Real postings only. found: added to feeds by live runs. saved and applied: one per student
-   * and posting. appliedPerSaved counts only applications to postings that student had saved.
+   * and posting, and a save that was taken back does not count. appliedPerSaved counts only
+   * applications to postings that student has saved.
    */
   postings: { found: number; saved: number; applied: number; savedPerFound: number | null; appliedPerSaved: number | null };
   /** How many times each thing happened, apart for real postings, samples and unknown. */
@@ -80,13 +81,17 @@ export function eventsIn(id: string, memory: StudentMemory): UsageEvent[] {
   const learned = memory.learned;
   const postings = new Map((learned?.opportunities ?? []).map((o) => [o.id, o]));
   const events: UsageEvent[] = [];
+  const saved = new Set<string>();
   for (const i of learned?.interactions ?? []) {
     if (!valid(i.at)) continue;
     const posting = postings.get(i.opportunityId);
+    // Saving a saved posting takes it back. The key still says "save", as it did before the two were told apart.
+    const undone = i.action === 'save' && saved.delete(i.opportunityId);
+    if (i.action === 'save' && !undone) saved.add(i.opportunityId);
     events.push({
       key: `${student}|${i.action}|${i.opportunityId}|${i.at}`,
       student,
-      action: i.action,
+      action: undone ? 'unsave' : i.action,
       subject: (posting && canonicalUrl(posting.sourceUrl)) || i.opportunityId,
       data: !posting ? 'unknown' : posting.origin === 'live' ? 'live' : 'sample',
       amount: 1,
@@ -96,14 +101,17 @@ export function eventsIn(id: string, memory: StudentMemory): UsageEvent[] {
   const last = learned?.lastRun;
   for (const run of learned?.runs ?? []) {
     if (run.status === 'running' || !valid(run.finishedAt)) continue;
-    // Only the latest run says whether it was live; an older outline does not.
+    // Only the latest run says whether it was live. For an older one, the postings it found do.
     const mode = last && last.number === run.number && last.startedAt === run.startedAt ? last.mode : null;
+    const began = Date.parse(run.startedAt);
+    const ended = Date.parse(run.finishedAt);
+    const found = mode ? null : learned?.opportunities.find((o) => Date.parse(o.foundAt) >= began && Date.parse(o.foundAt) <= ended);
     events.push({
       key: `${student}|run|${run.number}|${run.startedAt}`,
       student,
       action: 'run',
       subject: String(run.number),
-      data: mode === 'live' ? 'live' : mode === 'simulated' ? 'sample' : 'unknown',
+      data: mode === 'live' || found?.origin === 'live' ? 'live' : mode || found ? 'sample' : 'unknown',
       amount: run.stats?.added ?? 0,
       at: run.finishedAt,
     });
@@ -111,9 +119,17 @@ export function eventsIn(id: string, memory: StudentMemory): UsageEvent[] {
   return events;
 }
 
+/** An event as this process remembers having stored it. Starts with the student, as the key does. */
+const stored = (e: UsageEvent) => `${e.key}|${e.action}|${e.data}`;
+
+const CORRECT = `on conflict (key) do update set
+  action = excluded.action,
+  subject = case when usage_events.data = 'unknown' then excluded.subject else usage_events.subject end,
+  data = case when usage_events.data = 'unknown' then excluded.data else usage_events.data end`;
+
 export class UsageLog {
   private sql: Sql;
-  /** Events already stored by this process, so an unchanged memory costs no query. */
+  /** Events already stored by this process, as they were stored, so an unchanged memory costs no query. */
   private written = new Set<string>();
   private last: Promise<unknown> = Promise.resolve();
   private told = false;
@@ -130,9 +146,12 @@ export class UsageLog {
     return new UsageLog(sql, report);
   }
 
-  /** Stores the events not stored before. Returns how many rows were sent. */
+  /**
+   * Stores the events not stored before. One already in the table is only corrected: when it is now
+   * known what an "unknown" was about, or that a save was one taken back. Returns how many rows were sent.
+   */
   async record(events: UsageEvent[]): Promise<number> {
-    const fresh = events.filter((e) => !this.written.has(e.key));
+    const fresh = [...new Map(events.filter((e) => !this.written.has(stored(e))).map((e) => [e.key, e])).values()];
     for (let i = 0; i < fresh.length; i += 200) {
       const batch = fresh.slice(i, i + 200);
       const params: unknown[] = [];
@@ -141,8 +160,8 @@ export class UsageLog {
         const n = params.length;
         return `($${n - 7}, $${n - 6}, $${n - 5}, $${n - 4}, $${n - 3}, $${n - 2}, $${n - 1}, $${n})`;
       });
-      await this.sql.query(`insert into usage_events (key, student, action, subject, data, amount, at, day) values ${rows.join(', ')} on conflict (key) do nothing`, params);
-      for (const e of batch) this.written.add(e.key);
+      await this.sql.query(`insert into usage_events (key, student, action, subject, data, amount, at, day) values ${rows.join(', ')} ${CORRECT}`, params);
+      for (const e of batch) this.written.add(stored(e));
     }
     return fresh.length;
   }
@@ -152,7 +171,7 @@ export class UsageLog {
    * A problem with the database is reported once and never reaches the student.
    */
   queue(events: UsageEvent[]): void {
-    if (!events.some((e) => !this.written.has(e.key))) return;
+    if (!events.some((e) => !this.written.has(stored(e)))) return;
     this.last = this.last
       .then(() => this.record(events))
       .then(
@@ -212,11 +231,16 @@ export class UsageLog {
       [today],
     );
     const pairs = (action: string) => `select distinct student, subject from usage_events where action = '${action}' and data = 'live'`;
+    // A posting is saved when the last of its saves was not taken back.
+    const saves = `select student, subject from (
+        select distinct on (student, subject) student, subject, action from usage_events
+        where action in ('save', 'unsave') and data = 'live' order by student, subject, at desc, key desc
+      ) latest where action = 'save'`;
     const [posts] = await row<{ found: N; saved: N; applied: N; both: N }>(
       `select (select coalesce(sum(amount), 0) from usage_events where action = 'run' and data = 'live') as found,
-              (select count(*) from (${pairs('save')}) s) as saved,
+              (select count(*) from (${saves}) s) as saved,
               (select count(*) from (${pairs('apply')}) a) as applied,
-              (select count(*) from (${pairs('apply')} intersect ${pairs('save')}) b) as both`,
+              (select count(*) from (${pairs('apply')} intersect ${saves}) b) as both`,
     );
     const counted = await row<{ action: string; data: UsageData; n: N }>('select action, data, count(*) as n from usage_events group by action, data');
     const actions: UsageSummary['actions'] = { live: {}, sample: {}, unknown: {} };

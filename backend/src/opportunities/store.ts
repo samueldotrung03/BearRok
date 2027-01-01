@@ -52,9 +52,23 @@ create index if not exists opportunities_deadline on opportunities (deadline);
 create index if not exists opportunities_search on opportunities using gin (to_tsvector('english', search_text));
 `;
 
-const DAY = /^\d{4}-\d{2}-\d{2}/;
+/** Whether a YYYY-MM-DD is a day in the calendar. JavaScript reads February 30 as March 2; Postgres refuses it. */
+export function isDay(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
+  const t = Date.parse(value);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === value;
+}
 /** The day of a deadline, when it is written as a date. Anything else is kept only in the record. */
-const dayOf = (deadline: string | null) => (deadline && DAY.test(deadline) && !Number.isNaN(Date.parse(deadline.slice(0, 10))) ? deadline.slice(0, 10) : null);
+const dayOf = (deadline: string | null) => (deadline && isDay(deadline.slice(0, 10)) ? deadline.slice(0, 10) : null);
+
+/** The posting without NUL characters, which some pages carry and Postgres cannot store. */
+const storable = (o: Opportunity): Opportunity => {
+  const text = JSON.stringify(o);
+  return text.includes('\\u0000') ? JSON.parse(text, (_key, value) => (typeof value === 'string' ? value.replaceAll('\0', '') : value)) : o;
+};
+
+/** Postgres refused the values in this row (SQLSTATE classes 22, 23 and 54). Any other problem would stop every row. */
+const refusedRow = (e: unknown) => /^(2[23]|54)/.test(String((e as { code?: unknown } | null)?.code ?? ''));
 
 const instant = (value: string | undefined, fallback: Date) => {
   const t = value ? Date.parse(value) : NaN;
@@ -89,38 +103,50 @@ export class OpportunityCatalog {
   /**
    * Adds postings, or refreshes the ones already there. A posting is known by its link, so the
    * same one found for two students is one row. An older copy never replaces a newer check.
-   * Returns how many rows were written.
+   * Returns how many rows were written. A posting the table refuses does not keep the others out:
+   * the error that names it, and holds how many were written, is thrown once they are all stored.
    */
   async upsert(found: Opportunity[], now = new Date()): Promise<number> {
     let wrote = 0;
-    for (const o of found) {
+    const refused: string[] = [];
+    for (const o of found.map(storable)) {
       const url = canonicalUrl(o.sourceUrl);
       if (!url || !o.title?.trim()) continue;
       const record = shared(o);
       const body = JSON.stringify(record);
       if (this.written.get(url) === body) continue;
       const search = [o.title, o.organizer, o.field, o.location, ...(o.tags ?? []), o.description].filter(Boolean).join(' ');
-      await this.sql.query(
-        `insert into opportunities (url, id, origin, type, title, organizer, location, field, format, tags, deadline, search_text, record, first_seen_at, last_checked_at, source_url, action_url, description)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
-         on conflict (url) do update set
-           id = excluded.id, origin = excluded.origin, type = excluded.type, title = excluded.title,
-           organizer = excluded.organizer, location = excluded.location, field = excluded.field,
-           format = excluded.format, tags = excluded.tags, deadline = excluded.deadline,
-           search_text = excluded.search_text, record = excluded.record, source_url = excluded.source_url,
-           action_url = excluded.action_url, description = excluded.description,
-           last_checked_at = excluded.last_checked_at
-         where excluded.last_checked_at >= opportunities.last_checked_at`,
-        [url, o.id, o.origin, o.type, o.title, o.organizer ?? '', o.location, o.field, o.format, o.tags ?? [], dayOf(o.deadline), search, body, instant(o.foundAt, now), instant(o.lastCheckedAt, now), o.sourceUrl, o.actionUrl, o.description ?? null],
-      );
+      try {
+        await this.sql.query(
+          `insert into opportunities (url, id, origin, type, title, organizer, location, field, format, tags, deadline, search_text, record, first_seen_at, last_checked_at, source_url, action_url, description)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+           on conflict (url) do update set
+             id = excluded.id, origin = excluded.origin, type = excluded.type, title = excluded.title,
+             organizer = excluded.organizer, location = excluded.location, field = excluded.field,
+             format = excluded.format, tags = excluded.tags, deadline = excluded.deadline,
+             search_text = excluded.search_text, record = excluded.record, source_url = excluded.source_url,
+             action_url = excluded.action_url, description = excluded.description,
+             last_checked_at = excluded.last_checked_at
+           where excluded.last_checked_at >= opportunities.last_checked_at`,
+          [url, o.id, o.origin, o.type, o.title, o.organizer ?? '', o.location, o.field, o.format, o.tags ?? [], dayOf(o.deadline), search, body, instant(o.foundAt, now), instant(o.lastCheckedAt, now), o.sourceUrl, o.actionUrl, o.description ?? null],
+        );
+      } catch (e) {
+        if (!refusedRow(e)) throw e;
+        refused.push(`${url} (${e instanceof Error ? e.message : e})`);
+        continue;
+      }
       this.written.set(url, body);
       wrote++;
     }
+    if (refused.length) throw Object.assign(new Error(`the table refused ${refused.join(', ')}`), { wrote });
     return wrote;
   }
 
-  /** Postings that match, soonest deadline first, then the most recently checked. Samples only when asked for. */
-  async list(query: OpportunityQuery = {}): Promise<{ total: number; opportunities: SharedOpportunity[] }> {
+  /**
+   * Postings that match, soonest deadline first, then the ones with no known deadline, then the
+   * ones that have closed. Samples only when asked for.
+   */
+  async list(query: OpportunityQuery = {}, now = new Date()): Promise<{ total: number; opportunities: SharedOpportunity[] }> {
     const where: string[] = [];
     const params: unknown[] = [];
     const add = (clause: string, value: unknown) => {
@@ -137,9 +163,11 @@ export class OpportunityCatalog {
     const limit = Math.min(Math.max(Math.trunc(query.limit ?? 50), 1), 200);
     const offset = Math.max(Math.trunc(query.offset ?? 0), 0);
     const count = await this.sql.query<{ n: number | string }>(`select count(*) as n from opportunities ${filter}`, params);
+    // A posting is open until its day is over everywhere, 12 hours after it is over in UTC.
+    const today = new Date(now.getTime() - 12 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const rows = await this.sql.query<{ record: SharedOpportunity | string }>(
-      `select record from opportunities ${filter} order by deadline asc nulls last, last_checked_at desc, url asc limit ${limit} offset ${offset}`,
-      params,
+      `select record from opportunities ${filter} order by coalesce(deadline < $${params.length + 1}::date, false), deadline asc nulls last, last_checked_at desc, url asc limit ${limit} offset ${offset}`,
+      [...params, today],
     );
     return {
       total: Number(count.rows[0]?.n ?? 0),

@@ -43,7 +43,7 @@ export function Today() {
       upcoming: upcoming(items, day),
       headline: headline(state, items, day),
       stages: pipeline(state, byId, now),
-      roadmap: roadmapGlance(state),
+      roadmap: roadmapGlance(state, postings),
       needs: goalNeeds(state),
       profile: profileStrength(state),
     };

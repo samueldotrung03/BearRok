@@ -315,9 +315,7 @@ export function Roadmap() {
               ? `Written by ${modelName(writer) ?? 'Grok'} for you`
               : written.status === 'writing'
                 ? 'Your roadmap is being written. This is a first draft by fixed rules.'
-                : written.status === 'failed'
-                  ? 'The writer could not finish this one. This is a draft by fixed rules.'
-                  : 'Grok is not connected. This is a draft by fixed rules.'}
+                : `${written.status === 'failed' ? 'The writer could not finish this one.' : 'Grok is not connected.'} ${written.answer ? 'This is the last one written for you.' : 'This is a draft by fixed rules.'}`}
             {(written.status === 'ready' || written.status === 'failed') && (
               <button type="button" onClick={written.rewrite} title="Write it again from your profile as it is now">
                 <RefreshCw aria-hidden="true" /> Rewrite

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, opportunities } from '../data/sample.ts';
 import { reducer } from '../state/store.ts';
+import { planFor } from './roadmap.ts';
 import { findOpportunity, respond, suggestionsFor } from './assistant.ts';
 
 const NOW = Date.now();
@@ -41,6 +42,14 @@ describe('assistant', () => {
   it('falls back to help it can act on, and suggests by page', () => {
     expect(respond('asdf qwer', initialState, NOW).points!.length).toBeGreaterThan(2);
     expect(suggestionsFor('/roadmap')).not.toEqual(suggestionsFor('/'));
+  });
+
+  it('counts the steps of a posting the agents found', () => {
+    const live = { ...opportunities[0]!, id: 'live-1' };
+    const state = { ...initialState, extraSteps: [live.id], doneSteps: [] };
+    const plan = planFor(state, [live]);
+    expect(plan.extras.length).toBeGreaterThan(0);
+    expect(respond('am I on track with my roadmap?', state, NOW, [live]).text).toContain(`0 of ${plan.steps.length} steps`);
   });
 
   it('does not invent sample postings when the feed it was given is empty', () => {

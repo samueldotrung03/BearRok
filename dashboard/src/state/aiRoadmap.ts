@@ -1,6 +1,6 @@
 // Asks the backend's writer for a roadmap and keeps the answer, so the page can show the
 // rule-built draft at once and swap in Grok's roadmap when it arrives.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../auth/firebase.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { requestKey, type AiAnswer, type RoadmapRequest } from '../lib/roadmapx/ai.ts';
@@ -23,7 +23,8 @@ function kept(): Record<string, AiAnswer> {
 }
 function keep(key: string, answer: AiAnswer) {
   try {
-    const all = Object.entries({ ...kept(), [key]: answer }).slice(-LIMIT);
+    const { [key]: _old, ...others } = kept();
+    const all = Object.entries({ ...others, [key]: answer }).slice(-LIMIT);
     localStorage.setItem(KEPT, JSON.stringify(Object.fromEntries(all)));
   } catch {
     // Storage is full or blocked; the roadmap is simply written again next time.
@@ -40,16 +41,20 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
   const who = auth.status === 'signedIn' ? 'me' : 'demo';
   const [found, setFound] = useState<{ key: string; status: AiStatus; answer: AiAnswer | null }>({ key: '', status: 'writing', answer: null });
   const [again, setAgain] = useState(0);
+  const rewritten = useRef(0);
 
   useEffect(() => {
     if (auth.status === 'loading' || !on) return;
     let current = true;
-    const saved = again === 0 ? kept()[key] : undefined;
+    // Each click on Rewrite asks for one new answer, for the roadmap on screen when it was clicked.
+    const fresh = again !== rewritten.current;
+    rewritten.current = again;
+    const saved = fresh || asking.has(key) ? undefined : kept()[key];
     if (saved) {
       setFound({ key, status: 'ready', answer: saved });
       return;
     }
-    setFound({ key, status: 'writing', answer: null });
+    setFound((was) => ({ key, status: 'writing', answer: fresh && was.key === key ? was.answer : null }));
     let call = asking.get(key);
     if (!call) {
       call = (async () => {
@@ -58,9 +63,9 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
           const res = await fetch(`${API_URL}/api/students/${who}/roadmap`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-            body: JSON.stringify(request),
+            body: JSON.stringify(fresh ? { ...request, fresh } : request),
           });
-          if (!res.ok) return res.status === 502 ? 'failed' : 'off';
+          if (!res.ok) return res.status === 503 ? 'off' : 'failed';
           const answer = (await res.json()) as AiAnswer;
           if (!answer.roadmap?.phases?.some((phase) => phase.steps.length > 0)) return 'failed';
           keep(key, answer);
@@ -75,7 +80,8 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
     }
     void call.then((result) => {
       if (!current) return;
-      setFound(typeof result === 'string' ? { key, status: result, answer: null } : { key, status: 'ready', answer: result });
+      // When a rewrite fails, the roadmap it was to replace stays.
+      setFound((was) => (typeof result === 'string' ? { key, status: result, answer: was.answer ?? kept()[key] ?? null } : { key, status: 'ready', answer: result }));
     });
     return () => {
       current = false;
@@ -87,5 +93,5 @@ export function useAiRoadmap(request: RoadmapRequest, on = true): { status: AiSt
   // An answer for another roadmap is never shown while this one is being fetched.
   const mine = found.key === key;
   if (!on) return { status: 'off', answer: null, rewrite: () => {} };
-  return { status: mine ? found.status : 'writing', answer: mine ? found.answer : null, rewrite: () => setAgain((n) => n + 1) };
+  return { status: mine ? found.status : 'writing', answer: mine && found.status !== 'writing' ? found.answer : null, rewrite: () => setAgain((n) => n + 1) };
 }

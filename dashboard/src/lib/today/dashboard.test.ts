@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, opportunities } from '../../data/sample.ts';
 import type { CxItem } from '../cal/items.ts';
+import { buildOpportunityRoadmap } from '../roadmap.ts';
 import { goalNeeds, headline, pipeline, profileStrength, quickReminder, roadmapGlance, upcoming, weekStrip, whenText } from './dashboard.ts';
 
 const item = (over: Partial<CxItem>): CxItem => ({
@@ -60,12 +61,21 @@ describe('dashboard', () => {
   });
 
   it('shows the next unfinished roadmap steps and drops one once it is ticked', () => {
-    const before = roadmapGlance(initialState);
+    const before = roadmapGlance(initialState, opportunities);
     expect(before.next.length).toBeGreaterThan(0);
     const first = before.next[0]!.id;
-    const after = roadmapGlance({ ...initialState, doneSteps: [...initialState.doneSteps, first] });
+    const after = roadmapGlance({ ...initialState, doneSteps: [...initialState.doneSteps, first] }, opportunities);
     expect(after.next.map((s) => s.id)).not.toContain(first);
     expect(after.done).toBe(before.done + 1);
+  });
+
+  it('counts the steps of a posting the agents found, not only the sample ones', () => {
+    const live = { ...opportunities[0]!, id: 'live-1' };
+    const state = { ...initialState, extraSteps: [live.id], doneSteps: [] };
+    const without = roadmapGlance(state, []);
+    const glance = roadmapGlance(state, [live]);
+    expect(glance.total).toBe(without.total + buildOpportunityRoadmap(live, undefined, state.profile.skills).length);
+    expect(glance.total).toBeGreaterThan(without.total);
   });
 
   it('counts a goal requirement as met by a profile skill or a finished step, missing ones first', () => {

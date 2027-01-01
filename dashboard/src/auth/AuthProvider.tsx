@@ -21,7 +21,7 @@ import {
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isDesktop, signInThroughBrowser } from './desktop.ts';
 import { API_URL, auth } from './firebase.ts';
-import { storageKey } from '../state/store.ts';
+import { clearUserKeys } from '../lib/localKeys.ts';
 
 /** loading: still finding out. guest: looking around on sample data without an account. */
 export type AuthStatus = 'loading' | 'signedOut' | 'signedIn' | 'guest';
@@ -95,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [guest, setGuest] = useState(readGuest);
   const [backend, setBackend] = useState<BackendStatus>('checking');
   const [signInEnabled, setSignInEnabled] = useState<boolean | null>(null);
+  const deleted = useRef<string | null>(null);
   useEffect(() => void forgetGoogleTokens(), []);
 
   useEffect(
@@ -203,11 +204,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!current) return;
         const token = await current.getIdToken();
         // Firebase first: if it refuses (it wants a recent sign-in), nothing has been removed yet.
-        await deleteUser(current);
+        // Marked before that, as pages close and send their last edits while it is still under way.
+        deleted.current = current.uid;
+        await deleteUser(current).catch((error: unknown) => {
+          deleted.current = null;
+          throw error;
+        });
         await fetch(`${API_URL}/api/students/me`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
         try {
           localStorage.removeItem(`bearrok.onboarded.${current.uid}`);
-          localStorage.removeItem(storageKey(current.uid));
+          clearUserKeys(current.uid);
         } catch {
           // nothing to clear
         }
@@ -216,7 +222,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setGuestFlag(false);
         await firebaseSignOut(auth);
       },
-      getToken: async () => (auth.currentUser ? auth.currentUser.getIdToken() : null),
+      // Not another student's after a change of account: a page it closes still sends its last edits, unless the account is deleted.
+      getToken: async () => {
+        if (auth.currentUser?.uid === user?.uid) return auth.currentUser?.getIdToken() ?? null;
+        return user && user.uid !== deleted.current ? user.getIdToken() : null;
+      },
     }),
     [ready, user, guest, backend, signInEnabled, setGuestFlag],
   );

@@ -13,10 +13,10 @@ import { logoUrl, suggest, type Company, type Suggestion } from '../data/searchS
 import {
   addRecent,
   answerParts,
-  clearRecent,
   DEFAULT_FILTERS,
   KINDS,
   ORIGIN_LABEL,
+  RECENT_KEY,
   recentSearches,
   searchOwn,
   searchWeb,
@@ -24,10 +24,12 @@ import {
   shortDate,
   TIMES,
   type Origin,
+  type Recent,
   type SearchAnswer,
   type SearchFilters,
   type SearchResult,
 } from '../lib/search.ts';
+import { useLocal, useUserId } from '../lib/useLocal.ts';
 import '../styles/search.css';
 import { modelName } from '../lib/modelName.ts';
 
@@ -45,8 +47,9 @@ interface Run {
 }
 const EMPTY: Run = { q: '', phase: 'idle', own: [], answer: null, note: '', offline: false, contextParts: [] };
 
-// The last search stays while the app is open, so going to another page and back keeps it.
-let kept: { run: Run; filters: SearchFilters } = { run: EMPTY, filters: DEFAULT_FILTERS };
+// The last search stays while the app is open, so going to another page and back keeps it, for the student who made it.
+const NOTHING = { run: EMPTY, filters: DEFAULT_FILTERS };
+let kept: { uid: string | null; run: Run; filters: SearchFilters } = { uid: null, ...NOTHING };
 
 /** Leaving the page stops a search in progress, so it comes back finished with what it had. */
 export function restoredRun(run: Run): Run {
@@ -58,12 +61,19 @@ const statusLabel: Record<string, string> = { interested: 'Interested', to_apply
 const goTo: Record<Exclude<Origin, 'web'>, [string, string]> = { feed: ['/', 'See in feed'], saved: ['/saved', 'Go to Saved'], application: ['/applications', 'Go to Applications'] };
 
 export function Search() {
+  const uid = useUserId();
+  return <SearchPage key={uid} uid={uid} />;
+}
+
+function SearchPage({ uid }: { uid: string | null }) {
   const auth = useAuth();
   const who = auth.status === 'signedIn' ? 'me' : 'demo';
-  const [filters, setFilters] = useState<SearchFilters>(kept.filters);
-  const [run, setRun] = useState<Run>(() => restoredRun(kept.run));
-  const [text, setText] = useState(kept.run.q);
-  const [recent, setRecent] = useState(recentSearches);
+  const last = kept.uid === uid ? kept : NOTHING;
+  const [filters, setFilters] = useState<SearchFilters>(last.filters);
+  const [run, setRun] = useState<Run>(() => restoredRun(last.run));
+  const [text, setText] = useState(last.run.q);
+  const [savedRecent, setRecent] = useLocal<Recent[]>(RECENT_KEY, []);
+  const recent = useMemo(() => recentSearches(savedRecent), [savedRecent]);
   const [tab, setTab] = useState<'all' | Origin>('all');
   const abort = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -73,8 +83,8 @@ export function Search() {
   const suggestions = useMemo(() => suggest(text, recent), [text, recent]);
 
   useEffect(() => {
-    kept = { run, filters };
-  }, [run, filters]);
+    kept = { uid, run, filters };
+  }, [uid, run, filters]);
   useEffect(() => () => abort.current?.abort(), []);
 
   async function search(query: string, f: SearchFilters = filters) {
@@ -88,7 +98,7 @@ export function Search() {
     abort.current = ctrl;
     setText(q);
     setTab('all');
-    setRecent((list) => addRecent(list, q, f.kind));
+    setRecent((list) => addRecent(recentSearches(list), q, f.kind));
     setRun({ ...EMPTY, q, phase: 'own' });
     const token = await auth.getToken().catch(() => null);
     let own: SearchResult[] = [];
@@ -191,7 +201,7 @@ export function Search() {
                 active={active}
                 onHover={setActive}
                 onPick={pick}
-                onClearRecent={() => setRecent(clearRecent())}
+                onClearRecent={() => setRecent([])}
               />
             )}
           </div>

@@ -2,13 +2,18 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useS
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { API_URL } from '../auth/firebase.ts';
 import { initialState } from '../data/sample.ts';
+import { moveSharedValues } from '../lib/localKeys.ts';
 import { goalForProfile } from '../lib/personalize.ts';
 import { fromBackendProfile, isSampleStudent, loadState, reducer, saveState, startingState, type Action, type AppState } from './store.ts';
 
 const StoreContext = createContext<{ state: AppState; dispatch: Dispatch<Action> } | null>(null);
 
 /** The saved state for this account (or the guest), or a fresh start when there is none. */
-const openState = (uid: string | null) => loadState(startingState(initialState, uid !== null), uid);
+const openState = (uid: string | null) => {
+  // Before any page reads its own state, which the pages under this provider do as they render.
+  if (uid) moveSharedValues(uid);
+  return loadState(startingState(initialState, uid !== null), uid);
+};
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();

@@ -1,6 +1,7 @@
 // The browser side of notifications: settings and sent keys in localStorage, the permission
 // state, and showing one notification. Every function is safe where the Notification API is
 // missing (some browsers, tests) and never asks for permission by itself.
+import { userKey } from '../localKeys.ts';
 import type { PlannedNotification } from './plan.ts';
 
 export const ENABLED_KEY = 'bearrok.notify.enabled';
@@ -30,26 +31,26 @@ export async function requestNotifyPermission(): Promise<NotifyPermission> {
   }
 }
 
-export function notifyEnabled(): boolean {
+export function notifyEnabled(uid: string | null): boolean {
   try {
-    return JSON.parse(localStorage.getItem(ENABLED_KEY) ?? 'false') === true;
+    return JSON.parse(localStorage.getItem(userKey(ENABLED_KEY, uid)) ?? 'false') === true;
   } catch {
     return false;
   }
 }
 
-export function loadSent(): string[] {
+export function loadSent(uid: string | null): string[] {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(SENT_KEY) ?? '[]');
+    const raw: unknown = JSON.parse(localStorage.getItem(userKey(SENT_KEY, uid)) ?? '[]');
     return Array.isArray(raw) ? raw.filter((key): key is string => typeof key === 'string') : [];
   } catch {
     return [];
   }
 }
 
-export function saveSent(keys: string[]): void {
+export function saveSent(keys: string[], uid: string | null): void {
   try {
-    localStorage.setItem(SENT_KEY, JSON.stringify([...new Set(keys)].slice(-MAX_SENT)));
+    localStorage.setItem(userKey(SENT_KEY, uid), JSON.stringify([...new Set(keys)].slice(-MAX_SENT)));
   } catch {
     // Not remembered; at worst a notification repeats after a reload.
   }

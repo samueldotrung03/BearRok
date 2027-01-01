@@ -103,36 +103,18 @@ export const searchWeb = (who: 'me' | 'demo', token: string | null, query: strin
 
 // ----- recent searches ------------------------------------------------------------------------
 
-const RECENT = 'bearrok.search.recent';
+export const RECENT_KEY = 'bearrok.search.recent';
 export interface Recent {
   q: string;
   kind: SearchKind;
 }
-export function recentSearches(): Recent[] {
-  try {
-    const list = JSON.parse(localStorage.getItem(RECENT) ?? '[]');
-    return Array.isArray(list) ? list.filter((r): r is Recent => typeof r?.q === 'string').slice(0, 12) : [];
-  } catch {
-    return [];
-  }
+/** The list as it was saved, without anything in it that is not a search. */
+export function recentSearches(saved: unknown): Recent[] {
+  return Array.isArray(saved) ? saved.filter((r): r is Recent => typeof r?.q === 'string').slice(0, 12) : [];
 }
 /** Puts a search at the top of the recent list, once. */
 export function addRecent(list: Recent[], q: string, kind: SearchKind): Recent[] {
-  const next = [{ q, kind }, ...list.filter((r) => r.q.toLowerCase() !== q.toLowerCase())].slice(0, 12);
-  try {
-    localStorage.setItem(RECENT, JSON.stringify(next));
-  } catch {
-    // Storage blocked: the list lasts only this visit.
-  }
-  return next;
-}
-export function clearRecent(): Recent[] {
-  try {
-    localStorage.removeItem(RECENT);
-  } catch {
-    // Nothing kept.
-  }
-  return [];
+  return [{ q, kind }, ...list.filter((r) => r.q.toLowerCase() !== q.toLowerCase())].slice(0, 12);
 }
 
 // ----- the answer -----------------------------------------------------------------------------

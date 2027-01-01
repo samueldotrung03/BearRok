@@ -2,6 +2,7 @@
 // estimate how likely the student is to take each action on a card, then combine the estimates
 // with weights, positive for wanted actions and negative for unwanted ones.
 // The estimates here are computed from the student's history, not produced by a trained model.
+import { deadlineAt } from '../deadline.ts';
 import {
   CATEGORIES,
   CATEGORY_OF,
@@ -171,7 +172,7 @@ export function rankFeed(
       const affinity = affinityOf(o, memory);
       const parts = predict(o.baseScore, affinity);
       let score = combine(parts);
-      const due = o.deadline ? Date.parse(o.deadline) - opts.now.getTime() : null;
+      const due = o.deadline ? deadlineAt(o.deadline).getTime() - opts.now.getTime() : null;
       if (due !== null && due > 0 && due < 14 * DAY) score += 0.05;
       // Notes come first: one matching word lifts a card most of the way, two or more all the way.
       const asked = noteMatch(o, notes).wanted;

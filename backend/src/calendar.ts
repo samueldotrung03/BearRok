@@ -2,9 +2,11 @@
 // the student's events for the Calendar page. Every call uses an access token the backend makes
 // from the student's lasting Google connection; no token is sent to or taken from a page.
 
+import { deadlineDay } from './deadline.ts';
+
 export interface DeadlineEvent {
   title: string;
-  /** ISO time of the deadline. The event is placed on that calendar day. */
+  /** ISO time of the deadline, or its day. The event is placed on that calendar day in Berkeley. */
   deadline: string;
   description: string;
 }
@@ -16,7 +18,7 @@ export interface CalendarResult {
 
 const API = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
 const DAY = 86_400_000;
-const day = (iso: string, addDays = 0) => new Date(Date.parse(iso) + addDays * DAY).toISOString().slice(0, 10);
+const day = (iso: string, addDays = 0) => new Date(Date.parse(deadlineDay(iso)) + addDays * DAY).toISOString().slice(0, 10);
 
 /** Pop-up reminders Google shows before an all-day event: a week before, two days before, and that morning. */
 const REMINDER_MINUTES = [7 * 24 * 60, 2 * 24 * 60, 0];

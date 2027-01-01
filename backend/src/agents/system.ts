@@ -2,6 +2,7 @@
 // and runs the master -> search managers -> worker fleet -> validators -> presentation manager chain.
 import { createHash, randomBytes } from 'node:crypto';
 import { addToCalendarUrl, type DeadlineEvent } from '../calendar.ts';
+import { compareDeadlines, deadlineAt, isDay } from '../deadline.ts';
 import { resumeInfo, type Resume, type ResumeInfo } from '../resume.ts';
 import { canonicalUrl } from '../validate.ts';
 import { gateLiveCard, quoteOnPage } from './evidence.ts';
@@ -188,22 +189,22 @@ const DAY_MS = 86_400_000;
  */
 export function storedDeadline(deadline: string): string {
   const text = deadline.trim();
-  const at = new Date(text).toISOString();
-  return at.slice(0, 10) === text ? text : at;
+  return isDay(text) ? text : deadlineAt(text).toISOString();
 }
 
 /** A week before, two days before, and the day of the deadline. Ones already in the past are left out. */
 export function remindersFor(deadline: string, now: Date, days: number[] = [7, 2, 0]): Reminder[] {
-  const due = Date.parse(deadline);
   // The reminders of a deadline that names only a day are days too.
-  const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(deadline);
+  const dayOnly = isDay(deadline);
+  const due = dayOnly ? Date.parse(deadline) : deadlineAt(deadline).getTime();
+  if (Number.isNaN(due)) return [];
   const at = (ms: number) => new Date(ms).toISOString().slice(0, dayOnly ? 10 : undefined);
   const label = (d: number) => (d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : d === 7 ? 'Due in one week' : d === 2 ? 'Due in two days' : `Due in ${d} days`);
   const plan: [number, string][] = [...new Set(days)].sort((a, b) => b - a).map((d) => [d, label(d)]);
   if (plan.length === 0) return [];
   return plan
     .map(([days, label]) => ({ at: at(due - days * DAY_MS), label }))
-    .filter((r, i) => Date.parse(r.at) > now.getTime() || (i === plan.length - 1 && plan[i]![0] === 0 && due > now.getTime()));
+    .filter((r, i) => deadlineAt(r.at) > now || (i === plan.length - 1 && plan[i]![0] === 0 && due > now.getTime()));
 }
 
 /** How a kind of opportunity is named when the student asks for more of it. */
@@ -573,8 +574,8 @@ export class AgentSystem {
 
   /** Cards in the feed the student can still act on: a passed deadline does not count. */
   private openCards() {
-    const now = this.opts.now().getTime();
-    return this.student().feed.filter((e) => !e.opportunity.deadline || Date.parse(e.opportunity.deadline) >= now).length;
+    const now = this.opts.now();
+    return this.student().feed.filter((e) => !e.opportunity.deadline || deadlineAt(e.opportunity.deadline) >= now).length;
   }
 
   /**
@@ -972,16 +973,16 @@ export class AgentSystem {
 
   listApplications(): Application[] {
     // Soonest deadline first; unknown deadlines last.
-    return [...this.applications.values()].sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'));
+    return [...this.applications.values()].sort((a, b) => compareDeadlines(a.deadline, b.deadline));
   }
 
   getApplication(opportunityId: string) {
     return this.applications.get(opportunityId) ?? null;
   }
 
-  /** What would go on the student's calendar for this application, or null without a deadline. */
+  /** What would go on the student's calendar for this application, or null without a deadline that can be read. */
   calendarEvent(app: Application): DeadlineEvent | null {
-    if (!app.deadline) return null;
+    if (!app.deadline || Number.isNaN(deadlineAt(app.deadline).getTime())) return null;
     const lines = [app.organizer ? `Deadline for ${app.title} at ${app.organizer}.` : `Deadline for ${app.title}.`];
     if (app.actionUrl) lines.push(`Apply: ${app.actionUrl}`);
     if (app.materials.length) lines.push(`Needs: ${app.materials.join(', ')}`);
@@ -1052,8 +1053,8 @@ export class AgentSystem {
       .map((id) => ({ opportunity: this.opportunities.get(id) ?? null, application: this.applications.get(id) ?? null, savedAt: memory.saved.has(id) ? (savedAt.get(id) ?? null) : null }))
       .filter((item) => item.opportunity || item.application)
       .sort((a, b) => {
-        const due = (x: TrackerItem) => Date.parse(x.application?.deadline ?? x.opportunity?.deadline ?? '') || Infinity;
-        return due(a) - due(b);
+        const due = (x: TrackerItem) => x.application?.deadline ?? x.opportunity?.deadline;
+        return compareDeadlines(due(a), due(b));
       });
   }
 
@@ -1154,9 +1155,9 @@ export class AgentSystem {
    * then the total across every kind searched for (type null: any of them counts).
    */
   private unmetMinimum(): { type: OppType | null; have: number; want: number } | null {
-    const now = this.opts.now().getTime();
+    const now = this.opts.now();
     const searched = new Set(this.searchKinds());
-    const feed = this.student().feed.filter((e) => searched.has(e.opportunity.type) && (!e.opportunity.deadline || Date.parse(e.opportunity.deadline) >= now));
+    const feed = this.student().feed.filter((e) => searched.has(e.opportunity.type) && (!e.opportunity.deadline || deadlineAt(e.opportunity.deadline) >= now));
     for (const [type, want] of Object.entries(this.agentSettings.minimums) as [OppType | 'any', number][]) {
       if (type === 'any' || !want || want <= 0 || !searched.has(type)) continue;
       const have = feed.filter((e) => e.opportunity.type === type).length;
@@ -1617,8 +1618,7 @@ export class AgentSystem {
         undated++;
         const hit = await fleet.run({ kind: 'deadline', managerId: o.foundBy, label: `Deadline: ${o.title}`, exempt: true }, async () => {
           const value = await this.brain.findDeadline(o);
-          const due = value ? Date.parse(value.deadline) : NaN;
-          const usable = value !== null && !Number.isNaN(due) && due >= now().getTime();
+          const usable = value !== null && deadlineAt(value.deadline.trim()) >= now();
           return { value: usable ? value : null, summary: usable ? `${value.deadline.slice(0, 10)} on another listing` : value ? 'only a date that cannot be used' : 'no listing states one' };
         });
         if (!hit) return;

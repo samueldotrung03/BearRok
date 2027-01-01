@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { CalendarStatus } from '../CalendarStatus.tsx';
 import { formatLabel, typeMeta } from '../meta.ts';
 import { matchPercent } from '../../lib/match.ts';
-import { daysUntil, relativeTime, shortDate } from '../../lib/time.ts';
+import { daysUntil, deadlineAt, relativeTime, shortDate } from '../../lib/time.ts';
 import { useLive, type TrackedApplication } from '../../state/live.tsx';
 import { useStore } from '../../state/StoreProvider.tsx';
 import type { Opportunity } from '../../types.ts';
@@ -20,8 +20,9 @@ const host = (url: string) => {
   }
 };
 
+/** With the time of day only when one is stated. */
 const longDate = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  deadlineAt(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', ...(iso.length > 10 ? { hour: 'numeric', minute: '2-digit' } : {}) });
 
 function Fact({ icon: Icon, label, children }: { icon: typeof Clock; label: string; children: ReactNode }) {
   return (

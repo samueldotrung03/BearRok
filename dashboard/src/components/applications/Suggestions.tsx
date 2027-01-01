@@ -3,7 +3,7 @@
 import { Plus, Sparkles } from 'lucide-react';
 import { applicationInfo, opportunities } from '../../data/sample.ts';
 import { matchPercent } from '../../lib/match.ts';
-import { dueLabel } from '../../lib/time.ts';
+import { daysUntil, dueLabel } from '../../lib/time.ts';
 import { useStore } from '../../state/StoreProvider.tsx';
 import type { Opportunity } from '../../types.ts';
 import { typeMeta } from '../meta.ts';
@@ -12,7 +12,7 @@ import { Card } from '../Page.tsx';
 export function Suggestions() {
   const { state } = useStore();
   const open = (o: Opportunity) =>
-    !state.applications[o.id] && !state.dismissed.includes(o.id) && (o.deadline === null || new Date(o.deadline).getTime() > Date.now());
+    !state.applications[o.id] && !state.dismissed.includes(o.id) && (o.deadline === null || daysUntil(o.deadline) >= 0);
   const saved = opportunities.filter((o) => open(o) && (state.saved.includes(o.id) || state.liked.includes(o.id)));
   const picks = opportunities
     .filter((o) => open(o) && !saved.includes(o) && applicationInfo[o.id])

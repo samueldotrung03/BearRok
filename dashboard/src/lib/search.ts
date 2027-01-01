@@ -2,6 +2,7 @@
 // searches (kept only in this browser) and reading the answer's [1] citations.
 // Backend: backend/src/search.ts.
 import { API_URL } from '../auth/firebase.ts';
+import { deadlineAt } from './time.ts';
 
 export type SearchKind = 'all' | 'internship' | 'research' | 'event' | 'club' | 'hackathon' | 'scholarship';
 export type SearchTime = 'any' | 'open' | 'week' | 'month';
@@ -165,7 +166,7 @@ export function answerParts(answer: string, results: number): AnswerPart[][] {
 /** "Nov 24" this year, "Feb 1, 2027" otherwise. */
 export function shortDate(iso: string | null, now = new Date()): string {
   if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return '';
-  const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
+  const d = deadlineAt(iso);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
 }

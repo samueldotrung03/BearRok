@@ -59,7 +59,7 @@ export function ScheduleCard({
         </ul>
       )}
       {clashes.length > 0 && (
-        <div className="mt-3 grid gap-1">
+        <div className="mt-3 grid grid-cols-1 gap-1">
           {clashes.slice(0, 3).map((c) => (
             <button key={c.day} type="button" onClick={() => onJump(c.day)} className="cx-danger flex min-h-11 items-center gap-1.5 text-left text-sm font-medium">
               <TriangleExclamationPoint className="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />

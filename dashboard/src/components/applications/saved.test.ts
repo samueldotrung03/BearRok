@@ -2,8 +2,16 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { opportunities } from '../../data/sample.ts';
+import type { Opportunity } from '../../types.ts';
+
+// What the agents found, for the tests that need cards on the page.
+const found = vi.hoisted(() => ({ cards: [] as Opportunity[] }));
+vi.mock('../../state/live.tsx', async (original) => {
+  const live = await original<typeof import('../../state/live.tsx')>();
+  return { ...live, useLive: () => ({ ...live.useLive(), opportunities: found.cards }) };
+});
 
 const store = new Map<string, string>();
 Object.assign(globalThis, {
@@ -17,6 +25,13 @@ async function wrap(child: ReturnType<typeof createElement>) {
   // React marks the joins between pieces of text; they are taken out so sentences read whole.
   return renderToString(createElement(MemoryRouter, null, createElement(AuthProvider, null, createElement(StoreProvider, null, createElement(LiveProvider, null, child))))).replace(/<!-- -->/g, '');
 }
+
+const startZone = process.env.TZ;
+afterEach(() => {
+  vi.useRealTimers();
+  if (startZone === undefined) delete process.env.TZ;
+  else process.env.TZ = startZone;
+});
 
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
 
@@ -42,6 +57,18 @@ describe('saved details', { timeout: 120_000 }, () => {
     expect(html).toContain('Set it to To apply or Applying and the deadline goes on your Google Calendar');
     expect(html).toContain('href="https://apply.example.org/form"');
     expect(html).toContain('Official page');
+  });
+
+  it.each(['America/Los_Angeles', 'UTC', 'Asia/Ho_Chi_Minh'])('shows a deadline given only as a date on its own day, with no time made up, in %s', async (zone) => {
+    const { SavedDetails } = await import('./SavedDetails.tsx');
+    process.env.TZ = zone;
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 24, 17) });
+    const show = (deadline: string) => wrap(createElement(SavedDetails, { opportunity: { ...opportunities[0]!, id: 'opp-test-date', deadline }, application: undefined }));
+    const written = (time: object) => new Date(2027, 0, 25, 17).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', ...time });
+    const day = await show('2027-01-25');
+    expect(day).toContain(`${written({})}<`);
+    expect(day).toContain('Due tomorrow');
+    expect(await show(new Date(2027, 0, 25, 17).toISOString())).toContain(`${written({ hour: 'numeric', minute: '2-digit' })}<`);
   });
 
   it('offers to add a deadline when none is known, and shows the calendar link once applying', async () => {
@@ -75,6 +102,16 @@ describe('saved details', { timeout: 120_000 }, () => {
 });
 
 describe('saved page', { timeout: 120_000 }, () => {
+  it('lists the soonest deadline first', async () => {
+    const { Saved } = await import('../../pages/Saved.tsx');
+    found.cards = [6, 2, 4].map((days) => ({ ...opportunities[0]!, id: `opp-in-${days}`, title: `Closes in ${days}`, deadline: inDays(days) }));
+    store.set('bearrok.dashboard.v3', JSON.stringify({ saved: found.cards.map((o) => o.id), applications: {}, dismissed: [] }));
+    const html = await wrap(createElement(Saved));
+    found.cards = [];
+    store.clear();
+    expect([...new Set(html.match(/Closes in \d/g))]).toEqual(['Closes in 2', 'Closes in 4', 'Closes in 6']);
+  });
+
   it('is the Saved list, and /saved?view=sheet opens the Saved spreadsheet', async () => {
     const { Saved } = await import('../../pages/Saved.tsx');
     const list = await wrap(createElement(Saved));

@@ -10,6 +10,7 @@ import { createApp } from '../src/app.ts';
 import type { AuthUser } from '../src/auth.ts';
 import { LocalStore } from '../src/store/local.ts';
 import { connectGoogle, fakeGoogle } from './googleFake.ts';
+import { TRACKER_HEADER, trackerRows } from '../src/sheets.ts';
 
 const NOW = new Date('2026-11-18T20:00:00Z');
 const even: Record<Category, number> = { internship: 1, event: 1, club: 1, program: 1 };
@@ -328,6 +329,15 @@ test('applications: no deadline means no invented reminder, until the student su
   const fixed = s.setApplication(open.id, { deadline: '2026-12-20' })!;
   assert.equal(fixed.needsDeadline, false);
   assert.equal(fixed.reminders.length, 3);
+  // A day stays a day, with its reminders on days: as a time it would be the evening before in California.
+  assert.equal(fixed.deadline, '2026-12-20');
+  assert.deepEqual(fixed.reminders.map((r) => r.at), ['2026-12-13', '2026-12-18', '2026-12-20']);
+  assert.equal(new URL(fixed.calendar.addUrl!).searchParams.get('dates'), '20261220/20261221');
+  const timed = s.setApplication(open.id, { deadline: '2026-12-20T23:59:00-08:00' })!;
+  assert.equal(timed.deadline, '2026-12-21T07:59:00.000Z');
+  assert.deepEqual(timed.reminders.map((r) => r.at), ['2026-12-14T07:59:00.000Z', '2026-12-19T07:59:00.000Z', '2026-12-21T07:59:00.000Z']);
+  // JavaScript reads a day that does not exist as a later one, which is what is stored.
+  assert.equal(s.setApplication(open.id, { deadline: '2027-02-30' })!.deadline, '2027-03-02T00:00:00.000Z');
 });
 
 test('applications API: with Google connected on the server the deadline goes on the calendar, and comes off when applied', async () => {
@@ -843,6 +853,33 @@ test('deadlines: a posting with none on its own pages gets one from another list
   // A passed date or no date at all leaves the deadline marked unknown, not guessed.
   for (const o of feed.filter((x) => !x.deadline)) assert.ok(o.unknowns.some((u) => u.field === 'deadline'));
   assert.ok(s.currentRun()!.jobs.some((j) => j.kind === 'deadline'));
+});
+
+test('deadlines: another listing\'s day is the same day in every time zone, and its time is kept', async () => {
+  for (const [given, stored] of [['2027-01-15', '2027-01-15'], ['2027-01-15 ', '2027-01-15'], ['2027-01-15T17:00:00-08:00', '2027-01-16T01:00:00.000Z']] as const) {
+    class Listed extends SimBrain {
+      override async extract(...args: Parameters<SimBrain['extract']>) {
+        const c = await super.extract(...args);
+        return c ? { ...c, deadline: null } : null;
+      }
+      override async findDeadline() {
+        return { deadline: given, url: 'https://listings.example/post', quote: 'Apply by January 15' };
+      }
+    }
+    const s = new AgentSystem(new Listed({ speed: 0, now: () => NOW }), { now: () => NOW, feedTarget: 0 });
+    await s.trigger('first');
+    const o = s.student().feed[0]!.opportunity;
+    assert.equal(o.deadline, stored);
+    s.setApplication(o.id, { status: 'to_apply' });
+    const shown = (zone: string) => {
+      const [, row] = trackerRows(s.trackerItems(), NOW, zone);
+      return [row![TRACKER_HEADER.indexOf('Deadline')], row![TRACKER_HEADER.indexOf('Next reminder')]!.slice(0, 10)];
+    };
+    const days = Object.fromEntries(['America/Los_Angeles', 'UTC', 'Asia/Ho_Chi_Minh'].map((zone) => [zone, shown(zone)]));
+    const same = ['2027-01-15', '2027-01-08'];
+    const next = ['2027-01-16', '2027-01-09'];
+    assert.deepEqual(days, stored.length === 10 ? { 'America/Los_Angeles': same, UTC: same, 'Asia/Ho_Chi_Minh': same } : { 'America/Los_Angeles': same, UTC: next, 'Asia/Ho_Chi_Minh': next });
+  }
 });
 
 test('deadlines: a deadline read from the organizer is marked official and is not looked up again', async () => {

@@ -10,8 +10,10 @@ import { STATUSES, statusLabel } from '../applications.ts';
 import { readinessOf } from '../apps/readiness.ts';
 import { calendarItems, type Priority } from '../calendar.ts';
 import { planFor } from '../roadmap.ts';
+import { calendarDaysUntil, daysUntil } from '../time.ts';
 
-const DAY = 86_400_000;
+export { calendarDaysUntil };
+
 /** How far ahead dated items count as something to act on today. */
 const ACTION_WINDOW_DAYS = 14;
 /** "This week" for the closing list and the brief. */
@@ -78,16 +80,6 @@ export interface TodayView {
   newForYou: NewItem[];
   progress: ProgressSummary;
   questions: string[];
-}
-
-/** Whole calendar days from today to the day of `iso`, in local time. 0 is today. */
-export function calendarDaysUntil(iso: string, now = Date.now()): number {
-  const start = (time: number) => {
-    const d = new Date(time);
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  };
-  // Rounded, so a daylight-saving change in between does not shift the count.
-  return Math.round((start(new Date(iso).getTime()) - start(now)) / DAY);
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -178,7 +170,7 @@ export function candidateActions(state: AppState, list: Opportunity[], now = Dat
     if (item.done || item.kind === 'reminder') continue;
     // Tracked applications already have their own, more specific next step above.
     if (item.opportunityId && item.kind !== 'step' && state.applications[item.opportunityId]) continue;
-    const daysLeft = calendarDaysUntil(item.date, now);
+    const daysLeft = item.kind === 'deadline' ? daysUntil(item.date, now) : calendarDaysUntil(item.date, now);
     if (daysLeft > ACTION_WINDOW_DAYS) continue;
     // A passed deadline or start cannot be acted on; an unticked step can still be done late.
     if (daysLeft < 0 && item.kind !== 'step') continue;
@@ -242,7 +234,7 @@ export function closingThisWeek(state: AppState, list: Opportunity[], now = Date
     if (!o.deadline || state.dismissed.includes(o.id)) continue;
     const status = state.applications[o.id]?.status;
     if (status === 'applied') continue;
-    const daysLeft = calendarDaysUntil(o.deadline, now);
+    const daysLeft = daysUntil(o.deadline, now);
     if (daysLeft < 0 || daysLeft > WEEK_DAYS) continue;
     const saved = state.saved.includes(o.id);
     const liked = state.liked.includes(o.id);

@@ -3,6 +3,7 @@
 import { opportunityPaths } from '../data/opportunities-more.ts';
 import { careerPaths } from '../data/sample.ts';
 import type { Format, Opportunity, OpportunityType } from '../types.ts';
+import { daysUntil } from './time.ts';
 
 export type DeadlineFilter = 'any' | 'week' | 'two-weeks' | 'month' | 'none';
 export type OnlyFilter = 'saved' | 'liked' | 'roadmap' | 'new';
@@ -78,7 +79,7 @@ export function matches(o: Opportunity, filters: Filters, context: FilterContext
   if (filters.format !== 'any' && o.format !== filters.format) return false;
   if (filters.deadline === 'none' && o.deadline !== null) return false;
   const days = deadlineDays[filters.deadline];
-  if (days !== undefined && (o.deadline === null || new Date(o.deadline).getTime() - context.now > days * DAY)) return false;
+  if (days !== undefined && (o.deadline === null || daysUntil(o.deadline, context.now) > days)) return false;
   if (Math.round(o.baseScore * 100) < filters.minFit) return false;
   const wanted = filters.fields ?? [];
   if (wanted.length > 0) {

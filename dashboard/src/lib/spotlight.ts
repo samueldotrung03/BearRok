@@ -4,6 +4,7 @@ import { opportunities } from '../data/sample.ts';
 import { rankFeed } from '../state/ranking.ts';
 import type { Action, AppState } from '../state/store.ts';
 import { planFor } from './roadmap.ts';
+import { dueShort } from './roadmapx/context.ts';
 import { dueLabel } from './time.ts';
 
 export type SpotlightKind = 'page' | 'opportunity' | 'step' | 'action' | 'ask';
@@ -114,7 +115,7 @@ export function spotlight(query: string, state: AppState, now = Date.now()): Spo
     { title: 'Pages', items: pages.map((entry) => page(entry.item)) },
     {
       title: 'Roadmap steps',
-      items: steps.map(({ item: step }) => ({ id: `step-${step.id}`, kind: 'step' as const, title: `Mark done: ${step.title}`, subtitle: step.due ? dueLabel(step.due, now) : 'Roadmap step', dispatch: { type: 'toggleStep', id: step.id } as Action })),
+      items: steps.map(({ item: step }) => ({ id: `step-${step.id}`, kind: 'step' as const, title: `Mark done: ${step.title}`, subtitle: step.due ? dueShort(step.due, now) : 'Roadmap step', dispatch: { type: 'toggleStep', id: step.id } as Action })),
     },
     { title: 'Actions', items: actions },
     { title: 'Ask BearRok', items: [{ id: 'ask-query', kind: 'ask' as const, title: q, subtitle: 'Ask about your feed, roadmap, applications and calendar', ask: q }] },

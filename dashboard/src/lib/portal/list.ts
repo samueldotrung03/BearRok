@@ -3,7 +3,7 @@
 // filtering, and which saved postings an application can be started from.
 import type { TrackedApplication } from '../../state/live.tsx';
 import type { ApplicationStatus, Opportunity, OpportunityType } from '../../types.ts';
-import { daysUntil, shortDate } from '../time.ts';
+import { daysUntil, deadlineAt, shortDate } from '../time.ts';
 import type { Portal, PortalApplication } from './types.ts';
 
 /** One record from GET /applications. Only the fields the list reads; older backends may leave some out. */
@@ -141,7 +141,7 @@ export function mergeApplications(live: Record<string, TrackedApplication>, reco
   return rows;
 }
 
-const time = (iso: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? Date.parse(iso) : null);
+const time = (iso: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? deadlineAt(iso).getTime() : null);
 const fraction = (p: { done: number; total: number }) => (p.total === 0 ? 0 : p.done / p.total);
 const byName = (a: ListApplication, b: ListApplication) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
 

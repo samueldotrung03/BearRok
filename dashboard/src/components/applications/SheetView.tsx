@@ -8,7 +8,7 @@ import { Download, ExternalLink, RefreshCw, Sheet, Unlink } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { serviceState } from '../../lib/google/connection.ts';
-import { relativeTime } from '../../lib/time.ts';
+import { relativeTime, timeZoneQuery } from '../../lib/time.ts';
 import { useLive } from '../../state/live.tsx';
 
 interface SheetData {
@@ -90,7 +90,7 @@ export function SheetView({ refreshKey, tab = 'applications' }: { refreshKey: st
   useEffect(() => {
     let stale = false;
     void live
-      .request(`/sheet?tab=${tab}`)
+      .request(`/sheet?tab=${tab}&${timeZoneQuery()}`)
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         const body = (await res.json()) as SheetData;

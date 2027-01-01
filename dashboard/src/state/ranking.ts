@@ -6,6 +6,7 @@
 import { opportunityPaths } from '../data/opportunities-more.ts';
 import { careerPaths } from '../data/sample.ts';
 import { currentRoadmap } from '../lib/roadmap.ts';
+import { daysUntil, deadlineAt } from '../lib/time.ts';
 import type { Opportunity, OpportunityType } from '../types.ts';
 import { extraStepId, type AppState } from './store.ts';
 
@@ -187,7 +188,7 @@ function breakdown(o: Opportunity, history: History, needs: ReturnType<typeof ro
   else if (onRoadmap) boost('roadmap', 1.1);
   if (onRoadmap) signals.push('roadmap');
 
-  const daysLeft = o.deadline ? (new Date(o.deadline).getTime() - now) / DAY : null;
+  const daysLeft = o.deadline ? (deadlineAt(o.deadline).getTime() - now) / DAY : null;
   if (daysLeft !== null && daysLeft <= 7) {
     boost('closing', 1.15);
     signals.push('closing');
@@ -228,7 +229,7 @@ export function rankFeedDetailed(opportunities: Opportunity[], state: AppState, 
   // Visibility filtering: nothing the student removed, nothing already closed.
   const scored = opportunities
     .filter((o) => !state.dismissed.includes(o.id))
-    .filter((o) => !o.deadline || new Date(o.deadline).getTime() >= now)
+    .filter((o) => !o.deadline || deadlineAt(o.deadline).getTime() >= now)
     .map((o) => scoreOne(o, history, needs, state.goalId, now));
 
   // Diversity, as Twitter does per author: pick the best remaining card each time, with every
@@ -387,8 +388,8 @@ export function explain(ranked: RankedOpportunity, state: AppState, opportunitie
         .find((s) => s.opportunityId === o.id && !state.doneSteps.includes(s.id));
       const lead = kind === 'roadmap-next' ? 'It is the next step on your roadmap' : 'It is on your roadmap';
       add('roadmap', step ? `${lead}: ${step.title}` : `${lead}, because you added it`, effect);
-    } else if (kind === 'closing' && b.daysLeft !== null) {
-      const days = Math.ceil(b.daysLeft);
+    } else if (kind === 'closing' && o.deadline) {
+      const days = daysUntil(o.deadline, now);
       add('closing', days <= 0 ? 'It closes today' : days === 1 ? 'It closes tomorrow' : `It closes in ${days} days`, effect);
     } else if (kind === 'recency') {
       const days = Math.floor(b.ageHours / 24);

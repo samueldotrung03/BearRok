@@ -3,12 +3,11 @@
 import type { MenuBarData } from './desktopBridge.ts';
 import type { TrackedApplication } from '../state/live.tsx';
 import type { Opportunity } from '../types.ts';
-
-const DAY = 86_400_000;
+import { calendarDaysUntil, deadlineAt } from './time.ts';
 
 /** "today", "tomorrow", "in 4 days". */
 function inDays(deadline: number, now: number): string {
-  const days = Math.floor((new Date(deadline).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / DAY);
+  const days = calendarDaysUntil(new Date(deadline).toISOString(), now);
   return days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
 }
 
@@ -29,14 +28,14 @@ export function menuBarData(input: {
   const due: Due[] = [];
   for (const a of Object.values(input.applications)) {
     if (a.status !== 'to_apply' && a.status !== 'applying') continue;
-    const at = a.deadline ? Date.parse(a.deadline) : NaN;
+    const at = a.deadline ? deadlineAt(a.deadline).getTime() : NaN;
     if (!Number.isFinite(at) || at < now) continue;
     due.push({ at, title: a.title ?? byId.get(a.opportunityId)?.title ?? 'Application', path: `/applications/${encodeURIComponent(a.opportunityId)}`, tracked: true });
   }
   for (const id of input.saved) {
     const o = byId.get(id);
     if (!o?.deadline || input.applications[id]) continue;
-    const at = Date.parse(o.deadline);
+    const at = deadlineAt(o.deadline).getTime();
     if (!Number.isFinite(at) || at < now) continue;
     due.push({ at, title: o.title, path: '/saved', tracked: false });
   }

@@ -13,7 +13,7 @@ import { Card, Page } from '../components/Page.tsx';
 import { StatusSelect } from '../components/StatusSelect.tsx';
 import { STATUSES, statusLabel } from '../lib/applications.ts';
 import { matchPercent } from '../lib/match.ts';
-import { daysUntil } from '../lib/time.ts';
+import { compareDeadlines, daysUntil } from '../lib/time.ts';
 import { useLive } from '../state/live.tsx';
 import { useStore } from '../state/StoreProvider.tsx';
 import type { ApplicationStatus, Opportunity, OpportunityType } from '../types.ts';
@@ -87,7 +87,7 @@ export function Saved() {
     const copy = [...list];
     if (sort === 'recent') copy.sort((a, b) => state.saved.indexOf(b.id) - state.saved.indexOf(a.id));
     else if (sort === 'fit') copy.sort((a, b) => matchPercent(b) - matchPercent(a));
-    else copy.sort((a, b) => (a.deadline ? Date.parse(a.deadline) : Infinity) - (b.deadline ? Date.parse(b.deadline) : Infinity));
+    else copy.sort((a, b) => compareDeadlines(a.deadline, b.deadline));
     return copy;
   };
   const groups: { key: Group | 'all'; items: Opportunity[] }[] =

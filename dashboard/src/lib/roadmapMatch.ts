@@ -6,7 +6,7 @@ import type { AppState } from '../state/store.ts';
 import type { Opportunity, OpportunityType, RoadmapStep, StepKind } from '../types.ts';
 import { evidenceFor } from './pathways.ts';
 import type { Plan } from './roadmap.ts';
-import { daysUntil } from './time.ts';
+import { calendarDaysUntil } from './time.ts';
 
 export interface RoadmapMatch {
   opportunity: Opportunity;
@@ -74,8 +74,8 @@ export function coachLine(plan: Plan, now = Date.now()): string {
   const parts: string[] = [`Start with "${next.title}".`];
   if (seen && seen.count > 0) parts.push(`${seen.count} of ${evidence.total} people who got this role did it.`);
   if (next.due) {
-    const days = daysUntil(next.due, now);
-    parts.push(days <= 0 ? 'It is due today.' : days === 1 ? 'It is due tomorrow.' : `You have ${days} days.`);
+    const days = calendarDaysUntil(next.due, now);
+    parts.push(days < 0 ? 'It is overdue.' : days === 0 ? 'It is due today.' : days === 1 ? 'It is due tomorrow.' : `You have ${days} days.`);
   }
   if (plan.percent > 0) parts.push(`You are ${plan.percent}% of the way there.`);
   return parts.join(' ');

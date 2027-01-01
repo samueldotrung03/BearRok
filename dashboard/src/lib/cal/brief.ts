@@ -1,7 +1,8 @@
 // "Today's brief": a few sentences on what matters today and this week, and why. Built by rules
 // from the calendar's own items and the week plan, so every name and date in it is one the
 // student can find on the calendar. A model could return the same Brief shape later.
-import { addDays, dayLabel, dayPhrase, daysBetween, hoursLabel } from './days.ts';
+import { isOver } from '../calendar.ts';
+import { addDays, dayDate, dayLabel, dayPhrase, daysBetween, hoursLabel } from './days.ts';
 import type { Conflict, CxItem } from './items.ts';
 import type { WeekPlan } from './planner.ts';
 
@@ -21,6 +22,8 @@ export interface Brief {
 
 export interface BriefInput {
   today: string;
+  /** The time now: a deadline earlier today has passed. Without it, the start of today. */
+  now?: number;
   name: string;
   items: CxItem[];
   conflicts: Conflict[];
@@ -32,15 +35,15 @@ const list = (titles: string[]) =>
 const quote = (title: string) => `"${title}"`;
 const firstSentence = (text: string) => (text.match(/^.*?[.!?](\s|$)/)?.[0] ?? text).trim();
 
-export function buildBrief({ today, name, items, conflicts, plan }: BriefInput): Brief {
+export function buildBrief({ today, now = dayDate(today).setHours(0, 0, 0, 0), name, items, conflicts, plan }: BriefInput): Brief {
   const weekEnd = addDays(today, 6);
   const open = items.filter((item) => !item.done);
-  const todays = open.filter((item) => item.day === today);
+  const todays = open.filter((item) => item.day === today && !isOver(item, now));
   const todayMust = todays.filter((item) => item.priority === 'must');
   const todayShould = todays.filter((item) => item.priority === 'should');
   const week = open.filter((item) => item.day > today && item.day <= weekEnd);
-  const nextMust = open.find((item) => item.day >= today && item.priority === 'must' && item.kind !== 'reminder');
-  const overdue = open.filter((item) => item.day < today && item.kind !== 'reminder');
+  const nextMust = open.find((item) => !isOver(item, now) && item.priority === 'must' && item.kind !== 'reminder');
+  const overdue = open.filter((item) => isOver(item, now) && item.kind !== 'reminder');
 
   const dueText = (item: CxItem) => {
     const gap = daysBetween(today, item.day);

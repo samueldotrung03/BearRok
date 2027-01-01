@@ -4,7 +4,7 @@
 import { CalendarCheck } from 'lucide-react';
 import { statusLabel } from '../../lib/applications.ts';
 import { dayKey } from '../../lib/calendar.ts';
-import { daysUntil, dueLabel, shortDate } from '../../lib/time.ts';
+import { compareDeadlines, daysUntil, dueLabel, shortDate } from '../../lib/time.ts';
 import { useLive } from '../../state/live.tsx';
 import { useStore } from '../../state/StoreProvider.tsx';
 import type { Opportunity } from '../../types.ts';
@@ -37,7 +37,7 @@ export function UpcomingDeadlines({
     })
     .filter((x): x is { o: Opportunity; status: 'to_apply' | 'applying'; deadline: string | null } => x !== null)
     .filter((x) => !x.deadline || daysUntil(x.deadline) >= 0)
-    .sort((a, b) => (a.deadline ? Date.parse(a.deadline) : Infinity) - (b.deadline ? Date.parse(b.deadline) : Infinity));
+    .sort((a, b) => compareDeadlines(a.deadline, b.deadline));
   const onCalendar = items.filter((x) => live.applications[x.o.id]?.calendar.state === 'synced').length;
 
   return (

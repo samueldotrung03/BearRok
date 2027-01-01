@@ -182,14 +182,27 @@ export const UNKNOWN_DEADLINE: Record<Category, string> = {
 
 const DAY_MS = 86_400_000;
 
+/**
+ * A deadline as it is stored: a time as an ISO instant, and a day (YYYY-MM-DD) as that day. Midnight
+ * UTC in its place would be the evening before for a student in California.
+ */
+export function storedDeadline(deadline: string): string {
+  const text = deadline.trim();
+  const at = new Date(text).toISOString();
+  return at.slice(0, 10) === text ? text : at;
+}
+
 /** A week before, two days before, and the day of the deadline. Ones already in the past are left out. */
 export function remindersFor(deadline: string, now: Date, days: number[] = [7, 2, 0]): Reminder[] {
   const due = Date.parse(deadline);
+  // The reminders of a deadline that names only a day are days too.
+  const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(deadline);
+  const at = (ms: number) => new Date(ms).toISOString().slice(0, dayOnly ? 10 : undefined);
   const label = (d: number) => (d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : d === 7 ? 'Due in one week' : d === 2 ? 'Due in two days' : `Due in ${d} days`);
   const plan: [number, string][] = [...new Set(days)].sort((a, b) => b - a).map((d) => [d, label(d)]);
   if (plan.length === 0) return [];
   return plan
-    .map(([days, label]) => ({ at: new Date(due - days * DAY_MS).toISOString(), label }))
+    .map(([days, label]) => ({ at: at(due - days * DAY_MS), label }))
     .filter((r, i) => Date.parse(r.at) > now.getTime() || (i === plan.length - 1 && plan[i]![0] === 0 && due > now.getTime()));
 }
 
@@ -1006,7 +1019,7 @@ export class AgentSystem {
     if (patch.status) app.status = patch.status;
     if (patch.drafts) app.drafts = { ...app.drafts, ...patch.drafts };
     // The student can supply a deadline the posting did not state.
-    if (patch.deadline && !Number.isNaN(Date.parse(patch.deadline))) app.deadline = new Date(patch.deadline).toISOString();
+    if (patch.deadline && !Number.isNaN(Date.parse(patch.deadline))) app.deadline = storedDeadline(patch.deadline);
     app.updatedAt = now.toISOString();
 
     const active = app.status === 'to_apply' || app.status === 'applying';
@@ -1611,7 +1624,7 @@ export class AgentSystem {
         if (!hit) return;
         // Live runs: the quote must appear on the listing page before it is stored.
         if (this.brain.mode === 'live' && !(await quoteOnPage(hit.quote, hit.url, this.opts.fetch ?? fetch))) return;
-        o.deadline = new Date(hit.deadline).toISOString();
+        o.deadline = storedDeadline(hit.deadline);
         o.deadlineSource = 'listing';
         o.unknowns = o.unknowns.filter((u) => u.field !== 'deadline');
         o.evidence = [...o.evidence.filter((e) => e.field !== 'deadline'), { field: 'deadline', quote: hit.quote, url: hit.url }];

@@ -6,9 +6,10 @@ import { rankFeed } from '../state/ranking.ts';
 import type { Action, AppState } from '../state/store.ts';
 import type { ApplicationStatus, Opportunity, OpportunityType } from '../types.ts';
 import { STATUSES, statusLabel } from './applications.ts';
-import { calendarItems, dayKey, kindLabel, type CalendarItem } from './calendar.ts';
+import { calendarItems, dayKey, isOver, kindLabel, type CalendarItem } from './calendar.ts';
 import { planFor } from './roadmap.ts';
-import { dueLabel, shortDate } from './time.ts';
+import { dueShort } from './roadmapx/context.ts';
+import { compareDeadlines, daysUntil, dueLabel, shortDate } from './time.ts';
 
 /** Something the student can do straight from an answer. Nothing happens until they click. */
 export interface AssistantAction {
@@ -66,7 +67,6 @@ export function respond(input: string, state: AppState, now = Date.now(), pool: 
   const ranked = rankFeed(visible, state, now);
   const plan = planFor(state);
   const items = calendarItems(state, now, pool).filter((item) => !item.done);
-  const today = dayKey(now);
   const named = findOpportunity(text, visible);
 
   if (!text) return help();
@@ -105,10 +105,10 @@ export function respond(input: string, state: AppState, now = Date.now(), pool: 
 
   if (has(text, 'today', 'this week', 'what should i do', 'what do i do', 'next', 'focus', 'priorit')) {
     const end = dayKey(now + 6 * DAY);
-    const week = items.filter((item) => item.day >= today && item.day <= end);
+    const week = items.filter((item) => !isOver(item, now) && item.day <= end);
     const musts = week.filter((item) => item.priority === 'must');
     const shoulds = week.filter((item) => item.priority === 'should');
-    const overdue = items.filter((item) => item.day < today && item.kind !== 'reminder');
+    const overdue = items.filter((item) => isOver(item, now) && item.kind !== 'reminder');
     if (week.length === 0 && overdue.length === 0) {
       return {
         text: plan.next ? `Nothing is due this week. A good use of the time is your next roadmap step: ${plan.next.title}.` : 'Nothing is due this week and every roadmap step is done.',
@@ -123,9 +123,9 @@ export function respond(input: string, state: AppState, now = Date.now(), pool: 
   }
 
   if (has(text, 'deadline', 'due', 'closing', 'when')) {
-    const deadlines = items.filter((item) => item.kind === 'deadline' && item.day >= today).slice(0, 5);
+    const deadlines = items.filter((item) => item.kind === 'deadline' && !isOver(item, now)).slice(0, 5);
     if (deadlines.length === 0) {
-      const soon = ranked.filter((o) => o.deadline).sort((a, b) => a.deadline!.localeCompare(b.deadline!)).slice(0, 3);
+      const soon = ranked.filter((o) => o.deadline).sort((a, b) => compareDeadlines(a.deadline, b.deadline)).slice(0, 3);
       return {
         text: 'You are not tracking anything with a deadline yet. These in your feed close soonest:',
         points: soon.map((o) => `${shortDate(o.deadline!)} · ${o.title}`),
@@ -141,7 +141,7 @@ export function respond(input: string, state: AppState, now = Date.now(), pool: 
 
   if (has(text, 'roadmap', 'progress', 'on track', 'goal', 'step')) {
     return {
-      text: `Your goal is "${plan.roadmap.goal}". You have done ${plan.doneCount} of ${plan.steps.length} steps (${plan.percent}%).${plan.next ? ` Next: ${plan.next.title}${plan.next.due ? `, ${dueLabel(plan.next.due, now).toLowerCase()}` : ''}.` : ''}`,
+      text: `Your goal is "${plan.roadmap.goal}". You have done ${plan.doneCount} of ${plan.steps.length} steps (${plan.percent}%).${plan.next ? ` Next: ${plan.next.title}${plan.next.due ? `, ${dueShort(plan.next.due, now).toLowerCase()}` : ''}.` : ''}`,
       points: plan.steps.filter((step) => !state.doneSteps.includes(step.id)).slice(1, 4).map((step) => `Then: ${step.title}`),
       actions: [
         { label: 'Open roadmap', to: '/roadmap' },

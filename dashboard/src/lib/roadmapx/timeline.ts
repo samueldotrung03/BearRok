@@ -1,5 +1,6 @@
 // Lays the steps out by week from today, for the timeline view. Weeks are counted from now
 // rather than from Monday, so "this week" always means the next seven days.
+import { compareDeadlines } from '../time.ts';
 import { DAY, daysLeft, type CoachStep } from './context.ts';
 
 export interface WeekBucket {
@@ -42,7 +43,7 @@ export function groupByWeek(steps: CoachStep[], now: number): WeekBucket[] {
       index,
       label: weekLabel(index, now),
       start: index < 0 ? null : now + index * 7 * DAY,
-      steps: items.sort((a, b) => new Date(a.due!).getTime() - new Date(b.due!).getTime()),
+      steps: items.sort((a, b) => compareDeadlines(a.due, b.due)),
       hours: items.filter((s) => !s.done).reduce((sum, s) => sum + s.hours, 0),
     }));
   if (undated.length > 0) {

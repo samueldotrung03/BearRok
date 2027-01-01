@@ -1,4 +1,5 @@
 // The roadmap as plain text, for pasting into notes, a message to an advisor, or a doc.
+import { shortDate } from '../time.ts';
 import { formatHours, type CoachContext } from './context.ts';
 import { pace, readiness } from './readiness.ts';
 
@@ -6,7 +7,6 @@ export function roadmapAsText(ctx: CoachContext, notes: Record<string, string> =
   const score = readiness(ctx);
   const status = pace(ctx);
   const done = ctx.steps.filter((s) => s.done).length;
-  const date = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   const lines: string[] = [
     `Roadmap: ${ctx.goal}`,
@@ -23,7 +23,7 @@ export function roadmapAsText(ctx: CoachContext, notes: Record<string, string> =
   for (const [phase, steps] of groups) {
     lines.push('', phase);
     for (const step of steps) {
-      const bits = [step.due ? `by ${date(step.due)}` : null, `about ${formatHours(step.hours)}`];
+      const bits = [step.due ? `by ${shortDate(step.due)}` : null, `about ${formatHours(step.hours)}`];
       if (step.evidence) bits.push(`${step.evidence.count} of ${step.evidence.total} people did this`);
       lines.push(`  [${step.done ? 'x' : ' '}] ${step.title} (${bits.filter(Boolean).join(', ')})`);
       const note = notes[step.id]?.trim();

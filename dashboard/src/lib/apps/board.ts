@@ -1,6 +1,7 @@
 // Ordering, searching and moving applications between the four status columns.
 import { STATUSES } from '../applications.ts';
 import type { ApplicationStatus, Opportunity } from '../../types.ts';
+import { compareDeadlines } from '../time.ts';
 
 /** The status one column to the left (-1) or right (1), or null at either end of the board. */
 export function neighborStatus(status: ApplicationStatus, direction: -1 | 1): ApplicationStatus | null {
@@ -21,8 +22,7 @@ export interface Sortable {
 }
 
 export function sortItems<T extends Sortable>(items: T[], key: SortKey): T[] {
-  const deadline = (o: Opportunity) => (o.deadline ? new Date(o.deadline).getTime() : Infinity);
-  const byDeadline = (a: T, b: T) => deadline(a.opportunity) - deadline(b.opportunity);
+  const byDeadline = (a: T, b: T) => compareDeadlines(a.opportunity.deadline, b.opportunity.deadline);
   return [...items].sort((a, b) => {
     if (key === 'readiness') return a.score - b.score || byDeadline(a, b);
     if (key === 'fit') return b.opportunity.baseScore - a.opportunity.baseScore || byDeadline(a, b);

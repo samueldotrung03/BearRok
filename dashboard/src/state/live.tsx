@@ -11,6 +11,7 @@ import type { AgentEvent, AgentNode, ApplicationStatus, Opportunity, Opportunity
 import { dataBadgeText, isOutOfCredit } from './dataBadge.ts';
 import { type FeedOutcome } from './feedCopy.ts';
 import { reactionSends } from './reactions.ts';
+import { timeZoneQuery } from '../lib/time.ts';
 import { googleInfo, type CalendarSync, type GoogleInfo, type GoogleServer, type GoogleService, type StreamGoogle } from '../lib/google/connection.ts';
 import { useStore } from './StoreProvider.tsx';
 
@@ -490,7 +491,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const sheetKey = JSON.stringify([student?.saved ?? [], (student?.applications ?? []).map((a) => [a.opportunityId, a.status, a.deadline, a.calendar.state])]);
   useEffect(() => {
     if (!sheetsOn || !student?.sheet) return;
-    const timer = window.setTimeout(() => void request('/sheet/sync', { method: 'POST' }).catch(() => {}), 2500);
+    const timer = window.setTimeout(() => void request(`/sheet/sync?${timeZoneQuery()}`, { method: 'POST' }).catch(() => {}), 2500);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sheetKey, sheetsOn, student?.sheet?.spreadsheetId]);
@@ -593,8 +594,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         return out;
       },
       syncCalendar,
-      syncSheet: async (options) => result(await request('/sheet/sync', { method: 'POST', body: JSON.stringify({ create: options?.create === true }) }).catch(() => null)),
-      linkSheet: async (address) => result(await request('/sheet/link', { method: 'POST', body: JSON.stringify({ sheet: address }) }).catch(() => null)),
+      syncSheet: async (options) => result(await request(`/sheet/sync?${timeZoneQuery()}`, { method: 'POST', body: JSON.stringify({ create: options?.create === true }) }).catch(() => null)),
+      linkSheet: async (address) => result(await request(`/sheet/link?${timeZoneQuery()}`, { method: 'POST', body: JSON.stringify({ sheet: address }) }).catch(() => null)),
       unlinkSheet: async () => result(await request('/sheet', { method: 'DELETE' }).catch(() => null)),
       refreshGoogle,
       setStatus: async (id, next) => {

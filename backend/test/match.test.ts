@@ -181,7 +181,7 @@ test('hard checks: a 99% match that is closed, fake, expired or has no real link
   const why = (t: string) => run.validations.find((v) => v.title === t)!;
   assert.match(why('h-closed').reason!, /^Status reviewer: Applications closed/);
   assert.match(why('h-fake').reason!, /^Status reviewer: The careers page returns 404/);
-  assert.match(why('h-expired').reason!, /^Hard check: Expired: the deadline passed on 2026-11-02/);
+  assert.match(why('h-expired').reason!, /^Hard check: Expired: the deadline passed on 2026-11-01/);
   assert.match(why('h-nolink').reason!, /^Hard check: No real web link/);
   for (const t of ['h-closed', 'h-fake', 'h-expired', 'h-nolink']) assert.notEqual(why(t).belowThreshold, true, t);
   assert.ok(run.stats.rejected >= 4);

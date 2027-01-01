@@ -2,6 +2,7 @@
 // by plain rules over the sample catalog, with short pauses so a run can be watched.
 import type { Brain, DraftedApplication, DraftInput, MasterInput } from './brain.ts';
 import { questionTitle, uploadTitle, wordLimitIn } from './portal.ts';
+import { deadlineAt } from '../deadline.ts';
 import { currentSignal, StoppedError } from './stop.ts';
 import { sortByRules, type CalendarEventInput, type EventAsk, type EventVerdict } from './eventSorter.ts';
 import { CATALOG, findByUrl, officialUrl, repostUrl, toCandidate, type CatalogItem } from './catalog.ts';
@@ -314,7 +315,7 @@ export class SimBrain implements Brain {
       // The hard checks: is it real and still open? Whether it suits the student is the match's to say.
       const reject = (reason: string) => ({ keep: false, reason, fit: 0, record: candidate });
       if (!findByUrl(candidate.sourceUrl)) return reject('The official page could not be found');
-      if (candidate.deadline && Date.parse(candidate.deadline) < this.now().getTime()) return reject(`Closed: the deadline passed on ${candidate.deadline.slice(0, 10)}`);
+      if (candidate.deadline && deadlineAt(candidate.deadline) < this.now()) return reject(`Closed: the deadline passed on ${candidate.deadline.slice(0, 10)}`);
       if (!candidate.deadline && brief.hardCriteria.includes('states a deadline')) return reject("States no deadline, and the student's restrictions skip those");
       const reason = candidate.deadline ? `Open: the official page gives a deadline of ${candidate.deadline.slice(0, 10)}` : 'Open: the official page is up and lists no closing date';
       return { keep: true, reason, fit: 1, record: candidate };

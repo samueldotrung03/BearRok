@@ -2,6 +2,7 @@
 // The criteria reviewer gives it; the student's minimum match decides what reaches the feed.
 // Whether a posting is real, open and linked is not part of the score: hardCheck drops those
 // whatever they score.
+import { deadlineAt, deadlineDay } from '../deadline.ts';
 import type { Candidate } from './types.ts';
 
 /** What a match is judged on, in the order the breakdown lists them. */
@@ -102,8 +103,8 @@ export function matchFromFit(fit: number, reason: string): Match {
 export function hardCheck(record: Pick<Candidate, 'sourceUrl' | 'deadline'>, status: { keep: boolean; reason: string } | undefined, now: Date): string | null {
   if (status && !status.keep) return status.reason;
   if (!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(record.sourceUrl?.trim() ?? '')) return 'No real web link to the posting';
-  const due = record.deadline ? Date.parse(record.deadline) : NaN;
-  if (!Number.isNaN(due) && due < now.getTime()) return `Expired: the deadline passed on ${new Date(due).toISOString().slice(0, 10)}`;
+  // One that cannot be read is an unknown deadline, not a passed one.
+  if (record.deadline && deadlineAt(record.deadline) < now) return `Expired: the deadline passed on ${deadlineDay(record.deadline)}`;
   return null;
 }
 

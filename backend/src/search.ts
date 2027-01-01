@@ -14,6 +14,7 @@ import { z } from 'zod';
 import type { StudentState } from './agents/system.ts';
 import type { Opportunity, OppType, Profile } from './agents/types.ts';
 import { config } from './config.ts';
+import { deadlineAt } from './deadline.ts';
 import { tierModels } from './harness.ts';
 import { grokJson, type GrokResult } from './grok.ts';
 
@@ -87,7 +88,7 @@ function inTime(deadline: string | null, time: SearchTime, now: number): boolean
   if (time === 'any') return true;
   const at = deadline ? Date.parse(deadline) : NaN;
   if (Number.isNaN(at)) return false;
-  if (at < now - DAY / 2) return false;
+  if (deadlineAt(deadline!).getTime() < now) return false;
   return time === 'open' || at <= now + (time === 'week' ? 7 : 31) * DAY;
 }
 

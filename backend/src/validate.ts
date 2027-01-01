@@ -1,6 +1,8 @@
 // Deterministic checks applied to every candidate, whatever produced it:
 // merge repeat announcements, drop unsupported claims, keep event dates and deadlines apart, test the link.
 import { randomUUID } from 'node:crypto';
+import { localDay } from './agents/autoMode.ts';
+import { DEADLINE_ZONE, deadlineDay } from './deadline.ts';
 import type { Brief, Candidate, EvidenceField, Opportunity, Origin, Unknown } from './types.ts';
 
 /** Same page regardless of scheme, www, tracking parameters, fragment or trailing slash. */
@@ -154,7 +156,7 @@ export function checkDates(c: Candidate, brief: Brief | null, today: Date): Date
     const to = parseDay(brief.dateTo)! + 86_400_000;
     if (start < from || start >= to) return { keep: false, reason: 'event is outside the requested dates', uncertainties };
   }
-  if (deadline !== null && deadline < dayStart) return { keep: false, reason: 'registration deadline has passed', uncertainties };
+  if (deadline !== null && deadlineDay(c.registrationDeadline!) < localDay(today, DEADLINE_ZONE)) return { keep: false, reason: 'registration deadline has passed', uncertainties };
   if (c.registrationOpen === false) return { keep: false, reason: 'registration is closed', uncertainties };
   if (deadline !== null && start !== null && deadline > (end ?? start) + 86_400_000) {
     uncertainties.push('The listed registration deadline falls after the event; confirm it on the organizer page.');
